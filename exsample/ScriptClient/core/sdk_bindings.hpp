@@ -42,6 +42,12 @@ struct ItemStackData {
     unsigned amount = 1;
 };
 
+// `max` is empty until the server reports a maximum; JS receives undefined.
+struct HealthData {
+    float current = 0.0f;
+    std::optional<float> max;
+};
+
 struct EffectData {
     std::string typeId;
     double durationSeconds = 0.0;
@@ -204,8 +210,8 @@ public:
     }
 
     // Components
-    virtual std::optional<float> entityHealth(const std::string& /*modName*/,
-                                              std::uint64_t /*id*/) const {
+    virtual std::optional<HealthData> entityHealth(const std::string& /*modName*/,
+                                                   std::uint64_t /*id*/) const {
         return std::nullopt;
     }
     virtual std::optional<float> entityFood(const std::string& /*modName*/,

@@ -76,6 +76,7 @@ std::optional<Dimension> dimension() const;
 std::optional<ItemStack> getItemStack() const;
 std::optional<DynamicProperty> getDynamicProperty(std::string_view key) const;
 Result<void> setDynamicProperty(std::string_view key, std::optional<DynamicProperty> value) const;
+std::optional<HealthComponent> health() const;
 template<class T> std::optional<T> getComponent() const;
 
 // Player : Entity
@@ -98,6 +99,10 @@ std::optional<ItemStack> getItem(std::size_t slot) const;    // InventoryCompone
 std::optional<ItemStack> getEquipment(EquipmentSlot slot) const; // EquippableComponent
 enum class EquipmentSlot { MainHand, Offhand, Head, Chest, Legs, Feet };
 
+// HealthComponent
+float currentValue() const noexcept;
+std::optional<float> maxValue() const;
+
 // ItemStack
 explicit ItemStack(std::string typeId, unsigned amount = 1);
 const std::string& typeId() const noexcept;
@@ -112,7 +117,7 @@ void onPlayerSpawn(bedrock::sdk::Player& player) override {
     }
 }
 """,
-        "取得できない値は <code>std::nullopt</code>。効果操作はローカルの所有ティック内のみで、時間はティックです。",
+        "取得できない値は <code>std::nullopt</code>。<code>health()</code> は全エンティティで使え、<code>maxValue()</code> は最大値が観測できるまで空です。効果操作はローカルの所有ティック内のみで、時間はティックです。",
     ),
     "events": (
         "イベント購読",

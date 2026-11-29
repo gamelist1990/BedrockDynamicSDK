@@ -51,32 +51,46 @@ void testHealthCache(const ProtocolCodec& codec) {
     const auto update = [&](std::uint64_t id, float value, std::string_view name = "minecraft:health") {
         updateHealth(codec, cache, id, value, name);
     };
+    const auto current = [&](std::uint64_t id) {
+        const auto health = cache.health(id);
+        return health ? std::optional<float>{health->current} : std::nullopt;
+    };
+    const auto max = [&](std::uint64_t id) {
+        const auto health = cache.health(id);
+        return health ? health->max : std::nullopt;
+    };
     const auto remove = [&](std::int64_t unique) {
         WireWriter wire;
         wire.zigzag(unique);
         cache.remove(codec.decode(PacketId::RemoveActor, wire.data()).at("entity_id_self").get<std::int64_t>());
     };
 
-    assert(!cache.health(local) && !cache.health(remote) && !cache.health(mob));
+    assert(!current(local) && !current(remote) && !current(mob));
     cache.setLocalHealth(20); // No known target yet.
-    assert(!cache.health(0));
+    assert(!current(0));
     cache.setLocalRuntimeId(local);
     cache.setLocalHealth(20);
     cache.setLocalHealth(0);
-    assert(cache.health(local) == 20);
+    assert(current(local) == 20);
+    assert(!max(local)); // SetHealth carries no maximum; do not guess one.
 
     // AddPlayer identity comes from the matching PlayerList UUID, not from
     // interpreting the packet's runtime ID as a unique ID.
     cache.observePlayerList({{"records", Json::array({playerRecord(uuid, "add", playerUnique)})}});
     cache.observePlayer(playerSpawn(codec, uuid, "remote player", remote));
     update(remote, 13.5f);
-    assert(cache.health(remote) == 13.5f && cache.health(local) == 20);
+    assert(current(remote) == 13.5f && max(remote) == 20 && current(local) == 20);
     update(remote, 7, "minecraft:movement");
     update(remote, std::numeric_limits<float>::infinity());
     cache.observeAttributes({{"runtime_entity_id", remote}, {"attributes", Json::array({
         {{"name", "minecraft:health"}}
     })}});
-    assert(cache.health(remote) == 13.5f);
+    assert(current(remote) == 13.5f && max(remote) == 20);
+    // A later packet without a max key keeps the last observed maximum.
+    cache.observeAttributes({{"runtime_entity_id", remote}, {"attributes", Json::array({
+        {{"name", "minecraft:health"}, {"current", 9}}
+    })}});
+    assert(current(remote) == 9 && max(remote) == 20);
 
     // AddActor gives the non-player actor's initial current value, even if
     // the spawn packet arrives before a frame exists.
@@ -87,26 +101,27 @@ void testHealthCache(const ProtocolCodec& codec) {
     for (int i = 0; i < 10; ++i) actor.f32(0); // position, velocity, angles
     actor.varuint(1);
     actor.string("minecraft:health");
-    for (float field : {0.f, 8.f, 10.f}) actor.f32(field);
+    for (float field : {0.f, 8.f, 10.f}) actor.f32(field); // min, value, max
     actor.bytes("unparsed trailing fields");
     cache.observeActor(codec.decodePrefix(PacketId::AddActor, actor.data(), 10));
-    assert(cache.health(mob) == 8);
+    assert(current(mob) == 8 && max(mob) == 10);
     update(mob, 0);
-    assert(cache.health(mob) == 0);
-    update(local, 19);
-    assert(cache.health(local) == 19);
+    assert(current(mob) == 0 && max(mob) == 20); // The update packet also reports max.
+    update(local, 19); // The local player's own UpdateAttributes carries max.
+    assert(current(local) == 19 && max(local) == 20);
     remove(mobUnique);
     remove(playerUnique);
-    assert(!cache.health(mob) && !cache.health(remote) && cache.health(local) == 19);
+    assert(!current(mob) && !current(remote) && current(local) == 19);
+    assert(!max(mob) && !max(remote) && max(local) == 20);
 
     cache.observeActor(codec.decodePrefix(PacketId::AddActor, actor.data(), 10));
     update(mob, 3);
     cache.observeActor(codec.decodePrefix(PacketId::AddActor, actor.data(), 10));
-    assert(cache.health(mob) == 8);
+    assert(current(mob) == 8 && max(mob) == 10);
     cache.changeDimension();
-    assert(!cache.health(mob) && cache.health(local) == 19);
+    assert(!current(mob) && !max(mob) && current(local) == 19 && max(local) == 20);
     cache = {};
-    assert(!cache.health(local));
+    assert(!current(local) && !max(local));
 }
 
 // The native frame is Windows-only. Exercise the real packet roster and
@@ -129,7 +144,8 @@ public:
         return id == local ? "Alex" : players_.at(id);
     }
     std::optional<sdk::HealthComponent> health(std::uint64_t id) const override {
-        if (const auto value = cache_.health(id)) return sdk::HealthComponent{*value};
+        if (const auto observed = cache_.health(id))
+            return sdk::HealthComponent{observed->current, observed->max};
         return std::nullopt;
     }
     std::optional<sdk::Vector3> location(std::uint64_t) override { return std::nullopt; }
@@ -169,7 +185,8 @@ void testRemotePlayers(const ProtocolCodec& codec) {
     add(secondUuid, "Remote", second);
     assert(roster.snapshot(RosterFrame::local).size() == 2);
 
-    updateHealth(codec, cache, RosterFrame::local, 20);
+    cache.setLocalRuntimeId(RosterFrame::local);
+    cache.setLocalHealth(20); // Current only; this player's maximum stays unobserved.
     updateHealth(codec, cache, RosterFrame::mob, 8);
     updateHealth(codec, cache, first, 14);
     struct TestMod final : sdk::Mod { TestMod() : Mod("remote-players") {} } mod;
@@ -188,19 +205,34 @@ void testRemotePlayers(const ProtocolCodec& codec) {
         });
         assert(alex != players.end() && remote != players.end());
         assert(alex->getComponent<sdk::HealthComponent>()->currentValue() == 14);
+        assert(alex->getComponent<sdk::HealthComponent>()->maxValue() == 20);
+        assert(alex->health()->currentValue() == 14 && alex->health()->maxValue() == 20);
         assert(!remote->getComponent<sdk::HealthComponent>());
+        const auto local = std::ranges::find_if(players, [](const sdk::Player& p) {
+            return p.isLocalPlayer();
+        });
+        assert(local != players.end());
+        assert(local->health()->currentValue() == 20 && !local->health()->maxValue());
         updateHealth(codec, cache, second, 17);
         updateHealth(codec, cache, first, 10);
         assert(alex->getComponent<sdk::HealthComponent>()->currentValue() == 10);
         assert(remote->getComponent<sdk::HealthComponent>()->currentValue() == 17);
+        assert(remote->getComponent<sdk::HealthComponent>()->maxValue() == 20);
         const auto entities = mod.world().currentDimension()->getEntities();
         assert(entities.size() == 4);
         std::vector<float> playerHealth;
         for (const auto& entity : entities) {
             const auto health = entity.getComponent<sdk::HealthComponent>();
             assert(health && entity.isValid());
-            if (entity.typeId() == "minecraft:player") playerHealth.push_back(health->currentValue());
-            else assert(entity.typeId() == "minecraft:cow" && health->currentValue() == 8);
+            if (entity.typeId() == "minecraft:player") {
+                playerHealth.push_back(health->currentValue());
+                // Only the local player came from SetHealth (20): no maximum.
+                if (health->currentValue() == 20) assert(!health->maxValue());
+                else assert(health->maxValue() == 20);
+            } else {
+                assert(entity.typeId() == "minecraft:cow");
+                assert(health->currentValue() == 8 && health->maxValue() == 20);
+            }
         }
         std::ranges::sort(playerHealth);
         assert((playerHealth == std::vector<float>{10, 17, 20}));
@@ -217,7 +249,8 @@ void testRemotePlayers(const ProtocolCodec& codec) {
         sdk::detail::GameFrameScope scope{next};
         assert(mod.world().getPlayers().size() == 2);
         assert(mod.world().currentDimension()->getEntities().size() == 3);
-        assert(!cache.health(first) && cache.health(second) == 17);
+        assert(!cache.health(first) && cache.health(second) &&
+               cache.health(second)->current == 17 && cache.health(second)->max == 20);
     }
 
     roster.changeDimension();

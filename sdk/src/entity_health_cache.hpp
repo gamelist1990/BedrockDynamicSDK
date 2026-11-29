@@ -9,6 +9,13 @@
 
 namespace bedrock::sdk::detail {
 
+// Last observed health for one runtime ID. `max` stays empty until a packet
+// reports it; never substitute a guessed default.
+struct Health {
+    float current{};
+    std::optional<float> max;
+};
+
 // Packet state, scoped to one connection. The owner serializes access.
 class EntityHealthCache {
 public:
@@ -17,8 +24,9 @@ public:
     }
 
     void setLocalHealth(int health) {
-        // Keep the legacy SetHealth behavior: ignore nonpositive values.
-        if (health > 0) update(localId_, static_cast<float>(health));
+        // Keep the legacy SetHealth behavior: ignore nonpositive values. The
+        // packet carries only the current value, so a known max is preserved.
+        if (health > 0) update(localId_, static_cast<float>(health), std::nullopt);
     }
 
     void observeAttributes(const nlohmann::json& packet) {
@@ -61,7 +69,7 @@ public:
         uniqueByRuntime_.clear();
     }
 
-    [[nodiscard]] std::optional<float> health(std::uint64_t id) const {
+    [[nodiscard]] std::optional<Health> health(std::uint64_t id) const {
         if (const auto it = values_.find(id); it != values_.end())
             return it->second;
         return std::nullopt;
@@ -73,9 +81,19 @@ private:
         return {bytes.begin(), bytes.end()};
     }
 
-    void update(std::uint64_t id, float health) {
-        if (id && std::isfinite(health) && health >= 0)
-            values_.insert_or_assign(id, health);
+    void update(std::uint64_t id, float health, std::optional<float> max) {
+        if (!id || !std::isfinite(health) || health < 0) return;
+        auto& entry = values_[id];
+        entry.current = health;
+        if (max) entry.max = max;
+    }
+
+    static std::optional<float> readMax(const nlohmann::json& attribute) {
+        const auto max = attribute.find("max");
+        if (max == attribute.end() || !max->is_number()) return std::nullopt;
+        const auto value = max->get<float>();
+        if (!std::isfinite(value) || value < 0) return std::nullopt;
+        return value;
     }
 
     void readHealth(std::uint64_t id, const nlohmann::json& attributes, const char* field) {
@@ -84,7 +102,7 @@ private:
             const auto value = attr.find(field);
             if (attr.value("name", std::string{}) == "minecraft:health" &&
                 value != attr.end() && value->is_number())
-                update(id, value->get<float>());
+                update(id, value->get<float>(), readMax(attr));
         }
     }
 
@@ -105,7 +123,7 @@ private:
     }
 
     std::uint64_t localId_{};
-    std::unordered_map<std::uint64_t, float> values_;
+    std::unordered_map<std::uint64_t, Health> values_;
     std::unordered_map<std::int64_t, std::uint64_t> runtimeByUnique_;
     std::unordered_map<std::uint64_t, std::int64_t> uniqueByRuntime_;
     std::unordered_map<std::string, std::int64_t> playerIds_;

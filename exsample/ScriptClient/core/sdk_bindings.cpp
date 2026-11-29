@@ -1122,7 +1122,9 @@ JSValue SdkBindings::hostCallback(JSContext* ctx, JSValueConst, int argc,
                 if (!h) return JS_UNDEFINED;
                 JsValue obj(ctx, JS_NewObject(ctx));
                 JS_SetPropertyStr(ctx, obj.get(), "typeId", JS_NewString(ctx, "minecraft:health"));
-                JS_SetPropertyStr(ctx, obj.get(), "currentValue", JS_NewFloat64(ctx, *h));
+                JS_SetPropertyStr(ctx, obj.get(), "currentValue", JS_NewFloat64(ctx, h->current));
+                JS_SetPropertyStr(ctx, obj.get(), "maxValue",
+                                  h->max ? JS_NewFloat64(ctx, *h->max) : JS_UNDEFINED);
                 return obj.release();
             }
             if (compId == "minecraft:food" || compId == "minecraft:player.hunger" ||

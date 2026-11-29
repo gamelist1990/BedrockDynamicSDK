@@ -275,11 +275,11 @@ public:
         return stageb::WorldBackend::entitySetDynamicProperty(modName, id, key, value);
     }
 
-    std::optional<float> entityHealth(const std::string& modName,
-                                      std::uint64_t id) const override {
+    std::optional<stageb::HealthData> entityHealth(const std::string& modName,
+                                                   std::uint64_t id) const override {
         if (const auto* e = findEntity(modName, id)) {
-            if (const auto h = e->getComponent<bedrock::sdk::HealthComponent>())
-                return h->currentValue();
+            if (const auto h = e->health())
+                return stageb::HealthData{h->currentValue(), h->maxValue()};
         }
         return std::nullopt;
     }

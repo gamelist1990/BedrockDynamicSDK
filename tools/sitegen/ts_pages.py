@@ -143,7 +143,7 @@ world.afterEvents.playerSpawn.subscribe(({ player }) => {
   if (item) player.sendMessage(`${item.typeId} × ${item.amount}`);
 });
 """,
-        "取得できないコンポーネントは <code>undefined</code>。回転の単位は度です。インベントリと装備は読み取り専用です。",
+        "取得できないコンポーネントは <code>undefined</code>。回転の単位は度です。インベントリと装備は読み取り専用です。体力の <code>maxValue</code> は最大値が観測できるまで <code>undefined</code> で、20 などの既定値では補いません。",
     ),
     "client-info": (
         "クライアント診断",

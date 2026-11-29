@@ -602,9 +602,9 @@ std::optional<ItemStack> NativeGameFrame::itemStack(std::uint64_t id) const {
 std::optional<HealthComponent> NativeGameFrame::health(std::uint64_t id) const {
     if (!session) return std::nullopt;
     std::lock_guard lock(bindings_.entityStateMutex);
-    const auto value = bindings_.entityHealth.health(id);
-    if (!value || (id == localId_ && *value <= 0)) return std::nullopt;
-    return HealthComponent{*value};
+    const auto observed = bindings_.entityHealth.health(id);
+    if (!observed || (id == localId_ && observed->current <= 0)) return std::nullopt;
+    return HealthComponent{observed->current, observed->max};
 }
 
 std::optional<FoodComponent> NativeGameFrame::food(std::uint64_t id) const {

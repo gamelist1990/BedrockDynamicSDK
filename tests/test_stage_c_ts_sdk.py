@@ -354,6 +354,8 @@ export function onEnable(): void {
     const eq: EquippableComponent | undefined = p.getComponent("minecraft:equippable");
     const itemComp: ItemEntityComponent | undefined = p.getComponent("minecraft:item");
     void hp?.currentValue;
+    const maxHp: number | undefined = hp?.maxValue;
+    void maxHp;
     void food?.currentValue;
     void mov?.velocity.x;
     void itemComp?.itemStack.amount;

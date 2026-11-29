@@ -75,6 +75,10 @@ public:
     [[nodiscard]] Result<void> setDynamicProperty(std::string_view key,
                                                   std::optional<DynamicProperty> value) const;
 
+    // Observed health for any entity, including players. The maximum is empty
+    // until the server reports it. Same value as getComponent<HealthComponent>().
+    [[nodiscard]] std::optional<HealthComponent> health() const;
+
     template<class T>
     [[nodiscard]] std::optional<T> getComponent() const {
         if constexpr (std::is_same_v<T, HealthComponent>) return health();
@@ -91,7 +95,6 @@ protected:
 private:
     friend class World;
     friend class Dimension;
-    std::optional<HealthComponent> health() const;
     std::optional<FoodComponent> food() const;
     std::optional<MovementComponent> movement() const;
     std::optional<InventoryComponent> inventory() const;

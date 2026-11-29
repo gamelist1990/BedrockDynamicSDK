@@ -23,6 +23,16 @@ TS_SHAPES = {
         ),
         "このオブジェクトを CommandBranch の parameters に渡します。",
     ),
+    "HealthComponent": (
+        'const health = entity.getComponent("minecraft:health");\n'
+        'if (health) console.log(health.currentValue, health.maxValue);',
+        (
+            ("typeId", '"minecraft:health"', YES, "コンポーネント ID。"),
+            ("currentValue", "number", YES, "現在の体力。"),
+            ("maxValue", "number | undefined", NO, "観測できた最大体力。未観測なら undefined。"),
+        ),
+        "最大体力はサーバーが属性を送ってきた場合だけ入ります。20 などの既定値では補いません。",
+    ),
     "RawMessage": (
         'const message: RawMessage = {\n  rawtext: [{ text: "Hello" }, "!"],\n};',
         (

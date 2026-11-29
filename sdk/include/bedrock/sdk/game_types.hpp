@@ -52,10 +52,14 @@ private:
 };
 
 struct HealthComponent {
-    explicit HealthComponent(float value) : value_(value) {}
+    explicit HealthComponent(float value, std::optional<float> max = std::nullopt)
+        : value_(value), max_(max) {}
     [[nodiscard]] float currentValue() const noexcept { return value_; }
+    // Empty until a packet reports the maximum; callers must not assume 20.
+    [[nodiscard]] std::optional<float> maxValue() const { return max_; }
 private:
     float value_;
+    std::optional<float> max_;
 };
 
 struct FoodComponent {

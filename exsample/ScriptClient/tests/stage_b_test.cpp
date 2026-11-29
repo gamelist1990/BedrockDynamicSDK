@@ -470,8 +470,8 @@ public:
         if (id == 300) return ItemStackData{"minecraft:acacia_log", 4};
         return std::nullopt;
     }
-    std::optional<float> entityHealth(const std::string&, std::uint64_t) const override {
-        return 20.0f;
+    std::optional<HealthData> entityHealth(const std::string&, std::uint64_t) const override {
+        return HealthData{20.0f, 20.0f};
     }
     std::optional<float> entityFood(const std::string&, std::uint64_t) const override {
         return 18.0f;
