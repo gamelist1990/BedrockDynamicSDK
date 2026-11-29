@@ -102,7 +102,7 @@ struct ClientHost::Impl {
             if (event.reason != WorldChangeReason::DimensionChanged) ++worldRevision;
             if (event.reason == WorldChangeReason::Left || event.reason == WorldChangeReason::JoinCancelled) {
                 game.currentSession.store(nullptr, std::memory_order_release);
-                game.resetHealth();
+                game.resetEntityState();
             }
             if (event.reason == WorldChangeReason::Joined) {
                 client.store(event.clientInstance);

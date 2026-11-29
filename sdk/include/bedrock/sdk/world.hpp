@@ -103,6 +103,7 @@ private:
 
 class Player final : public Entity {
 public:
+    [[nodiscard]] bool isLocalPlayer() const;
     [[nodiscard]] std::optional<std::string> name() const;
     [[nodiscard]] Result<void> sendMessage(std::string_view text) const;
     [[nodiscard]] Result<void> addEffect(std::string_view typeId, double duration,

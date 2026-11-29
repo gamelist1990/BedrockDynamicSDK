@@ -2,6 +2,7 @@
 
 #include "entity_health_cache.hpp"
 #include "game_frame.hpp"
+#include "remote_player_roster.hpp"
 
 #include <atomic>
 #include <mutex>
@@ -51,15 +52,16 @@ struct NativeGameBindings {
     bool load(const RuntimeProfile& profile, std::string& error);
     bool installPacketReceive(const RuntimeProfile& profile, std::string& error);
     void observePacket(const bedrock::PacketReadEvent& event);
-    void resetHealth();
+    void resetEntityState();
 
 private:
     friend class NativeGameFrame;
     // Actor spawn packets can arrive before the first WorldSession tick.
-    mutable std::mutex healthMutex;
+    mutable std::mutex entityStateMutex;
     EntityHealthCache entityHealth;
+    RemotePlayerRoster remotePlayers;
 
-    void observeHealthPacket(bedrock::PacketId, std::string_view);
+    void observeEntityPacket(bedrock::PacketId, std::string_view);
     void onUpdateAttributes(const nlohmann::json& payload);
     void onMobEffect(const nlohmann::json& payload);
     void onAddItemEntity(std::string_view payload);
@@ -106,6 +108,7 @@ private:
     NativeSafeTeleport::Scope gui_;
     bool enumerated_{};
     std::unordered_map<std::uint64_t, void*> handles_;
+    RemotePlayerRoster::Snapshot remotePlayers_;
     std::vector<std::uint64_t> ids_;
 };
 

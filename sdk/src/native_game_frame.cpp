@@ -256,7 +256,7 @@ void NativeGameBindings::observePacket(const bedrock::PacketReadEvent& event) {
         case bedrock::PacketId::PlayerList:
         case bedrock::PacketId::RemoveActor:
         case bedrock::PacketId::Disconnect:
-            observeHealthPacket(event.id(), event.payload());
+            observeEntityPacket(event.id(), event.payload());
             break;
         case bedrock::PacketId::UpdateAttributes:
             onUpdateAttributes(codec.decode(event.id(), event.payload()));
@@ -280,11 +280,11 @@ void NativeGameBindings::observePacket(const bedrock::PacketReadEvent& event) {
             onItemRegistry(event.payload());
             break;
         case bedrock::PacketId::ChangeDimension:
-            observeHealthPacket(event.id(), event.payload());
+            observeEntityPacket(event.id(), event.payload());
             onDimensionPacket(codec.decode(event.id(), event.payload()), "dimension");
             break;
         case bedrock::PacketId::StartGame: {
-            observeHealthPacket(event.id(), event.payload());
+            observeEntityPacket(event.id(), event.payload());
             auto prefix = codec.decodePrefix(event.id(), event.payload(), 9);
             onDimensionPacket(std::move(prefix), "dimension");
             break;
@@ -302,43 +302,59 @@ void NativeGameBindings::observePacket(const bedrock::PacketReadEvent& event) {
     }
 }
 
-void NativeGameBindings::resetHealth() {
-    std::lock_guard lock(healthMutex);
+void NativeGameBindings::resetEntityState() {
+    std::lock_guard lock(entityStateMutex);
     entityHealth = {};
+    remotePlayers = {};
 }
 
-void NativeGameBindings::observeHealthPacket(bedrock::PacketId id, std::string_view payload) {
+void NativeGameBindings::observeEntityPacket(bedrock::PacketId id, std::string_view payload) {
     using bedrock::PacketId;
-    std::lock_guard lock(healthMutex);
+    std::lock_guard lock(entityStateMutex);
     switch (id) {
     case PacketId::SetHealth:
         entityHealth.setLocalHealth(codec.decode(id, payload).at("health").get<int>());
         break;
-    case PacketId::AddActor:
+    case PacketId::AddActor: {
         // Read through attributes only; the following metadata can contain NBT.
-        entityHealth.observeActor(codec.decodePrefix(id, payload, 10));
+        const auto actor = codec.decodePrefix(id, payload, 10);
+        entityHealth.observeActor(actor);
+        remotePlayers.forgetRuntime(actor.at("runtime_id").get<std::uint64_t>());
         break;
-    case PacketId::AddPlayer:
+    }
+    case PacketId::AddPlayer: {
         // Match runtime ID to the earlier PlayerList entry by UUID. The spawn
         // packet's unique ID follows item/metadata fields the codec can't read.
-        entityHealth.observePlayer(codec.decodePrefix(id, payload, 3));
+        const auto player = codec.decodePrefix(id, payload, 3);
+        entityHealth.observePlayer(player);
+        remotePlayers.observePlayer(player);
         break;
-    case PacketId::PlayerList:
-        entityHealth.observePlayerList(codec.decode(id, payload));
+    }
+    case PacketId::PlayerList: {
+        const auto list = codec.decode(id, payload);
+        entityHealth.observePlayerList(list);
+        remotePlayers.observePlayerList(list);
         break;
-    case PacketId::RemoveActor:
-        entityHealth.remove(codec.decode(id, payload).at("entity_id_self").get<std::int64_t>());
+    }
+    case PacketId::RemoveActor: {
+        const auto unique = codec.decode(id, payload).at("entity_id_self").get<std::int64_t>();
+        entityHealth.remove(unique);
+        remotePlayers.remove(unique);
         break;
+    }
     case PacketId::StartGame:
         entityHealth = {};
+        remotePlayers = {};
         entityHealth.setLocalRuntimeId(
             codec.decodePrefix(id, payload, 2).at("runtime_entity_id").get<std::uint64_t>());
         break;
     case PacketId::ChangeDimension:
         entityHealth.changeDimension();
+        remotePlayers.changeDimension();
         break;
     case PacketId::Disconnect:
         entityHealth = {};
+        remotePlayers = {};
         break;
     default:
         break;
@@ -347,7 +363,7 @@ void NativeGameBindings::observeHealthPacket(bedrock::PacketId id, std::string_v
 
 void NativeGameBindings::onUpdateAttributes(const nlohmann::json& payload) {
     {
-        std::lock_guard lock(healthMutex);
+        std::lock_guard lock(entityStateMutex);
         entityHealth.observeAttributes(payload);
     }
     auto session = lockedSession(currentSession);
@@ -437,7 +453,7 @@ NativeGameFrame::NativeGameFrame(NativeGameBindings& bindings, void* client, voi
        gui_(bindings.gui.tick(bindings.guiReady ? client : nullptr, level, epoch)) {
     session = worldSession;
     if (localId_) {
-        std::lock_guard lock(bindings.healthMutex);
+        std::lock_guard lock(bindings.entityStateMutex);
         bindings.entityHealth.setLocalRuntimeId(*localId_);
     }
     if (session) {
@@ -453,6 +469,12 @@ const std::vector<std::uint64_t>& NativeGameFrame::entityIds() {
             if (auto id = bindings_.access.actorRuntimeId(actor); id && id != localId_)
                 if (handles_.try_emplace(*id, actor).second) ids_.push_back(*id);
         }
+        {
+            std::lock_guard lock(bindings_.entityStateMutex);
+            remotePlayers_ = bindings_.remotePlayers.snapshot(localId_);
+        }
+        for (const auto& entry : remotePlayers_)
+            if (!handles_.contains(entry.first)) ids_.push_back(entry.first);
         if (localId_) ids_.push_back(*localId_);
         enumerated_ = true;
     }
@@ -467,7 +489,9 @@ void* NativeGameFrame::resolve(std::uint64_t id) {
     return nullptr;
 }
 
-bool NativeGameFrame::contains(std::uint64_t id) { return resolve(id) != nullptr; }
+bool NativeGameFrame::contains(std::uint64_t id) {
+    return resolve(id) != nullptr || remotePlayers_.contains(id);
+}
 
 std::optional<std::uint32_t> NativeGameFrame::actorType(std::uint64_t id) {
     if (!bindings_.playerType) return std::nullopt;
@@ -478,7 +502,10 @@ std::optional<std::uint32_t> NativeGameFrame::actorType(std::uint64_t id) {
 }
 
 bool NativeGameFrame::isPlayer(std::uint64_t id) {
-    return id == localId_ || (bindings_.playerType && actorType(id) == bindings_.playerType);
+    if (id == localId_) return true;
+    entityIds();
+    return remotePlayers_.contains(id) ||
+           (bindings_.playerType && actorType(id) == bindings_.playerType);
 }
 
 std::optional<std::string> NativeGameFrame::typeId(std::uint64_t id) {
@@ -491,6 +518,8 @@ std::optional<std::string> NativeGameFrame::typeId(std::uint64_t id) {
 std::optional<std::string> NativeGameFrame::name(std::uint64_t id) {
     auto name = bedrock::detail::readActorIdentity(bindings_.access, resolve(id)).name;
     if (!name.empty()) return name;
+    if (const auto it = remotePlayers_.find(id); it != remotePlayers_.end() && !it->second.empty())
+        return it->second;
     return std::nullopt;
 }
 
@@ -572,7 +601,7 @@ std::optional<ItemStack> NativeGameFrame::itemStack(std::uint64_t id) const {
 
 std::optional<HealthComponent> NativeGameFrame::health(std::uint64_t id) const {
     if (!session) return std::nullopt;
-    std::lock_guard lock(bindings_.healthMutex);
+    std::lock_guard lock(bindings_.entityStateMutex);
     const auto value = bindings_.entityHealth.health(id);
     if (!value || (id == localId_ && *value <= 0)) return std::nullopt;
     return HealthComponent{*value};

@@ -140,30 +140,27 @@ Result<void> Player::clearEffects() const {
     return detail::unavailable("Effect operations require the local player in the owning tick");
 }
 
-namespace {
-bool isLocalPlayer(const std::weak_ptr<detail::WorldSession>& session, std::uint64_t id) {
-    auto* frame = detail::frameFor(session);
-    return frame && frame->localPlayerId() == id;
-}
+bool Player::isLocalPlayer() const {
+    return localPlayerFrame(session_, id_) != nullptr;
 }
 
 double Player::fps() const {
-    if (!isLocalPlayer(session_, id_)) return 0.0;
+    if (!isLocalPlayer()) return 0.0;
     return ClientInfo::fps();
 }
 
 PingSnapshot Player::ping() const {
-    if (!isLocalPlayer(session_, id_)) return {};
+    if (!isLocalPlayer()) return {};
     return ClientInfo::ping();
 }
 
 CpsSnapshot Player::cps() const {
-    if (!isLocalPlayer(session_, id_)) return {};
+    if (!isLocalPlayer()) return {};
     return ClientInfo::cps();
 }
 
 DeviceInfo Player::device() const {
-    if (!isLocalPlayer(session_, id_)) return {};
+    if (!isLocalPlayer()) return {};
     return ClientInfo::device();
 }
 } // namespace bedrock::sdk

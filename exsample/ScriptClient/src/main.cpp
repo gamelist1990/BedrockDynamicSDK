@@ -584,9 +584,8 @@ private:
             pMap.emplace(1, *local);
             eMap.emplace(1, static_cast<bedrock::sdk::Entity>(*local));
         }
-        const auto localName = local ? local->name() : std::nullopt;
         for (const auto& p : bedrock::sdk::World::activePlayers()) {
-            if (local && p.name() == localName) continue;
+            if (p.isLocalPlayer()) continue;
             const auto id = nextId++;
             pMap.emplace(id, p);
             eMap.emplace(id, static_cast<bedrock::sdk::Entity>(p));
