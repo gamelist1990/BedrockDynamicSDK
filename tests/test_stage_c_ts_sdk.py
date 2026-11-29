@@ -356,6 +356,9 @@ export function onEnable(): void {
     void hp?.currentValue;
     const maxHp: number | undefined = hp?.maxValue;
     void maxHp;
+    const hpViaMethod: HealthComponent | undefined = p.health();
+    void hpViaMethod?.currentValue;
+    void hpViaMethod?.maxValue;
     void food?.currentValue;
     void mov?.velocity.x;
     void itemComp?.itemStack.amount;

@@ -165,6 +165,7 @@ inline constexpr const char* kGeneratedBootstrap = R"STAGEB_BINDINGS(
         return { typeId: component.typeId, itemStack: itemStack(component.itemStack) };
       return component;
     }
+    health() { return this.getComponent("minecraft:health"); }
   }
 
   class Effect {

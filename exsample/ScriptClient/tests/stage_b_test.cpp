@@ -691,6 +691,7 @@ export function onUpdate(): void {
   p.setDynamicProperty("pProp", 42);
 
   const hp = p.getComponent("minecraft:health");
+  const hp2 = p.health();
   const food = p.getComponent("minecraft:food");
   const mov = p.getComponent("minecraft:movement");
   const inv = p.getComponent("minecraft:inventory");
@@ -719,7 +720,7 @@ export function onUpdate(): void {
 
   world.sendMessage(
     `tick:p=${p.name}:loc=${p.location.x},${p.location.y},${p.location.z}:rot=${rotation.x},${rotation.y}` +
-    `:hp=${hp.currentValue}:food=${food.currentValue}:vel=${mov.velocity.x}` +
+    `:hp=${hp.currentValue}:hp2=${hp2.currentValue}/${hp2.maxValue}:food=${food.currentValue}:vel=${mov.velocity.x}` +
     `:inv=${slot0.typeId}x${slot0.amount}:eq=${hand.typeId}` +
     `:blk=${oldBlkType}->${newBlk.typeId}:drop=${droppedInfo}` +
     `:stack=${customStack.typeId}x${customStack.amount}:noStubs=${noUnavailableStubs}` +
@@ -787,7 +788,7 @@ export function onUpdate(): void {
     CHECK(hasMsg(msgsA, "zoomKey=C"), "keybinds.key() returned mapped key name");
     CHECK(hasMsg(msgsA, "setting:speed=7.5"), "SettingsPage.onChange delivered on owning tick");
     CHECK(hasMsg(msgsA, "tick:p=Alex:loc=1,64,-2:rot=15,90"), "player name/location/rotation getters");
-    CHECK(hasMsg(msgsA, "hp=20:food=18:vel=0.25"), "health/food/movement components");
+    CHECK(hasMsg(msgsA, "hp=20:hp2=20/20:food=18:vel=0.25"), "health/food/movement components");
     CHECK(hasMsg(msgsA, "inv=minecraft:diamondx2:eq=minecraft:diamond_sword"),
           "inventory and equippable components");
     CHECK(hasMsg(msgsA, "blk=minecraft:glass->minecraft:stone"),
