@@ -81,7 +81,7 @@
     },
     {
       "path": "classes/Camera.json",
-      "sha256": "7d7eb3019e7ff61f4437ce2fc2dd5262d937a25d5f63e5f54649faa68827247c"
+      "sha256": "8a44f5ec4ef69ed0738a1a6c548c5b4ce662f549bb4e130ec3f94a7f624fc5ee"
     },
     {
       "path": "classes/ClientInstance.json",
@@ -169,7 +169,7 @@
     },
     {
       "path": "classes/Packet.json",
-      "sha256": "55c08d3c4f864f7bf6998dd48a2e528a0b309b726bf5e86a77ec03edc8340c44"
+      "sha256": "e09dbddba11db250114ea11862ddfe6d41f5baf47402365f8a4287a87cc1ac3e"
     },
     {
       "path": "classes/PacketRead.json",
