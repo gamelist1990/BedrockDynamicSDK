@@ -13,7 +13,9 @@
   const updated = "query:updated/";
   const rootQuery = query + "GroupQuery";
   const rootArgument = "settings-tabs-groups";
-  const types = { number: 0, boolean: 1, string: 2, option: 3, action: 4, text: 5, image: 5 };
+  const manager = "scriptclient-mod-manager";
+  const managerRoute = "bedrockdynamic-mod-" + manager;
+  const types = { number: 0, boolean: 1, string: 2, option: 3, action: 4, text: 5, image: 5, dropZone: 4 };
   const nativeOn = engine.on.bind(engine);
   const nativeOff = engine.off.bind(engine);
   const nativeTrigger = engine.trigger.bind(engine);
@@ -99,6 +101,7 @@
       case "string": return {...common, placeholder: "", maxLength: 2048, isValid: true,
         fallbackValue: row.value};
       case "action": return {...common, actionLabel, actionType: 1};
+      case "dropZone": return {...common, name: "", actionLabel: row.label, actionType: 1};
       default: return common;
     }
   }
@@ -176,6 +179,16 @@
     loadMenus();
   }
 
+  let managerVisible = false;
+  function reportManagerVisibility(heartbeat = false) {
+    const visible = [...local.values()].some(entry =>
+      (entry.id === managerRoute || entry.id === managerRoute + ".page") && entry.name === rootQuery);
+    if (visible !== managerVisible || (visible && heartbeat))
+      request("visibility/" + ++sequence + "/" + (visible ? 1 : 0) + "/" + manager);
+    managerVisible = visible;
+    return visible;
+  }
+
   function on(event, callback, ...rest) {
     const match = /^(?:query:subscribed|query:updated)\/(.+)$/.exec(event);
     if (!match || typeof callback !== "function") return nativeOn(event, callback, ...rest);
@@ -209,13 +222,17 @@
       roots.delete(String(args[0]));
       const entry = local.get(String(args[0]));
       if (capture && entry?.id === capture) finishCapture();
-      if (local.delete(String(args[0]))) return;
+      if (local.delete(String(args[0]))) {
+        reportManagerVisibility();
+        return;
+      }
     }
     if (typeof event === "string" && event.startsWith(subscribe)) {
       const [key, id] = args;
       const name = event.slice(subscribe.length);
       if (name.startsWith(query) && ownId(id)) {
         local.set(String(key), {name, id});
+        reportManagerVisibility();
         // Query listeners are already registered by the shipped driver.
         deliver(subscribed + key, dataFor(name, id));
         return;
@@ -289,6 +306,7 @@
         return;
       }
       const row = rows.get(id);
+      if (row?.kind === "dropZone" && kind === "action") return;
       if (!row || row.kind !== kind) return original.apply(this, args);
       if (method === "updateString") { drafts.set(id, value); return; }
       if (method === "commitString") {
@@ -344,6 +362,77 @@
     }
   }
 
+  // Expand the native action layout as well as its button: the default right
+  // control column otherwise leaves half the panel empty. Preserve the game's
+  // border, colors, typography and focus treatment, and measure that same button
+  // for native hit-testing. Refuse ambiguous, clipped or transitioning targets.
+  let paintedZone = null;
+  let zonePage = "";
+  let zonePending = false;
+  function publishDropZone() {
+    const active = [...local.values()].filter(entry => entry.name === rootQuery);
+    const candidates = [];
+    for (const menu of menus.values()) {
+      if (!active.some(entry => entry.id === (menu.page || menu.id))) continue;
+      const row = menu.rows.find(row => row.kind === "dropZone");
+      if (row) candidates.push([menu.id.slice("bedrockdynamic-mod-".length), row]);
+    }
+    const [page, row] = candidates.length === 1 ? candidates[0] : [];
+    const titles = row ? [...document.querySelectorAll('.d338e4afd1aa1a084129 [data-testid="settings-panel-button"]')]
+      .filter(title => title.textContent === row.label || title.getAttribute("text") === row.label) : [];
+    const button = titles.length === 1 ? titles[0] : null;
+    const layout = button?.closest(".c8b6272ddf99d92bb0bf");
+    const caption = layout?.querySelector(".e3ced6482fb1626666c9");
+    const controls = layout?.querySelector(".ed1b7a4d9678c3bdeb2a");
+    const wrapper = button?.closest(".ef3d5438eb1747f0d59d");
+    const next = layout && caption && !caption.textContent && controls && wrapper ? button : null;
+    if (paintedZone?.node !== next) {
+      if (paintedZone)
+        for (const [node, style] of paintedZone.styles) node.style.cssText = style;
+      paintedZone = next ? {node: next,
+        styles: [layout, caption, controls, wrapper, next].map(node => [node, node.style.cssText])} : null;
+      if (next) {
+        layout.style.flexDirection = "column";
+        layout.style.alignItems = "stretch";
+        caption.style.display = "none";
+        controls.style.width = "100%";
+        controls.style.flex = "none"; // Keep the tall button in normal row flow.
+        wrapper.style.flex = "1";
+        wrapper.style.minWidth = "0";
+        next.style.height = "14.4rem"; // Three native 4.8rem button heights.
+        next.style.width = "100%";
+        next.style.minWidth = "0";
+        next.style.alignItems = "center";
+        next.style.justifyContent = "center";
+      }
+    }
+    if (zonePending || (!zonePage && !page)) return;
+    let target = page, bounds = null;
+    if (zonePage && zonePage !== page) target = zonePage;
+    else if (next) {
+      const {left, top, right, bottom} = next.getBoundingClientRect();
+      const w = window.innerWidth, h = window.innerHeight;
+      const l = Math.ceil(left), t = Math.ceil(top), r = Math.floor(right), b = Math.floor(bottom);
+      if (l >= 0 && t >= 0 && r <= w && b <= h && r-l > 4 && b-t > 4 &&
+          [[l+1,t+1], [r-2,t+1], [l+1,b-2], [r-2,b-2], [(l+r)/2,(t+b)/2]]
+            .every(([x,y]) => {
+              for (let hit = document.elementFromPoint(x, y); hit; hit = hit.parentElement)
+                if (hit === next) return true;
+              return false;
+            })) bounds = [w, h, l, t, r, b];
+      const stamp = [w,h,l,t,r,b,!!bounds].join("-");
+      if (publishDropZone.stamp !== stamp) {
+        publishDropZone.stamp = stamp;
+        log("content-zone-" + stamp);
+      }
+    }
+    if (!bounds && !zonePage) return;
+    zonePage = bounds ? page : "";
+    zonePending = true;
+    request("zone/" + ++sequence + "/" + target + "/" + (bounds || [0,0,0,0,0,0]).join("/"),
+      () => { zonePending = false; });
+  }
+
   engine.on = on;
   engine.off = off;
   engine.trigger = trigger;
@@ -368,10 +457,10 @@
   nativeTrigger(subscribe + localeQuery, localeKey);
   loadMenus();
   setInterval(paintImages, 350);
+  setInterval(publishDropZone, 50);
   // A manager operation completes on the loader thread, after the write
   // request returns. Poll only while this dynamic page is subscribed.
   setInterval(() => {
-    if ([...local.values()].some(entry => entry.id.includes("scriptclient-mod-manager")))
-      loadMenus();
-  }, 1000);
+    if (reportManagerVisibility(true)) loadMenus();
+  }, 650);
 })();
