@@ -1,0 +1,70 @@
+{
+  "symbols": {
+    "Network::handleUpdateBlockSyncedPacket": {
+      "rva": "0x3EF1060",
+      "signature": "",
+      "entry_check": "55 56 57 48 83 EC 70 48 8D 6C 24 70 48 C7 45 F8 FE FF FF FF 48 8B 81 D8 02 00 00 48 85 C0 0F 84 A5 00 00 00 80 38 01",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "body-scan: First of the pair found by the whole-body masked scan; the 1.26.65.1 synced handler precedes the plain handler at the same 0x180 spacing. Body similarity 1.00, size 262->262.",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "body-scan+order",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(void* self RCX, const void* networkIdentifier RDX, void* sharedPtr<Packet> R8)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "Network::handleUpdateBlockPacket": {
+      "rva": "0x3EF11E0",
+      "signature": "",
+      "entry_check": "55 56 57 48 83 EC 70 48 8D 6C 24 70 48 C7 45 F8 FE FF FF FF 48 8B 81 D8 02 00 00 48 85 C0 0F 84 A5 00 00 00 80 38 01",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "body-scan: Whole-body masked scan finds exactly this pair (0x3EF1060/0x3EF11E0) 0x180 apart, the same spacing and order as 1.26.65.1 handleUpdateBlockSyncedPacket/handleUpdateBlockPacket. Body similarity 1.00, size 262->262.",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "body-scan+order",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(void* self RCX, const void* networkIdentifier RDX, void* sharedPtr<Packet> R8)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "Network::handleBlockActorDataPacket": {
+      "rva": "0x3ef2660",
+      "signature": "55 56 57 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 F8 FE FF FF FF 48 8B 81 D8 02 00 00 48 85 C0 0F 84 ?? ?? ?? ?? 80 38 01 0F 85 ?? ?? ?? ?? 48 89 D6",
+      "entry_check": "55 56 57 48 83 EC 70 48 8D 6C 24 70 48 C7 45 F8 FE FF FF FF 48 8B 81 D8 02 00 00 48 85 C0 0F 84 C0 00 00 00 80 38 01",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 292->289",
+      "function_boundary": true,
+      "signature_length": 48,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 62,
+          "pattern": "48 8B 01 48 8B 80 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 90 84 C0 4C 8B 45 ?? 0F 85 ?? ?? ?? ?? 48 8B 4F ??",
+          "bytes": 33,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 116,
+          "pattern": "74 ?? 49 8B 40 ?? 48 85 C0 74 ?? F0 FF 40 ?? 49 8B 40 ?? EB ?? 31 C0 4D 8B 00 48 8D 0D ?? ?? ?? ??",
+          "bytes": 33,
+          "fixed_bytes": 23,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(void* self RCX, const void* networkIdentifier RDX, void* sharedPtr<Packet> R8)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

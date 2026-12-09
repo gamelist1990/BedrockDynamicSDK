@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.24)
 project(ModSettingsDemo LANGUAGES CXX)
-set(BEDROCK_GAME_VERSION "1.26.65.1" CACHE STRING "Minecraft exact build")
+set(BEDROCK_GAME_VERSION "1.26.70.3" CACHE STRING "Minecraft exact build")
 if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR
-    NOT BEDROCK_GAME_VERSION STREQUAL "1.26.65.1")
-    message(FATAL_ERROR "ModSettingsDemo requires Windows x64 and Minecraft 1.26.65.1")
+    NOT BEDROCK_GAME_VERSION STREQUAL "1.26.70.3")
+    message(FATAL_ERROR "ModSettingsDemo requires Windows x64 and Minecraft 1.26.70.3")
 endif()
 set(FETCHCONTENT_SOURCE_DIR_BEDROCK_SDK "${CMAKE_CURRENT_SOURCE_DIR}/../../.." CACHE PATH "SDK checkout")
 set(BEDROCK_SDK_ENABLE_MOD_SETTINGS ON)

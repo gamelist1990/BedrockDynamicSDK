@@ -1,0 +1,54 @@
+{
+  "symbols": {
+    "MultiPlayerLevel::_subTick": {
+      "rva": "0x3edc930",
+      "signature": "55 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 44 0F 29 6D 40",
+      "entry_check": "55 56 57 53 48 81 EC D8 00 00 00 48 8D AC 24 80 00 00 00 44 0F 29 6D 40",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 1273->1273",
+      "function_boundary": true,
+      "signature_length": 24,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "55 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 44 0F 29 6D ?? 44 0F 29 65 ?? 66 44 0F 7F 5D ??",
+          "bytes": 35,
+          "fixed_bytes": 24,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 514,
+          "pattern": "0F 57 D2 66 66 2E 0F 1F 84 00 ?? ?? 00 00 F3 41 0F 10 59 ?? F3 41 0F 10 61 ?? 0F 14 DC F3 41 0F 10 61 ??",
+          "bytes": 35,
+          "fixed_bytes": 30,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 767,
+          "pattern": "0F 28 35 ?? ?? ?? ?? 0F 57 FF 49 89 CA 0F 1F 40 ?? 45 0F 10 09 45 0F 10 41 ?? 45 0F 10 51 ?? 45 0F 28 DA",
+          "bytes": 35,
+          "fixed_bytes": 28,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 1020,
+          "pattern": "0F 57 ED F3 0F 10 35 ?? ?? ?? ?? 66 0F 1F 84 00 ?? ?? 00 00 F3 0F 10 38 44 0F 28 C1 F3 44 0F 5C C7",
+          "bytes": 33,
+          "fixed_bytes": 27,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(MultiPlayerLevel*)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

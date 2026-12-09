@@ -1,0 +1,87 @@
+{
+  "symbols": {
+    "MouseDevice::feed": {
+      "rva": "0xF256C0",
+      "signature": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC ?? 44 89 CF 44 89 C3 89 D5 48 89 CE 44 8B B4 24 ?? ?? ?? ??",
+      "entry_check": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC 48 44 89 CF 44 89 C3 89 D5",
+      "cross_version_signature_available": true,
+      "status": "verified",
+      "source": "anchor-callsite: Dense masked-anchor voting (18 windows, body similarity 0.92) and call-site frequency: the resolved GameCore::handleMouseInput (0x8BED40) calls this address exactly 7 times, the same count as the 1.26.65.1 body's 7 calls to MouseDevice::feed. | runtime: CheckSig live hook observation 2026-12-09 (9 calls recorded in events.jsonl)",
+      "function_boundary": true,
+      "signature_length": 35,
+      "confidence": "anchor+callsite",
+      "abi_verified": true,
+      "runtime_verified": true,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC ?? 44 89 CF 44 89 C3 89 D5 48 89 CE 44 8B B4 24 ?? ?? ?? ??",
+          "bytes": 35,
+          "fixed_bytes": 30,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 103,
+          "pattern": "66 44 89 44 24 ?? 66 44 89 6C 24 ?? 66 44 89 64 24 ?? 44 89 74 24 ?? 88 44 24 ?? 48 8B 56 ?? 48 3B 56 ??",
+          "bytes": 35,
+          "fixed_bytes": 28,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 204,
+          "pattern": "48 89 44 24 ?? 44 89 74 24 ?? C6 44 24 ?? 01 48 8B 56 ?? 48 3B 56 ?? 0F 84 ?? ?? ?? ?? 8B 44 24 ??",
+          "bytes": 33,
+          "fixed_bytes": 23,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 307,
+          "pattern": "4C 89 F9 E8 ?? ?? ?? ?? 44 0F B7 84 24 ?? ?? ?? ?? 40 84 ED 0F 85 ?? ?? ?? ?? 0F B7 46 ?? 31 C9",
+          "bytes": 32,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 409,
+          "pattern": "4C 8D 44 24 ?? 4C 89 F9 E8 ?? ?? ?? ?? 66 81 7E ?? F1 D8 0F 84 ?? ?? ?? ?? E9 ?? ?? ?? ?? C7 46 ?? 01 00 00 00",
+          "bytes": 37,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(MouseDevice*, int8 action, int8 state, int16 x, int16 y, int16 dx, int16 dy, bool forceMotionlessPointer)",
+      "abi_carried_from": "1.26.65.1",
+      "verification_scope": "user-runtime-checkSig-operation",
+      "runtime_observation": {
+        "samples": 9,
+        "observed_calls": 9,
+        "source_sha256": {
+          "events.jsonl": "7853d5ad32f37b28c49d799d7860c9b6b47013f0121ef0ea015a9e7a1c9a068d",
+          "status.json": "8253b104912159e47ff350e6c3092a64f6f9263e1fa06002381749c8a022fab6"
+        },
+        "scope": "pass-through hook execution; argument/return values observed for the final calls; lifetime and full Mod behaviour not verified",
+        "last_sample": {
+          "call_number": 9,
+          "dx": 0,
+          "dy": 0,
+          "x": 820,
+          "y": 520,
+          "state": 0,
+          "self": "0x1539AC070",
+          "symbol": "MouseDevice::feed",
+          "total_calls": 9,
+          "type": "hook-observation",
+          "time_utc": "2026-12-09T07:26:28Z"
+        },
+        "evidence_path": "/home/pexserver/WorkSpace/BedrockAutoTest/runs/20261209-162215/evidence-final",
+        "date": "2026-12-09"
+      }
+    }
+  }
+}

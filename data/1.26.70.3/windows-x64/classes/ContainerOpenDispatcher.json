@@ -1,0 +1,20 @@
+{
+  "symbols": {
+    "ContainerOpenDispatcher::handle": {
+      "rva": "0x2B96CE0",
+      "signature": "4C 89 C1 4D 8B 01 48 8B 01 48 8B 80 48 06 00 00",
+      "entry_check": "4C 89 C1 4D 8B 01 48 8B 01 48 8B 80 48 06 00 00",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "entry-thunk: Same 26-byte thunk with vtable slot +0x648 (the 1.26.65.1 open-dispatcher slot); exactly one hit in .text, 0x20 bytes before the close dispatcher.",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "entry-thunk",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(Dispatcher*, NetworkIdentifier*, NetEventCallback*, const shared_ptr<Packet>*)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

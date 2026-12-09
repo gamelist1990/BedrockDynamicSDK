@@ -1,0 +1,89 @@
+{
+  "symbols": {
+    "MobEffect::add": {
+      "rva": "0x1be48e0",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 85 10 02 00 00 FE FF FF FF 48 89 D7 48 89 CE",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 2566->2566",
+      "function_boundary": true,
+      "signature_length": 44,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 514,
+          "pattern": "4C 89 A5 ?? ?? ?? ?? 48 8B 46 ?? 4C 8B 60 ?? 4D 85 E4 74 ?? 4C 8B 28 F0 41 FF 44 24 ?? F0 41 FF 44 24 ??",
+          "bytes": 35,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 1026,
+          "pattern": "90 49 89 C4 48 8D 85 ?? ?? ?? ?? 48 89 45 ?? C6 85 ?? ?? ?? ?? 01 C6 45 ?? 01 48 89 45 ?? C6 45 ?? 01",
+          "bytes": 34,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(void*, void*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "MobEffect::instanceTemplate": {
+      "rva": "0x139A5148",
+      "signature": "",
+      "entry_check": "00 00 00 00 00 00 00 00",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "data-reference: Data symbol in .data (not a function). Resolved MobEffect::add (0x1BE48E0) and MobEffect::remove (0x1BE5920) carry RIP-relative references to this object at the same instruction offsets as 1.26.65.1's references to 0x129736B0 (add+0x16C/0x181/0x19E, remove+0x12A/0x2B4/...); the referenced default MobEffectInstance is 0xA8 bytes of zero-initialised BSS in both builds.",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "data-reference",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "48 89 54 24 ?? 55 48 83 EC ?? 48 8B EA 48 B8 00 00 00 00 00 00 00 00 48 83 C4 ?? 5D C3 CC",
+          "bytes": 30,
+          "fixed_bytes": 27,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "kind": "data"
+    },
+    "MobEffect::remove": {
+      "rva": "0x1be5920",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 4C 8B 41 10 8B 41 18 4D 8B 48 48",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 973->973",
+      "function_boundary": true,
+      "signature_length": 40,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 584,
+          "pattern": "4A 8B 0C E1 48 85 C9 74 ?? 42 8B 0C B9 41 31 CD 41 81 FD FF FF 03 00 73 ?? 89 CA 81 E2 80 FF 03 00",
+          "bytes": 33,
+          "fixed_bytes": 31,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(void*, int)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

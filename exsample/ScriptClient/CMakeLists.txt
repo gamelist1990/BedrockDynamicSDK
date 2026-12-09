@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(BEDROCK_SDK_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." CACHE PATH "SDK checkout")
-set(BEDROCK_GAME_VERSION "1.26.65.1" CACHE STRING "Minecraft exact build")
+set(BEDROCK_GAME_VERSION "1.26.70.3" CACHE STRING "Minecraft exact build")
 set(STAGEB_GOLDEN_DIR "${BEDROCK_SDK_ROOT}/tests/golden/EffectFake" CACHE PATH
     "EffectFake fixture for ScriptClient host tests")
 

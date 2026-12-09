@@ -1,0 +1,38 @@
+{
+  "symbols": {
+    "Camera::renderDragonSceneActorExclusion": {
+      "rva": "0x4acf280",
+      "signature": "56 48 83 EC ?? 48 8B 71 08 4C 8B 02 4C 8B 4A 08",
+      "entry_check": "56 48 83 EC 20 48 8B 71 08 4C 8B 02",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 99->99",
+      "function_boundary": true,
+      "signature_length": 16,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "56 48 83 EC ?? 48 8B 71 ?? 4C 8B 02 4C 8B 4A ?? 48 8B 0E 48 8B 56 ?? 48 39 D1 0F 94 C0 4D 85 C0",
+          "bytes": 32,
+          "fixed_bytes": 28,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 39,
+          "pattern": "41 0F 94 C3 45 08 D3 41 08 C3 B0 01 75 ?? 41 F6 00 01 74 ?? 4D 8B 89 ?? ?? ?? ?? 4D 85 C9 74 ??",
+          "bytes": 32,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "bool __fastcall(void* callable RCX, void* render_argument_pair RDX)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

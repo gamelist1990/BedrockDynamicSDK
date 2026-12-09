@@ -1,0 +1,62 @@
+{
+  "analysis": {
+    "layouts_dropped": [
+      {
+        "path": "BackgroundContainers",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "BlockSource",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "Camera",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "CommandRegistry",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "CommandRequestPacket",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "GuiData",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "ItemStackRequest",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "LevelRenderer",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "OreUISettings",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "Packet",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "PacketRead",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "PacketSender",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "PacketWire",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      },
+      {
+        "path": "ResourcePackManager",
+        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
+      }
+    ]
+  }
+}

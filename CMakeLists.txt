@@ -131,8 +131,8 @@ option(BEDROCK_SDK_BUILD_TOOLS "Build SDK diagnostic DLLs and tests" ${PROJECT_I
 option(BEDROCK_SDK_ENABLE_MOD_SETTINGS "Build the embedded OreUI Mod Settings adapter" OFF)
 if(BEDROCK_SDK_ENABLE_MOD_SETTINGS AND
     (NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR
-     NOT BEDROCK_GAME_VERSION STREQUAL "1.26.65.1"))
-    message(FATAL_ERROR "OreUI Mod Settings requires Windows x64 and BEDROCK_GAME_VERSION=1.26.65.1")
+     NOT BEDROCK_GAME_VERSION STREQUAL "1.26.70.3"))
+    message(FATAL_ERROR "OreUI Mod Settings requires Windows x64 and BEDROCK_GAME_VERSION=1.26.70.3")
 endif()
 if(WIN32)
     target_sources(bedrock_resolver PRIVATE src/windows.cpp src/http_catalog.cpp)

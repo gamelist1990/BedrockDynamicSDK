@@ -275,7 +275,7 @@ static Image captureImageImpl(const GameIdentity& identity,const std::atomic<boo
     }
     result.pointerBase=disk?nt.OptionalHeader.ImageBase:loaded;
     result.provenance=disk?"loaded EXE path; file SHA256 checked before and after snapshot; clean file code":"guarded live module snapshot; disk code inaccessible/encrypted; patched entries are not accepted as new guards";
-    if(pdata.bytes.size()/12>1000000)throw std::runtime_error("auto-dev pdata exceeds function limit");
+    if(pdata.bytes.size()/12>4000000)throw std::runtime_error("auto-dev pdata exceeds function limit");
     for(std::size_t i=0;i+12<=pdata.bytes.size();i+=12){
         std::uint32_t begin{},end{};std::memcpy(&begin,pdata.bytes.data()+i,4);std::memcpy(&end,pdata.bytes.data()+i+4,4);
         if(begin>=result.text.rva&&end>begin&&std::uint64_t(end)<=std::uint64_t(result.text.rva)+result.text.bytes.size())result.functions.push_back({begin,end});

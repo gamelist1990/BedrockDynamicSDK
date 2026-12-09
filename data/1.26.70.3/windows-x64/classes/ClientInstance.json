@@ -1,0 +1,436 @@
+{
+  "layouts": {
+    "ClientInstance": {
+      "schema": 1,
+      "pointer_size": 8,
+      "status": "candidate",
+      "runtime_verified": false,
+      "exit_client_offset": 136,
+      "available_events": [
+        "onLevelExit",
+        "onDimensionChangedEvent"
+      ],
+      "scope": "exit and dimension boundaries only; player-loaded and join-cancelled callbacks unresolved",
+      "evidence": "Native onLevelExit adjusts GameCallbacks subobject RCX by -0x88; supplied runtime self differs from ClientInstance by0x88. onDimensionChangedEvent retains guarded SDK callback ABI.",
+      "layout_note": "field offsets carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run"
+    }
+  },
+  "symbols": {
+    "ClientInstance::grabCursor": {
+      "rva": "0x7970f10",
+      "signature": "56 48 83 EC ?? 48 89 CE 48 8B 01 48 8B 80 40 04 00 00 FF 15 ?? ?? ?? ?? 84 C0 74 ?? 48 8B 8E D0 01 00 00 48 8B 01 48 8B 80 38 04 00 00",
+      "entry_check": "56 48 83 EC 20 48 89 CE 48 8B 01 48 8B 80 40 04 00 00 FF 15 E8 60 35 09",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "anchor-vote: dense masked-anchor vote 19 windows (4 unique-hit) -> single .pdata function; body similarity 1.000, size 66->66",
+      "function_boundary": true,
+      "signature_length": 45,
+      "confidence": "anchor",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(ClientInstance*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ClientInstance::releaseCursor": {
+      "rva": "0x7970F60",
+      "signature": "56 48 83 EC ?? 48 89 CE 48 8B 01 48 8B 80 40 04 00 00 FF 15 ?? ?? ?? ?? 84 C0 74 ?? 48 8B 8E D0 01 00 00 48 8B 01 48 8B 80 40 04 00 00",
+      "entry_check": "56 48 83 EC 20 48 89 CE 48 8B 01 48 8B 80 40 04 00 00 FF 15 98 60 35 09",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "size-align: Ordered .pdata size alignment; identical size 66->66 and body similarity 1.00. Sits 0x50 bytes after the resolved ClientInstance::grabCursor (0x7970F10); the 1.26.65.1 pair is 0x65BC090/0x65BC0E0, the same 0x50 spacing.",
+      "function_boundary": true,
+      "signature_length": 45,
+      "confidence": "size-align",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(ClientInstance*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ClientInstance::onPlayerLoaded": {
+      "rva": "0x7972DE0",
+      "signature": "49 89 D0 48 89 CA 48 8B 89 D0 01 00 00 48 8B 01",
+      "entry_check": "49 89 D0 48 89 CA",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "delta-port: Leaf tail thunk, instruction stream identical (ClientInstance field 0x1c8->0x1d0, vtable slot +0x470 unchanged). Sits 0x30 bytes before the resolved sub_65BD080 at 0x7972E10, the same adjacency as 0x65BE040/0x65BE070 in 1.26.65.1.",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "delta+adjacency",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "49 89 D0 48 89 CA 48 8B 89 ?? ?? ?? ?? 48 8B 01 48 8B 80 ?? ?? ?? ?? 4C 8B 0D ?? ?? ?? ?? 49 FF E1",
+          "bytes": 33,
+          "fixed_bytes": 21,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "ClientInstance::onDimensionChangedEvent": {
+      "rva": "0x79633d0",
+      "signature": "56 48 83 EC ?? 48 89 CE 48 8D 91 78 02 00 00 48 8D 4C 24 ??",
+      "entry_check": "56 48 83 EC 40 48 89 CE",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 377->377",
+      "function_boundary": true,
+      "signature_length": 20,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "56 48 83 EC ?? 48 89 CE 48 8D 91 ?? ?? ?? ?? 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 8B 44 24 ??",
+          "bytes": 34,
+          "fixed_bytes": 22,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 80,
+          "pattern": "4C 8B 02 49 C1 E0 05 4A 8D 14 01 42 81 7C 01 ?? 16 38 99 AF 75 ?? 49 8B 4C 08 ?? 89 C2 81 E2 00 F8 03 00",
+          "bytes": 35,
+          "fixed_bytes": 32,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 153,
+          "pattern": "83 E0 7F 83 3C 81 01 0F 85 ?? ?? ?? ?? 48 8B 06 48 8B 80 ?? ?? ?? ?? 48 89 F1 FF 15 ?? ?? ?? ??",
+          "bytes": 32,
+          "fixed_bytes": 20,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 302,
+          "pattern": "FF 15 ?? ?? ?? ?? 48 8B 08 48 8B 91 ?? ?? ?? ?? 48 89 C1 48 89 D0 FF 15 ?? ?? ?? ?? B9 00 02 00 00",
+          "bytes": 33,
+          "fixed_bytes": 21,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "ClientInstance::getRegion": {
+      "rva": "0x7954590",
+      "signature": "56 57 48 83 EC ?? 48 8D 91 78 02 00 00 48 8D 4C 24 ??",
+      "entry_check": "56 57 48 83 EC 48",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 371->371",
+      "function_boundary": true,
+      "signature_length": 18,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "56 57 48 83 EC ?? 48 8D 91 ?? ?? ?? ?? 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 80 7C 24 ?? 00 0F 84 ?? ?? ?? ??",
+          "bytes": 34,
+          "fixed_bytes": 19,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "ClientInstance::getLocalPlayer": {
+      "rva": "0x7954710",
+      "signature": "48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 8D 91 78 02 00 00",
+      "entry_check": "48 83 EC 48 48 8B 05 65 0B F7 0B",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 98->98",
+      "function_boundary": true,
+      "signature_length": 26,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 8D 91 ?? ?? ?? ?? 48 8D 4C 24 ?? E8 ?? ?? ?? ??",
+          "bytes": 36,
+          "fixed_bytes": 21,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 41,
+          "pattern": "75 ?? 48 8D 4C 24 ?? B2 01 E8 ?? ?? ?? ?? EB ?? 31 C0 48 8B 4C 24 ?? 48 31 E1 48 8B 15 ?? ?? ?? ??",
+          "bytes": 33,
+          "fixed_bytes": 21,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "LocalPlayer* __fastcall(ClientInstance*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ClientInstance::onLevelExit": {
+      "rva": "0x7959da0",
+      "signature": "55 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 48 89 CF 48 8D B1 78 FF FF FF",
+      "entry_check": "55 56 57 53 48 83 EC 38",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 285->285",
+      "function_boundary": true,
+      "signature_length": 31,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "55 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 ?? FE FF FF FF 48 89 CF 48 8D B1 ?? ?? ?? ?? C7 45 ?? 00 00 00 00",
+          "bytes": 38,
+          "fixed_bytes": 30,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 59,
+          "pattern": "FF 15 ?? ?? ?? ?? 48 8B 8F ?? ?? ?? ?? 48 85 C9 74 ?? 48 8B 01 48 8B 40 ?? 31 D2 FF 15 ?? ?? ?? ??",
+          "bytes": 33,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "ClientInstance::isPreGame": {
+      "rva": "0x79671d0",
+      "signature": "48 83 EC ?? 48 8B 01 48 8B 80 70 04 00 00 FF 15 ?? ?? ?? ?? 48 85 C0 0F 94 C0",
+      "entry_check": "48 83 EC 28 48 8B 01 48 8B 80 70 04 00 00 FF 15 2C FE 35 09 48 85 C0",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 31->31",
+      "function_boundary": true,
+      "signature_length": 26,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "48 83 EC ?? 48 8B 01 48 8B 80 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 48 85 C0 0F 94 C0 48 83 C4 ?? C3",
+          "bytes": 31,
+          "fixed_bytes": 21,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "bool __fastcall(ClientInstance*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ClientInstance::getTopScreenName": {
+      "rva": "0x7963A30",
+      "signature": "55 56 57 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 0F 29 75 10 48 C7 45 08 FE FF FF FF 48 89 D6 48 89 CF 48 8B 01 48 8B 80 68 06 00 00",
+      "entry_check": "55 56 57 48 81 EC A0 00 00 00 48 8D AC 24 80 00 00 00 0F 29 75 10",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "size-align: Ordered .pdata size alignment inside the ClientInstance cluster; body similarity 0.88, size 580->626. Bracketed by resolved ClientInstance::onDimensionChangedEvent (0x79633D0) and ClientInstance::isMultiPlayerClient (0x7967250), the same order as 1.26.65.1.",
+      "function_boundary": true,
+      "signature_length": 46,
+      "confidence": "size-align",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 128,
+          "pattern": "0F 11 45 ?? 48 8B 45 ?? 48 85 C0 74 ?? F0 FF 40 ?? 48 8B 4D ?? EB ?? 31 C9 48 8B 45 ?? 48 8B 55 ??",
+          "bytes": 33,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 251,
+          "pattern": "48 8D 45 ?? 80 39 00 74 ?? EB ?? 48 8B 4D ?? 48 85 C9 75 ?? 48 8B 05 ?? ?? ?? ?? C7 00 DE C0 AD DE",
+          "bytes": 33,
+          "fixed_bytes": 24,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void* __fastcall(ClientInstance*, void* stringResult)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ClientInstance::getMinecraftGame": {
+      "rva": "0x4BB210",
+      "signature": "48 8B 81 D0 01 00 00 C3 CC CC CC CC CC CC CC CC",
+      "entry_check": "48 8B 81 D0 01 00 00 C3",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "exact-body: Leaf getter `mov rax,[rcx+0x1d0]; ret`. The new field offset 0x1d0 is taken from the resolved ClientInstance::onPlayerLoaded, which loads [rcx+0x1d0] and calls vtable slot +0x470 exactly like 1.26.65.1 loads [rcx+0x1c8]. The exact byte pattern 48 8B 81 D0 01 00 00 C3 has exactly one hit in .text.",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "exact-body",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 38,
+          "pattern": "C3 CC CC CC CC CC CC CC CC CC 48 89 91 ?? ?? ?? ?? C3 CC CC CC CC CC CC CC CC 48 8B 81 ?? ?? ?? ??",
+          "bytes": 33,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void* __fastcall(ClientInstance*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ClientInstance::getLevel": {
+      "rva": "0x7967010",
+      "signature": "48 8B 81 E0 01 00 00 48 8B 80 E0 00 00 00 48 85 C0 74 ?? 80 78 28 01 75 ?? 48 8B 48 30 48 85 C9 74 ?? 80 39 01 75 ?? 48 8B 40 40",
+      "entry_check": "48 8B 81 E0 01 00 00 48 8B 80 E0 00 00 00 48 85 C0 74 19 80 78 28 01",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "delta-port: Leaf getter; ClientInstance field 0x1d0->0x1e0 and inner 0xd0->0xe0; body identical. 0x1c0 bytes before the resolved ClientInstance::isPreGame at 0x79671D0, matching the 0x65B12E0/0x65B14A0 spacing exactly.",
+      "function_boundary": false,
+      "signature_length": 43,
+      "confidence": "delta+adjacency",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 23,
+          "pattern": "75 ?? 48 8B 48 ?? 48 85 C9 74 ?? 80 39 01 75 ?? 48 8B 40 ?? C3 31 C0 C3 CC 48 8B 81 ?? ?? ?? ??",
+          "bytes": 32,
+          "fixed_bytes": 23,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 67,
+          "pattern": "80 78 ?? 01 75 ?? 48 8B 48 ?? 48 85 C9 74 ?? 80 39 01 75 ?? 48 83 78 ?? 00 0F 95 C0 C3 31 C0 C3",
+          "bytes": 32,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void* __fastcall(ClientInstance*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ClientInstance::getLevelRenderer": {
+      "rva": "0x1210240",
+      "signature": "48 8B 81 E8 01 00 00 C3 CC CC CC CC CC CC CC CC",
+      "entry_check": "48 8B 81 E8 01 00 00 C3",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "delta-port: Leaf getter `mov rax,[rcx+disp]; ret`; ClientInstance field 0x1e0->0x1e8. Sits 0x10 bytes before the resolved sub_8AB690 at 0x1210250 (old adjacency 0x8AB590/0x8AB5A0).",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "delta+adjacency",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 116,
+          "pattern": "48 85 C0 75 ?? E9 ?? ?? ?? ?? 66 90 48 89 C3 48 39 F8 74 ?? 48 8B 4B ?? 48 8B 01 48 8B 40 ?? FF 15 ?? ?? ?? ??",
+          "bytes": 37,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 231,
+          "pattern": "48 8B 48 ?? 48 8B 01 48 8B 80 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 90 84 C0 0F 84 ?? ?? ?? ?? B3 01 48 8B 7D ??",
+          "bytes": 35,
+          "fixed_bytes": 21,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void* __fastcall(ClientInstance*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ClientInstance::isMultiPlayerClient": {
+      "rva": "0x7967250",
+      "signature": "56 48 83 EC ?? 48 89 CE 48 8B 01 48 8B 80 90 04 00 00",
+      "entry_check": "56 48 83 EC 20 48 89 CE 48 8B 01 48 8B 80 90 04 00 00 FF 15 A8 FD 35 09",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 92->92",
+      "function_boundary": true,
+      "signature_length": 18,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 38,
+          "pattern": "48 89 F1 FF 15 ?? ?? ?? ?? 89 C1 B0 01 84 C9 74 ?? 48 8B 8E ?? ?? ?? ?? 48 8B 41 ?? 48 83 C1 20",
+          "bytes": 32,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "bool __fastcall(ClientInstance*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ClientInstance::invalidateActorRenderBindingsCandidate": {
+      "rva": "0x5BE98B0",
+      "signature": "",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC 58 48 8D 6C 24 50",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "constant-cluster: The old body compares a hash constant 0x83b213ab (`mov edx,0x83b213ab`) before calling the container helper. That exact immediate occurs in 11 instruction sites / 9 functions in 1.26.65.1 and in 11 sites / 10 functions in 1.26.70.3, and the ordered size sequence aligns 1:1 across the two builds; position 4 of the old sequence (0x6534840, 580 bytes) corresponds to 0x5BE98B0 (620 bytes) sitting between 0x5BE5AE0 (old 0x652F0F0) and 0x5BE9BC0 (old 0x6534B10). Body similarity 0.698 and field-offset-aware shape similarity 0.636 (best of the size window). The ClientInstance TU moved from the old 0x65xxxxx range to the new 0x5BExxxx range, so cluster RVA did not survive.",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "constant-cluster",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 248,
+          "pattern": "90 48 89 C7 48 8B 40 ?? 48 8B 4F ?? 49 89 CF 49 29 C7 0F 84 ?? ?? ?? ?? 49 C1 FF 02 44 8B 61 ??",
+          "bytes": 32,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 372,
+          "pattern": "44 89 E1 81 E1 FF 07 00 00 8B 04 88 89 C1 81 E1 80 FF 03 00 C1 E9 04 83 E0 7F 4C 8D 2C 40 41 C1 E5 07",
+          "bytes": 34,
+          "fixed_bytes": 34,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 496,
+          "pattern": "46 8B 64 B8 ?? 41 81 FC 00 00 FC FF 0F 82 ?? ?? ?? ?? 49 FF CF 75 ?? 48 8B 75 ?? 48 85 F6 74 ??",
+          "bytes": 32,
+          "fixed_bytes": 24,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(ClientInstance*)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "symbols": {
+    "Player::setPlayerGameType": {
+      "rva": "0x3370960",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 85 80 05 00 00 FE FF FF FF 41 89 D7",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port hit; normalized body similarity 0.87 with size 1455->1573.",
+      "function_boundary": true,
+      "signature_length": 41,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 317,
+          "pattern": "4D 29 C1 49 C1 E9 03 41 FF C9 41 81 E1 48 5D B7 68 4F 8D 0C C8 66 66 66 66 66 2E 0F 1F 84 00 ?? ?? 00 00",
+          "bytes": 35,
+          "fixed_bytes": 33,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 632,
+          "pattern": "4C 8D 85 ?? ?? ?? ?? 4C 8D 8D ?? ?? ?? ?? 4C 89 E1 48 89 F2 4C 89 A5 ?? ?? ?? ?? E8 ?? ?? ?? ??",
+          "bytes": 32,
+          "fixed_bytes": 16,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    }
+  }
+}

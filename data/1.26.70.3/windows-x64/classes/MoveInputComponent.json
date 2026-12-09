@@ -1,0 +1,20 @@
+{
+  "symbols": {
+    "MoveInputComponent::directionConsumer": {
+      "rva": "0x13FD8C0",
+      "signature": "",
+      "entry_check": "56 57 55 53 48 83 EC 28 48 8B 71 08 48 8B 7E 78",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "vtable-block: The old method sits in vtable 0xF0CC290 (slot 2, with the destructor pair 0x10DBC00 at slots 0-1); the vtable is installed by the component registry initialiser 0x10B25E0, whose block sequence is reproduced in 1.26.70.3 at 0x13AC990 (body sim 0.986). The corresponding new vtable block 0x10331020 holds 0x13FD8A0/0x13FD8A0 at slots 0-1 (body sim 1.000 to 0x10DBC00) and 0x13FD8C0 at slot 2 (body sim 0.964 to 0x10DBC20). Adjacent blocks keep the same order: 0x10DBA60->0x13FD700 and 0x10DBF30->0x13FDBD0 are both sim 1.000. Four size-window candidates have similar bodies; the vtable slot plus the identical destructor neighbours select 0x13FD8C0.",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "vtable-block",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "bool __fastcall(input rule context*)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

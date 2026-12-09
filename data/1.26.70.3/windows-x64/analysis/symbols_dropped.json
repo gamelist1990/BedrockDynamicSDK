@@ -1,0 +1,11 @@
+{
+  "analysis": {
+    "symbols_dropped": [
+      {
+        "symbol": "sub_76A710",
+        "old_rva": "0x76A5D0",
+        "reason": "no evidence-backed location in 1.26.70.3"
+      }
+    ]
+  }
+}

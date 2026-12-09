@@ -1,0 +1,104 @@
+{
+  "symbols": {
+    "ResourcePackManager::composeFullStack": {
+      "rva": "0x19e3c20",
+      "signature": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC ?? 4D 89 CC 4D 89 C6 48 89 D6",
+      "entry_check": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC 28 4D 89 CC 4D 89 C6",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 0.929, size 497->497",
+      "function_boundary": true,
+      "signature_length": 25,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC ?? 4D 89 CC 4D 89 C6 48 89 D6 48 89 CB 48 8D 7A ??",
+          "bytes": 32,
+          "fixed_bytes": 30,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 103,
+          "pattern": "F0 41 FF 4D ?? 75 ?? 49 8B 45 ?? 48 8B 40 ?? 4C 89 E9 FF 15 ?? ?? ?? ?? EB ?? 4C 8B 7E ?? 4C 89 7E ??",
+          "bytes": 34,
+          "fixed_bytes": 23,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 299,
+          "pattern": "4C 2B 76 ?? 49 C1 FE 05 4D 0F AF F4 45 85 F6 0F 8E ?? ?? ?? ?? 41 81 E6 FF FF FF 7F 44 89 F5 F7 DD",
+          "bytes": 33,
+          "fixed_bytes": 28,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 401,
+          "pattern": "4F 8D 04 F6 49 C1 E0 05 49 01 C0 01 EA 48 63 D2 48 C1 E2 05 48 8D 14 D2 48 F7 DA 48 01 D1 48 81 C1 B8 FE FF FF",
+          "bytes": 37,
+          "fixed_bytes": 37,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "uint64_t __fastcall(ResourcePackManager*, void*, void*, void*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ResourcePackManager::applyPendingStack": {
+      "rva": "0x19e3a80",
+      "signature": "55 41 57 41 56 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 48 89 CE 48 8B B9 F8 00 00 00",
+      "entry_check": "55 41 57 41 56 56 57 53 48 83 EC 38 48 8D 6C 24 30",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 362->362",
+      "function_boundary": true,
+      "signature_length": 35,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 74,
+          "pattern": "75 ?? 45 84 F6 0F 84 ?? ?? ?? ?? 48 8D 8E ?? ?? ?? ?? 48 89 4D ?? E8 ?? ?? ?? ?? 48 8B 56 ?? 4C 8B 8E ?? ?? ?? ??",
+          "bytes": 38,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 144,
+          "pattern": "E8 ?? ?? ?? ?? 48 8B 46 ?? 48 8B 78 ?? 48 8B 58 ?? 48 39 DF 74 ?? 66 2E 0F 1F 84 00 ?? ?? 00 00",
+          "bytes": 32,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 218,
+          "pattern": "4C 8D 75 ?? EB ?? 48 81 C7 20 01 00 00 49 3B 7F ?? 74 ?? 48 8B 8F ?? ?? ?? ?? E8 ?? ?? ?? ?? 84 C0",
+          "bytes": 33,
+          "fixed_bytes": 21,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 293,
+          "pattern": "48 8B 1F 48 39 FB 74 ?? 0F 1F 00 48 8B 4B ?? 48 8B 01 48 8B 40 ?? 48 89 F2 FF 15 ?? ?? ?? ?? 48 8B 1B",
+          "bytes": 34,
+          "fixed_bytes": 27,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(ResourcePackManager*)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

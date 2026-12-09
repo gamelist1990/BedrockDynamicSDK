@@ -1,0 +1,56 @@
+{
+  "symbols": {
+    "InteractPacket::getId": {
+      "rva": "0x4386670",
+      "signature": "B8 21 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "entry_check": "B8 21 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "exact-body: Leaf `mov eax,0x21; ret`; the exact byte pattern B8 21 00 00 00 C3 has exactly one hit in .text.",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "exact-body",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "B8 21 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC 48 89 D0 48 8D 0D ?? ?? ?? ?? 48 89 0A 48 C7 42 ?? 0E 00 00 00",
+          "bytes": 37,
+          "fixed_bytes": 32,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "int __fastcall(Packet*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "InteractPacket::write": {
+      "rva": "0x43866A0",
+      "signature": "",
+      "entry_check": "55 41 57 41 56 41 54 56 57 53",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "vtable-slot: BackgroundContainers interact vtable (new base 0x1046CB00, old 0xF15B960) slot 5 holds this address; the old interact vtable has InteractPacket::write at the same slot 5. Body similarity 0.951, size 786->764.",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "vtable",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 310,
+          "pattern": "48 C7 85 ?? ?? ?? ?? 00 00 00 00 C7 85 ?? ?? ?? ?? 5B 93 AE 2A C6 85 ?? ?? ?? ?? 04 48 89 BD ?? ?? ?? ??",
+          "bytes": 35,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(Packet*, Writer*, Context*, version)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

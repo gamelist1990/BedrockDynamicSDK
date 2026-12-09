@@ -67,7 +67,7 @@
     "1.26.65.1": {
       "windows-x64": {
         "path": "data/1.26.65.1/windows-x64/manifest.json",
-        "sha256": "4639ba9d3a91531184b7257e00293485df2d2c7f4cb63ba2a9822aac5d9a9a85",
+        "sha256": "712361952f0ec189655dce3104b557c8ab8b03e786ed7cae97e4b0d57149d00a",
         "module_sha256": "dacd67e72d7f2d6bc55c36b5189ff91d0d17ccedeee5277ebeab8013b4093b88",
         "symbols": 102,
         "protocol": {
@@ -84,7 +84,28 @@
         "text_size": 250377728,
         "rtti_types": 0
       }
+    },
+    "1.26.70.3": {
+      "windows-x64": {
+        "path": "data/1.26.70.3/windows-x64/manifest.json",
+        "sha256": "f4b174d06f78252d1ebbe060afe0bf9dae5639b96bc3356e23145cc79e27565e",
+        "module_sha256": "e99c0e8dbc6b0993b8f12f2a47fafaa55f9129be36a55297c1b956968b9b6981",
+        "symbols": 101,
+        "protocol": {
+          "path": "data/protocols/1.26.60/protocol.json",
+          "version_path": "data/protocols/1.26.60/version.json",
+          "sha256": "9a044ddbeb0614521afe7a956cdf383007bb8f71682a76605e7a6cf2012ac0d3",
+          "source_commit": "9c97fe50a82feb2c0f2be1cff35ce19c891bfb35",
+          "wire_roster_available": true
+        },
+        "vanilla_data": "data/vanilla/1.26.60.json",
+        "module_text_sha256": "c82bb5de264ddefec2b75cd9ad132cfc4857f15df46f2bf8cc995d5a1f14bf27",
+        "size_of_image": 345792512,
+        "text_rva": "0x1000",
+        "text_size": 269267968,
+        "rtti_types": 0
+      }
     }
   },
-  "default_version": "1.26.65.1"
+  "default_version": "1.26.70.3"
 }

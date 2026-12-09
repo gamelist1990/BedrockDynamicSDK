@@ -255,7 +255,7 @@ std::optional<PeImage> inspectPe() {
         DWORD unwind;
     };
     const auto count = image.pdata.rawSize / sizeof(RuntimeFunctionEntry);
-    if (!count || count > 1000000) return std::nullopt;
+    if (!count || count > 4000000) return std::nullopt;
     for (std::size_t i = 0; i < count; ++i) {
         RuntimeFunctionEntry row{};
         if (!copyRva(image, image.pdata.rva +
@@ -1734,8 +1734,11 @@ private:
             }
             auto resolver = std::make_unique<bedrock::Resolver>();
             if (!resolver->loadJson(document.dump(), error)) return false;
+            const auto profileTextSha =
+                document["target"].value("text_sha256", std::string{});
             if (identity_.fileSha256.size() != 64 ||
-                lower(document["target"]["sha256"].get<std::string>()) != lower(identity_.fileSha256)) {
+                (lower(document["target"]["sha256"].get<std::string>()) != lower(identity_.fileSha256) &&
+                 (profileTextSha.empty() || lower(profileTextSha) != lower(identity_.textSha256)))) {
                 error = "profile file SHA-256 does not match the loaded executable";
                 return false;
             }
@@ -1914,17 +1917,26 @@ private:
             const auto document = checksig::parseProfile(text);
             const auto& target = document.at("target");
             const auto sha = target.at("sha256").get<std::string>();
+            const auto textSha = target.value("text_sha256", std::string{});
             const bool match = lower(sha) == lower(identity_.fileSha256);
+            // A launcher may rewrite the PE optional header (e.g. BedrockOnLinux
+            // raises SizeOfStackReserve), which changes the file SHA without
+            // touching code. The profile's .text SHA plus the PE layout is then
+            // the exact code identity, the same rule Resolver::attachImageByTextHash
+            // uses; .data layout stays unproven in that mode.
+            const bool textMatch = !textSha.empty() &&
+                lower(textSha) == lower(identity_.textSha256);
             result.update({{"profile_version", target.at("version")}, {"profile_sha256", sha},
-                           {"file_sha256_matches", match}, {"symbol_count", document["symbols"].size()}});
-            if (!match) {
+                           {"file_sha256_matches", match}, {"text_sha256_matches", textMatch},
+                           {"symbol_count", document["symbols"].size()}});
+            if (!match && !textMatch) {
                 result["status"] = "different-executable-build";
                 result["next_step"] = "Use source <this JSON>, then port to search this build using old signatures.";
             } else {
                 std::string error;
                 if (!loadProfileText(text, path, error)) throw std::invalid_argument(error);
                 result["loaded"] = true;
-                result["status"] = "exact-build-match";
+                result["status"] = match ? "exact-build-match" : "text-hash-match";
                 result["exact_build"] = true;
                 auto entries = inspectSymbols();
                 std::size_t readable = 0, matches = 0, ready = 0;

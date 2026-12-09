@@ -1,0 +1,36 @@
+{
+  "symbols": {
+    "Tessellator::vertex": {
+      "rva": "0x2211ec0",
+      "signature": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC ?? 44 0F 29 4C 24 ?? 44 0F 29 44 24 ?? 0F 29 7C 24 ?? 0F 29 74 24 ?? 8B 81 98 02 00 00",
+      "entry_check": "41 57 41 56 41 55 41 54 56 57 55 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 3465->3465",
+      "function_boundary": true,
+      "signature_length": 44,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 696,
+          "pattern": "31 D2 66 0F 1F 44 00 ?? F3 0F 10 44 15 ?? F3 0F 11 44 11 ?? F3 0F 10 44 15 ?? F3 0F 11 44 11 ??",
+          "bytes": 32,
+          "fixed_bytes": 27,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 2778,
+          "pattern": "0F 57 C0 F3 0F 2A C0 F3 44 0F 10 05 ?? ?? ?? ?? F3 44 0F 5E C0 F3 41 0F 59 F0 45 0F C6 C0 00 44 0F 59 C7",
+          "bytes": 35,
+          "fixed_bytes": 31,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    }
+  }
+}

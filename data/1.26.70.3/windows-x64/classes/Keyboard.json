@@ -1,0 +1,60 @@
+{
+  "symbols": {
+    "Keyboard::feed": {
+      "rva": "0xb281d0",
+      "signature": "55 41 56 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 F8 FE FF FF FF 89 D3 89 CE",
+      "entry_check": "55 41 56 56 57 53 48 83 EC 50 48 8D 6C 24 50 48 C7 45 F8 FE FF FF FF",
+      "cross_version_signature_available": true,
+      "status": "verified",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 395->395 | runtime: CheckSig live hook observation 2026-12-09 (14 calls recorded in events.jsonl)",
+      "function_boundary": true,
+      "signature_length": 27,
+      "confidence": "port",
+      "abi_verified": true,
+      "runtime_verified": true,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "55 41 56 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 ?? FE FF FF FF 89 D3 89 CE 4C 8D 35 ?? ?? ?? ??",
+          "bytes": 34,
+          "fixed_bytes": 27,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 237,
+          "pattern": "41 89 D8 4C 89 C8 FF 15 ?? ?? ?? ?? 90 89 C6 EB ?? 31 F6 48 8D 45 ?? 0F 57 C0 0F 11 00 48 85 FF",
+          "bytes": 32,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "bool __fastcall(int inputKey, bool down)",
+      "abi_carried_from": "1.26.65.1",
+      "verification_scope": "user-runtime-checkSig-operation",
+      "runtime_observation": {
+        "samples": 14,
+        "observed_calls": 14,
+        "source_sha256": {
+          "events.jsonl": "7853d5ad32f37b28c49d799d7860c9b6b47013f0121ef0ea015a9e7a1c9a068d",
+          "status.json": "8253b104912159e47ff350e6c3092a64f6f9263e1fa06002381749c8a022fab6"
+        },
+        "scope": "pass-through hook execution; argument/return values observed for the final calls; lifetime and full Mod behaviour not verified",
+        "last_sample": {
+          "call_number": 14,
+          "key": 65,
+          "down": 1,
+          "result": 0,
+          "symbol": "Keyboard::feed",
+          "total_calls": 14,
+          "type": "hook-observation",
+          "time_utc": "2026-12-09T07:26:27Z"
+        },
+        "evidence_path": "/home/pexserver/WorkSpace/BedrockAutoTest/runs/20261209-162215/evidence-final",
+        "date": "2026-12-09"
+      }
+    }
+  }
+}

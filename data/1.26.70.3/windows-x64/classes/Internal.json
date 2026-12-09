@@ -1,0 +1,396 @@
+{
+  "symbols": {
+    "sub_6F313F0": {
+      "rva": "0x12C8CA0",
+      "signature": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 EC ?? ?? ?? ?? 44 0F 29 94 24 ?? ?? ?? ?? 44 0F 29 8C 24 ?? ?? ?? ?? 44 0F 29 84 24 ?? ?? ?? ?? 0F 29 BC 24 ?? ?? ?? ?? 0F 29 B4 24 ?? ?? ?? ?? 4C 89 C6",
+      "entry_check": "41 57 41 56 41 55 41 54 56 57 55 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "body-scan: Whole-body masked scan finds exactly one hit; body similarity 0.94 with size 2133->2389.",
+      "function_boundary": true,
+      "signature_length": 65,
+      "confidence": "body-scan",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 478,
+          "pattern": "0F 84 ?? ?? ?? ?? 41 81 E2 FF FF 03 00 41 83 E2 7F F3 43 0F 10 04 D1 F3 0F 11 44 24 ?? F3 43 0F 10 44 D1 ??",
+          "bytes": 36,
+          "fixed_bytes": 30,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 955,
+          "pattern": "F3 0F 58 3D ?? ?? ?? ?? F3 0F 11 7C 24 ?? 48 8D 54 24 ?? 48 89 F1 E8 ?? ?? ?? ?? F3 0F 10 54 24 ??",
+          "bytes": 33,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 1437,
+          "pattern": "F3 0F 59 FE F3 41 0F 58 FA F3 0F 59 CE F3 0F 58 CC F3 0F 58 C0 F3 0F 58 FF F3 0F 58 C9 F3 0F 58 C5",
+          "bytes": 33,
+          "fixed_bytes": 33,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_5AFB520": {
+      "rva": "0x2a68870",
+      "signature": "48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 8B 01 48 8B 40 08 48 8D 54 24 ?? 41 B8 32 00 00 00",
+      "entry_check": "48 83 EC 38 48 8B 05 05 CA E5 10",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 111->111",
+      "function_boundary": true,
+      "signature_length": 37,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 8B 01 48 8B 40 ?? 48 8D 54 24 ?? 41 B8 32 00 00 00",
+          "bytes": 37,
+          "fixed_bytes": 29,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_56887B0": {
+      "rva": "0x4acf280",
+      "signature": "56 48 83 EC ?? 48 8B 71 08 4C 8B 02 4C 8B 4A 08",
+      "entry_check": "56 48 83 EC 20 48 8B 71 08 4C 8B 02",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 99->99",
+      "function_boundary": true,
+      "signature_length": 16,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "56 48 83 EC ?? 48 8B 71 ?? 4C 8B 02 4C 8B 4A ?? 48 8B 0E 48 8B 56 ?? 48 39 D1 0F 94 C0 4D 85 C0",
+          "bytes": 32,
+          "fixed_bytes": 28,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 39,
+          "pattern": "41 0F 94 C3 45 08 D3 41 08 C3 B0 01 75 ?? 41 F6 00 01 74 ?? 4D 8B 89 ?? ?? ?? ?? 4D 85 C9 74 ??",
+          "bytes": 32,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_5417230": {
+      "rva": "0x2211b10",
+      "signature": "56 57 55 53 48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 80 B9 A0 02 00 00 00",
+      "entry_check": "56 57 55 53 48 83 EC 38",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 398->398",
+      "function_boundary": true,
+      "signature_length": 30,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 239,
+          "pattern": "48 89 86 ?? ?? ?? ?? 85 C0 0F 9E C0 40 80 F5 01 40 08 C5 75 ?? 80 FB 01 74 ?? 0F B6 C3 83 F8 04",
+          "bytes": 32,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 323,
+          "pattern": "48 29 CA 48 C1 FA 04 48 39 C2 77 ?? 48 81 C6 E8 01 00 00 48 8D 54 24 ?? 48 89 F1 E8 ?? ?? ?? ??",
+          "bytes": 32,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_4DE7250": {
+      "rva": "0x4b4a250",
+      "signature": "55 56 57 48 83 EC ?? 48 8D 6C 24 ?? 0F 29 75 F0 48 C7 45 E8 FE FF FF FF 49 89 D1",
+      "entry_check": "55 56 57 48 83 EC 50 48 8D 6C 24 50",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 192->192",
+      "function_boundary": true,
+      "signature_length": 27,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "55 56 57 48 83 EC ?? 48 8D 6C 24 ?? 0F 29 75 ?? 48 C7 45 ?? FE FF FF FF 49 89 D1 0F 57 F6 48 89 4D ??",
+          "bytes": 34,
+          "fixed_bytes": 29,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 40,
+          "pattern": "48 8B 40 ?? 48 8D 55 ?? 4C 89 C9 FF 15 ?? ?? ?? ?? 90 0F 28 45 ?? 0F 29 75 ?? 48 8B 7D ?? 48 8B 77 ??",
+          "bytes": 34,
+          "fixed_bytes": 24,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_B94CA0": {
+      "rva": "0x1ba9a20",
+      "signature": "55 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 45 00 FE FF FF FF 48 8B 81 A0 02 00 00",
+      "entry_check": "55 56 57 53 48 81 EC 88 00 00 00",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 568->568",
+      "function_boundary": true,
+      "signature_length": 34,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 115,
+          "pattern": "74 ?? F0 FF 42 ?? 48 8B B0 ?? ?? ?? ?? EB ?? 31 F6 48 8B 98 ?? ?? ?? ?? 48 89 5D ?? 48 89 75 ??",
+          "bytes": 32,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 460,
+          "pattern": "48 3B 83 ?? ?? ?? ?? 75 ?? EB ?? 31 F6 48 89 5D ?? 48 89 75 ?? 4C 8D 45 ?? 4C 8D 4D ?? 48 89 C1",
+          "bytes": 32,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_65BD080": {
+      "rva": "0x7972e10",
+      "signature": "55 56 57 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 F8 FE FF FF FF 89 D6 48 8B 01",
+      "entry_check": "55 56 57 48 83 EC 40 48 8D 6C 24 40",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 0.958, size 304->312",
+      "function_boundary": true,
+      "signature_length": 25,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "55 56 57 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 ?? FE FF FF FF 89 D6 48 8B 01 48 8B 80 ?? ?? ?? ??",
+          "bytes": 32,
+          "fixed_bytes": 25,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 67,
+          "pattern": "C7 00 DE C0 AD DE 48 8B 7D ?? 48 8B 87 ?? ?? ?? ?? 48 85 C0 74 ?? 48 8B 48 ?? 48 8B 01 48 8B 80 ?? ?? ?? ??",
+          "bytes": 36,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 125,
+          "pattern": "4C 89 C0 FF 15 ?? ?? ?? ?? 90 48 8B 4F ?? 48 8B 01 48 8B 40 ?? FF 15 ?? ?? ?? ?? 90 0F 57 C0 48 8B 75 ??",
+          "bytes": 35,
+          "fixed_bytes": 24,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_8AB690": {
+      "rva": "0x1210250",
+      "signature": "55 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 48 89 CE 48 8B B9 F8 09 00 00",
+      "entry_check": "55 56 57 53 48 83 EC 38",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 0.993, size 579->579",
+      "function_boundary": true,
+      "signature_length": 31,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 116,
+          "pattern": "48 85 C0 75 ?? E9 ?? ?? ?? ?? 66 90 48 89 C3 48 39 F8 74 ?? 48 8B 4B ?? 48 8B 01 48 8B 40 ?? FF 15 ?? ?? ?? ??",
+          "bytes": 37,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 231,
+          "pattern": "48 8B 48 ?? 48 8B 01 48 8B 80 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 90 84 C0 0F 84 ?? ?? ?? ?? B3 01 48 8B 7D ??",
+          "bytes": 35,
+          "fixed_bytes": 21,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_65A8500": {
+      "rva": "0x795f110",
+      "signature": "55 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 45 10 FE FF FF FF 48 89 CE 48 8B 89 E0 01 00 00",
+      "entry_check": "55 56 57 53 48 81 EC 98 00 00 00",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 491->491",
+      "function_boundary": true,
+      "signature_length": 37,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 196,
+          "pattern": "48 89 7A ?? 48 8D 05 ?? ?? ?? ?? 48 89 02 0F 11 42 ?? 48 8B 45 ?? 48 85 C0 74 ?? F0 FF 40 ?? 48 8B 7D ??",
+          "bytes": 35,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 395,
+          "pattern": "48 89 F9 FF 15 ?? ?? ?? ?? 48 8B 86 ?? ?? ?? ?? 48 8B 88 ?? ?? ?? ?? 48 8D 05 ?? ?? ?? ?? 48 89 45 ??",
+          "bytes": 34,
+          "fixed_bytes": 17,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_537E6E0": {
+      "rva": "0x5d15380",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 4D 89 C5 48 89 CE 80 FA 05",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 0.992, size 3084->3099",
+      "function_boundary": true,
+      "signature_length": 38,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 1864,
+          "pattern": "E9 ?? ?? ?? ?? 0F 57 C0 0F 11 43 ?? 48 89 7B ?? 48 8D 05 ?? ?? ?? ?? 48 89 43 ?? 0F 11 43 ?? 48 C7 43 ?? 00 00 00 00",
+          "bytes": 39,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_5376690": {
+      "rva": "0x5CFFC70",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 44 0F 29 BD D0 0A 00 00",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "string-xref: All 22 'Level renderer camera - Render ...' profiler strings referenced by the 1.26.65.1 body are referenced by this function (22/22). The new body is much larger (53765 vs 20724 bytes), consistent with inlining, so this is accepted as a candidate only.",
+      "function_boundary": true,
+      "signature_length": 35,
+      "confidence": "string-xref",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 13111,
+          "pattern": "90 45 0F 5C D9 F3 45 0F 5C D0 48 8B 85 ?? ?? ?? ?? C6 40 ?? 01 48 8B 85 ?? ?? ?? ?? 44 0F 13 58 ??",
+          "bytes": 33,
+          "fixed_bytes": 23,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 19662,
+          "pattern": "74 ?? 48 89 48 ?? 48 8B 48 ?? 48 3B 48 ?? 74 ?? 48 89 48 ?? 48 C7 40 ?? 00 00 00 00 66 C7 40 ?? 00 00",
+          "bytes": 34,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 26217,
+          "pattern": "4C 89 E9 4C 89 F2 FF 15 ?? ?? ?? ?? 90 83 BD ?? ?? ?? ?? 02 0F 93 C1 89 F2 80 F2 01 84 D1 0F 85 ?? ?? ?? ??",
+          "bytes": 36,
+          "fixed_bytes": 24,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "sub_5AD5F90": {
+      "rva": "0x5df4b80",
+      "signature": "55 41 57 41 56 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 85 B8 03 00 00 FE FF FF FF 80 BA 55 02 00 00 00",
+      "entry_check": "55 41 57 41 56 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 341->341",
+      "function_boundary": true,
+      "signature_length": 43,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 73,
+          "pattern": "48 89 8D ?? ?? ?? ?? 48 C7 85 ?? ?? ?? ?? 15 00 00 00 66 89 44 24 ?? 4C 8D BD ?? ?? ?? ?? 4C 8D 8D ?? ?? ?? ??",
+          "bytes": 37,
+          "fixed_bytes": 20,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 138,
+          "pattern": "4C 8D 65 ?? 41 B8 48 01 00 00 4C 89 E1 31 D2 E8 ?? ?? ?? ?? 90 48 8D 85 ?? ?? ?? ?? 48 89 44 24 ??",
+          "bytes": 33,
+          "fixed_bytes": 23,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    }
+  }
+}

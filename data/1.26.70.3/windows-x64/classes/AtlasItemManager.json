@@ -1,0 +1,62 @@
+{
+  "symbols": {
+    "AtlasItemManager::getTextureItemCandidate": {
+      "rva": "0x621e560",
+      "signature": "41 57 41 56 41 55 41 54 56 57 53 48 83 EC ?? 48 89 D6 48 8B 7A 10",
+      "entry_check": "41 57 41 56 41 55 41 54 56 57 53 48 83 EC 40 48 89 D6 48 8B 7A 10",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 538->538",
+      "function_boundary": true,
+      "signature_length": 22,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "41 57 41 56 41 55 41 54 56 57 53 48 83 EC ?? 48 89 D6 48 8B 7A ?? 48 83 7A ?? 10 72 ?? 48 8B 36",
+          "bytes": 32,
+          "fixed_bytes": 28,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 108,
+          "pattern": "0F 1F 40 ?? 46 0F B6 1C 0E 4D 31 C3 4C 0F AF DA 46 0F B6 44 0E ?? 4D 31 D8 4C 0F AF C2 46 0F B6 5C 0E ??",
+          "bytes": 35,
+          "fixed_bytes": 32,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 215,
+          "pattern": "4C 8B 61 ?? 4D 21 E0 4C 8B 71 ?? 4C 8B 79 ?? 49 C1 E0 04 4B 8B 5C 07 ?? 4C 39 F3 74 ?? 4F 8B 2C 07",
+          "bytes": 33,
+          "fixed_bytes": 28,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 322,
+          "pattern": "EB ?? 66 66 66 2E 0F 1F 84 00 ?? ?? 00 00 4C 39 EB 74 ?? 48 8B 5B ?? 48 83 7B ?? 00 75 ?? 4C 39 F3",
+          "bytes": 33,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 432,
+          "pattern": "48 83 78 ?? 10 72 ?? 48 8B 50 ?? EB ?? 0F 1F 00 48 8D 50 ?? 44 8B 44 24 ?? 44 33 02 44 8B 4C 24 ??",
+          "bytes": 33,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void* __fastcall(void* atlasManager, const std::string* name)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

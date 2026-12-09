@@ -1,0 +1,106 @@
+{
+  "symbols": {
+    "BlockGraphics::getForBlock": {
+      "rva": "0x5f70cb0",
+      "signature": "56 48 83 EC ?? 48 89 CE 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 C7 44 24 ?? 00 00 00 00 48 8D 44 24 ??",
+      "entry_check": "56 48 83 EC 60 48 89 CE 48 8B 05 C1 45 95 0D 48 31 E0 48 89 44 24 58",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 345->345",
+      "function_boundary": true,
+      "signature_length": 37,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 138,
+          "pattern": "48 B9 25 23 22 84 E4 9C F2 CB 48 31 C1 48 B8 B3 01 00 00 00 01 00 00 48 0F AF C8 0F B6 96 ?? ?? ?? ??",
+          "bytes": 34,
+          "fixed_bytes": 30,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 277,
+          "pattern": "48 8B 40 ?? 44 3B 40 ?? 75 ?? 48 39 C8 74 ?? 48 8B 40 ?? EB ?? 48 8B 05 ?? ?? ?? ?? 48 8B 4C 24 ??",
+          "bytes": 33,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void* __fastcall(const void* block)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "BlockGraphics::_readCachedClientGraphics": {
+      "rva": "0x6295380",
+      "signature": "48 8B 42 30 48 8B 09 48 89 01 C3 CC CC CC CC CC",
+      "entry_check": "48 8B 42 30 48 8B 09 48 89 01 C3",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "body-scan: Whole-body masked scan (only call/jump and memory displacements wildcarded) finds exactly two hits; this one is the function entry with similarity 0.93 and size 112->96.",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "body-scan",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "48 8B 42 ?? 48 8B 09 48 89 01 C3 CC CC CC CC CC 48 8B 42 ?? 48 8B 09 48 89 01 C3 CC CC CC CC CC",
+          "bytes": 32,
+          "fixed_bytes": 30,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 39,
+          "pattern": "48 85 D2 74 ?? 48 8B 0A 48 89 08 C3 31 C9 48 89 08 C3 CC CC CC CC CC CC CC 48 8B 52 ?? 48 8B 01",
+          "bytes": 32,
+          "fixed_bytes": 30,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 76,
+          "pattern": "48 8B 4A ?? 48 89 08 C3 31 C9 48 89 08 C3 CC CC CC CC CC CC",
+          "bytes": 20,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(void* capture, void* clientData)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "BlockGraphics::initBlocks": {
+      "rva": "0x5F7CB00",
+      "signature": "00 00 49 8B 08 48 85 C9 74 ?? 66 0F 1F 44 00 00 48 8B 19 BA 18 00 00 00 E8 ?? ?? ?? ?? 48 89 D9 48 85 DB 75 ?? 48 8B 05 ?? ?? ?? ??",
+      "entry_check": "00 00 49 8B 08 48 85 C9 74 1B 66 0F 1F 44 00 00 48 8B 19 BA 18 00 00 00",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "delta-port: Previous-neighbour RVA shift for this exact pair; body similarity 0.90 with size 19530->19984, and two direct callees that are resolved symbols match their 1.26.70.3 addresses.",
+      "function_boundary": false,
+      "signature_length": 44,
+      "confidence": "delta",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 3999,
+          "pattern": "90 48 8D 15 ?? ?? ?? ?? 48 8D 4D ?? 41 B8 0C 00 00 00 E8 ?? ?? ?? ?? 90 48 8D 15 ?? ?? ?? ?? 48 8D 4D ??",
+          "bytes": 35,
+          "fixed_bytes": 21,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(ResourcePackManager*, const void* experiments)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "symbols": {
+    "ResourcePackProgressScreenController::tickCandidate": {
+      "rva": "0x6854f10",
+      "signature": "41 57 41 56 56 57 53 48 83 EC ?? 48 89 CE 80 B9 C0 0D 00 00 00",
+      "entry_check": "41 57 41 56 56 57 53 48 83 EC 40 48 89 CE 80 B9 C0 0D 00 00 00",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 432->432",
+      "function_boundary": true,
+      "signature_length": 21,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "41 57 41 56 56 57 53 48 83 EC ?? 48 89 CE 80 B9 ?? ?? ?? ?? 00 0F 84 ?? ?? ?? ?? 48 8B 8E ?? ?? ?? ??",
+          "bytes": 34,
+          "fixed_bytes": 21,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 172,
+          "pattern": "EB ?? C6 86 ?? ?? ?? ?? 01 E9 ?? ?? ?? ?? 48 81 C6 60 0D 00 00 48 85 DB 0F 88 ?? ?? ?? ?? 48 83 FB 0F",
+          "bytes": 34,
+          "fixed_bytes": 21,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 345,
+          "pattern": "4C 89 7C 24 ?? 48 FF C3 48 89 F2 49 89 D8 E8 ?? ?? ?? ?? 48 8B 07 48 8B 40 ?? 48 8D 54 24 ?? 48 89 F9",
+          "bytes": 34,
+          "fixed_bytes": 27,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "uint64_t __fastcall(ResourcePackProgressScreenController*)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

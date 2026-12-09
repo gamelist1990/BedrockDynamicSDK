@@ -1,0 +1,20 @@
+{
+  "symbols": {
+    "MainMenuScreenModel::navigateToApplyResourcePacksScreen": {
+      "rva": "0x2DEF6B0",
+      "signature": "",
+      "entry_check": "55 56 57 48 81 EC 80 00 00 00 48 8D AC 24 80 00 00 00",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "callsite: Call-site mapping: the resolved GeneralSettingsScreenController::preparePackSelectionApplyCandidate calls this address where the 1.26.65.1 body calls navigateToApplyResourcePacksScreen. Body similarity 0.94, size 221->232.",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "callsite",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(MainMenuScreenModel*, void* callback)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

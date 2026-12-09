@@ -1,0 +1,36 @@
+{
+  "symbols": {
+    "Block::getMaterialInstancesCandidate": {
+      "rva": "0x4C6FF40",
+      "signature": "",
+      "entry_check": "56 57 48 83 EC 28 48 89 CE 48 83 C1 08 8B 05 49 B7 DC 0E",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "callsite: Five independent old callers map to the new build by masked body scan (sim 0.980-1.000) and every aligned call-site resolves to 0x4C6FF40: 0x6A840A0->0x778ADD0, 0x539B8D0->0x5D31A80, 0x68906B0->0x6014CB0, 0x791A200->0x77BB180, 0x5391240->0x5D271A0. The body is a 311-byte template helper with 32 byte-identical copies in the new .text, so body identity alone cannot locate it; the call-site votes select this copy. The adjacent old function 0x3165350 (which calls the symbol) also maps and calls 0x4C6FF40.",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "callsite",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void* __fastcall(const void* block)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "Block::getBakedMaterialMapCandidate": {
+      "rva": "0x626E780",
+      "signature": "48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 C7 44 24 ?? 00 00 00 00 48 8D 44 24 ?? 48 89 44 24 ?? 48 8D 44 24 ??",
+      "entry_check": "48 83 EC 58 48 8B 05 F5 6A 65 0D 48 31 E0 48 89 44 24 50",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "body-scan: Whole-body masked scan finds exactly one hit; entry-aligned, body similarity 1.00 with size 148->148.",
+      "function_boundary": true,
+      "signature_length": 43,
+      "confidence": "body-scan",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void* __fastcall(const void* block)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

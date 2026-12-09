@@ -1,0 +1,30 @@
+{
+  "symbols": {
+    "Bedrock::Memory::deallocate": {
+      "rva": "0xb9fb90",
+      "signature": "55 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 F8 FE FF FF FF 48 89 CA 48 8B 0D ?? ?? ?? ??",
+      "entry_check": "55 48 83 EC 30 48 8D 6C 24 30 48 C7 45 F8 FE FF FF FF 48 89 CA",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 53->53",
+      "function_boundary": true,
+      "signature_length": 28,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "55 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 ?? FE FF FF FF 48 89 CA 48 8B 0D ?? ?? ?? ?? 48 85 D2 74 ??",
+          "bytes": 33,
+          "fixed_bytes": 25,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(void*)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

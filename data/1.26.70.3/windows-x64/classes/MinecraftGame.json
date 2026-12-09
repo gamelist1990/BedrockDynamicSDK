@@ -1,0 +1,190 @@
+{
+  "symbols": {
+    "MinecraftGame::isInGame": {
+      "rva": "0x11FBCD0",
+      "signature": "0F B6 81 38 05 00 00 24 01 C3 CC CC CC CC CC CC",
+      "entry_check": "0F B6 81 38 05 00 00 24 01 C3",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "exact-body: Leaf getter `movzx eax,byte ptr [rcx+0x538]; and al,1; ret`. The exact byte pattern 0F B6 81 38 05 00 00 24 01 C3 has exactly one hit in .text, inside the MinecraftGame cluster next to the resolved MinecraftGame::startFrame and onFullPackStackInvalid.",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "exact-body",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "56 48 83 EC ?? 48 8B 81 ?? ?? ?? ?? 48 85 C0 0F 84 ?? ?? ?? ?? 48 89 CE 48 8B 40 ?? 48 8B 88 ?? ?? ?? ??",
+          "bytes": 35,
+          "fixed_bytes": 21,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 137,
+          "pattern": "74 ?? 48 83 B8 ?? ?? ?? ?? 00 0F 95 C0 EB ?? 31 C0 48 83 C4 ?? 5E C3 B0 01 EB ??",
+          "bytes": 27,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "bool __fastcall(MinecraftGame*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "MinecraftGame::onFullPackStackInvalid": {
+      "rva": "0x1225880",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 45 00 FE FF FF FF 48 89 CE 48 81 C1 70 FF FF FF",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC 88 00 00 00",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 0.967, size 816->832",
+      "function_boundary": true,
+      "signature_length": 45,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 167,
+          "pattern": "41 B6 01 48 85 C0 74 ?? 80 78 ?? 01 75 ?? 48 8B 48 ?? 48 85 C9 74 ?? 80 39 01 75 ?? 48 83 78 ?? 00",
+          "bytes": 33,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 500,
+          "pattern": "75 ?? 48 8B 03 48 8B 40 ?? 48 89 D9 FF 15 ?? ?? ?? ?? 48 8D 9E ?? ?? ?? ?? 45 84 F6 75 ?? 48 8B 03",
+          "bytes": 33,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 665,
+          "pattern": "48 8B 49 ?? 4C 89 65 ?? 4C 89 6D ?? 48 89 7D ?? 48 89 FA E8 ?? ?? ?? ?? 48 8B 4E ?? 80 79 ?? 00",
+          "bytes": 32,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "bool __fastcall(ResourcePackListener*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "MinecraftGame::getResourcePackManager": {
+      "rva": "0x1221E90",
+      "signature": "48 8B 81 30 02 00 00 C3 CC CC CC CC CC CC CC CC",
+      "entry_check": "48 8B 81 30 02 00 00 C3",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "exact-body: Leaf getter `mov rax,[rcx+0x230]; ret` (field 0x228->0x230). Chosen among the four exact-offset hits because it is the only one in the MinecraftGame cluster, between the resolved ClientInstance::getLevelRenderer/sub_8AB690 region and MinecraftGame::onFullPackStackInvalid (0x1225880).",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "exact-body",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "55 56 57 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 ?? FE FF FF FF 48 8B 41 ?? 48 83 C1 30 48 8B 40 ??",
+          "bytes": 32,
+          "fixed_bytes": 27,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void* __fastcall(MinecraftGame*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "MinecraftGame::_updateTextureAtlasPBRData": {
+      "rva": "0x11F8010",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 0F 29 75 40 48 C7 45 38 FE FF FF FF 45 89 C6",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC D8 00 00 00",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "size+order: Function-size scan; 658->673 bytes, body similarity 0.395 with one direct callee confirmed against the resolved map. It sits strictly between the resolved MinecraftGame::startFrame (0x11EB1E0) and MinecraftGame::isInGame (0x11FBCD0), the same order as 0x882E10 / 0x892300 / 0x896340 in 1.26.65.1.",
+      "function_boundary": true,
+      "signature_length": 42,
+      "confidence": "size+order",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 135,
+          "pattern": "48 89 45 ?? EB ?? 48 C7 45 ?? 00 00 00 00 45 31 E4 EB ?? 48 C7 45 ?? 00 00 00 00 4C 8B 67 ?? 48 8B 8B ?? ?? ?? ??",
+          "bytes": 38,
+          "fixed_bytes": 28,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 273,
+          "pattern": "48 8D 5D ?? EB ?? 66 0F 1F 84 00 ?? ?? 00 00 48 8B 45 ?? 48 FF C0 48 3B 45 ?? 0F 83 ?? ?? ?? ??",
+          "bytes": 32,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 404,
+          "pattern": "48 0F AF CA 49 39 C8 73 ?? 4C 89 45 ?? 4B 8D 0C 40 4C 8B 2C C8 4C 8B 74 C8 ?? EB ?? 49 83 C5 60",
+          "bytes": 32,
+          "fixed_bytes": 28,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 542,
+          "pattern": "0F 29 75 ?? 48 89 D9 49 89 E8 E8 ?? ?? ?? ?? 90 41 0F B7 55 ?? 48 89 F9 49 89 D8 E8 ?? ?? ?? ??",
+          "bytes": 32,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(MinecraftGame*, const void* atlas, bool terrain)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "MinecraftGame::startFrame": {
+      "rva": "0x11EB1E0",
+      "signature": "55 41 57 41 56 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 85 78 02 00 00 FE FF FF FF 8B 81 DC 02 00 00",
+      "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC 00 03 00 00",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port hit; normalized body similarity 0.55 with size 2989->2511. Accepted only as a candidate because it sits in the resolved MinecraftGame cluster and the port anchors were unique in the new .text.",
+      "function_boundary": true,
+      "signature_length": 42,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 504,
+          "pattern": "48 8B 80 ?? ?? ?? ?? 48 89 F9 FF 15 ?? ?? ?? ?? 90 C6 85 ?? ?? ?? ?? 00 48 8B 03 48 8B 80 ?? ?? ?? ??",
+          "bytes": 34,
+          "fixed_bytes": 18,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 1005,
+          "pattern": "F2 0F 10 48 ?? F2 0F 58 C8 F2 0F 11 48 ?? 66 0F 2E 40 ?? 76 ?? F2 0F 11 40 ?? 48 8B 03 48 8B 80 ?? ?? ?? ??",
+          "bytes": 36,
+          "fixed_bytes": 27,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(MinecraftGame*)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

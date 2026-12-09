@@ -1,0 +1,103 @@
+{
+  "layouts": {
+    "GameCore": {
+      "schema": 1,
+      "pointer_size": 8,
+      "callback_symbol": "GameCore::keyboardEvent",
+      "owner_offset": 0,
+      "processor_offset": 64,
+      "message_offset": 16,
+      "key_offset": 24,
+      "key_down_vtable_slot": 1,
+      "key_up_vtable_slot": 2,
+      "hardware_origin": 1,
+      "status": "candidate",
+      "runtime_verified": false,
+      "evidence": "1.26.60.5 GameCore::keyboardEvent RVA 0x98C80 accesses context+0x10, context+0x18, owner+0x40 and processor vtable slots 1/2, matching old 1.26.52.3; direct call to new Keyboard::feed 0x331C20. REA/Ghidra ev_51b43b5ba487cbc5d9936bb450c6bf63108397073f9d64b69e9da5556b5e1f84. No game runtime observation yet.",
+      "layout_note": "field offsets carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run"
+    }
+  },
+  "symbols": {
+    "GameCore::keyboardEvent": {
+      "rva": "0x8D0200",
+      "signature": "56 57 55 53 48 83 EC ?? 4C 89 C7 48 89 D6 48 89 CB 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 41 8B 68 10",
+      "entry_check": "56 57 55 53 48 83 EC 68 4C 89 C7 48 89 D6 48 89 CB 48 8B 05 68 50 FF 12",
+      "cross_version_signature_available": true,
+      "status": "verified",
+      "source": "callee-unique-caller: The 1.26.65.1 body makes two direct calls: Keyboard::feed (0x331B00, resolved to 0xB281D0) and 0xE952540 (body-maps to 0x100C4870). 0x8D0200 is the ONLY function in the whole new .text that calls Keyboard::feed, and it also calls 0x100C4870; it is a .pdata entry (561 bytes, old 216 - the handler grew). This combines the resolved callee with uniqueness in the new image. | runtime: CheckSig live hook observation 2026-12-09 (14 calls recorded in events.jsonl)",
+      "function_boundary": true,
+      "signature_length": 36,
+      "confidence": "callee+unique-caller",
+      "abi_verified": true,
+      "runtime_verified": true,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 113,
+          "pattern": "75 ?? E8 ?? ?? ?? ?? 80 7B ?? 01 75 ?? 80 7B ?? 00 74 ?? 48 83 C3 38 48 89 D9 89 FA E8 ?? ?? ?? ??",
+          "bytes": 33,
+          "fixed_bytes": 20,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void* __fastcall(void* callback, void* result, void* context)",
+      "abi_carried_from": "1.26.65.1",
+      "verification_scope": "user-runtime-checkSig-operation",
+      "runtime_observation": {
+        "samples": 14,
+        "observed_calls": 14,
+        "source_sha256": {
+          "events.jsonl": "7853d5ad32f37b28c49d799d7860c9b6b47013f0121ef0ea015a9e7a1c9a068d",
+          "status.json": "8253b104912159e47ff350e6c3092a64f6f9263e1fa06002381749c8a022fab6"
+        },
+        "scope": "pass-through hook execution; argument/return values observed for the final calls; lifetime and full Mod behaviour not verified",
+        "last_sample": {
+          "call_number": 14,
+          "self": "0x38BE04A1040",
+          "context": "0x7FFFFF0FF518",
+          "output": "0x7FFFFF0FF5F0",
+          "result": "0x7FFFFF0FF5F0",
+          "symbol": "GameCore::keyboardEvent",
+          "total_calls": 14,
+          "type": "hook-observation",
+          "time_utc": "2026-12-09T07:26:27Z"
+        },
+        "evidence_path": "/home/pexserver/WorkSpace/BedrockAutoTest/runs/20261209-162215/evidence-final",
+        "date": "2026-12-09"
+      }
+    },
+    "GameCore::handleMouseInput": {
+      "rva": "0x8BED40",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 44 0F 29 AD 40 02 00 00",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port+callsite: AOB anchor port hit, normalized body similarity 0.82 with size 10738->9966. Independently confirmed by call-site correspondence: the 1.26.65.1 body calls MouseDevice::feed (0x427530) 7 times and the 1.26.70.3 candidate calls 0xF256C0 7 times, the address already resolved for MouseDevice::feed.",
+      "function_boundary": true,
+      "signature_length": 35,
+      "confidence": "port+callsite",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 1995,
+          "pattern": "49 8B 91 ?? ?? ?? ?? 49 89 C8 49 C1 E8 05 46 8B 14 82 41 BB 01 00 00 00 41 D3 E3 41 0F A3 CA 0F 83 ?? ?? ?? ??",
+          "bytes": 37,
+          "fixed_bytes": 29,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 5981,
+          "pattern": "48 8D 15 ?? ?? ?? ?? 48 63 0C 8A 48 01 D1 FF E1 83 F8 01 41 B7 02 41 80 DF 00 48 8B 85 ?? ?? ?? ??",
+          "bytes": 33,
+          "fixed_bytes": 25,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    }
+  }
+}

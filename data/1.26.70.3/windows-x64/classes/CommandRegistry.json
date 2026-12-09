@@ -1,0 +1,84 @@
+{
+  "symbols": {
+    "CommandRegistry::registerCommand": {
+      "rva": "0x26b00d0",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 85 80 01 00 00 FE FF FF FF 4C 89 45 D8",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 0.998, size 5157->5173",
+      "function_boundary": true,
+      "signature_length": 42,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 1036,
+          "pattern": "48 89 33 48 C7 43 ?? 00 00 00 00 48 89 45 ?? 4C 8B 35 ?? ?? ?? ?? 0F 57 C0 0F 29 85 ?? ?? ?? ??",
+          "bytes": 32,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 2072,
+          "pattern": "43 C6 04 2E 00 48 8D 55 ?? 4C 8D 85 ?? ?? ?? ?? 48 8B 8D ?? ?? ?? ?? 45 89 F9 E8 ?? ?? ?? ?? 90",
+          "bytes": 32,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 3108,
+          "pattern": "4C 8B 85 ?? ?? ?? ?? 4C 89 85 ?? ?? ?? ?? 0F 29 9D ?? ?? ?? ?? 48 C7 85 ?? ?? ?? ?? 00 00 00 00",
+          "bytes": 32,
+          "fixed_bytes": 16,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "CommandRegistry::findCommand": {
+      "rva": "0x268fc90",
+      "signature": "55 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 48 89 CB 48 8B 42 10 48 83 7A 18 10 72 ?? 48 8B 12 48 89 55 F0",
+      "entry_check": "55 56 57 53 48 83 EC 68",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 243->243",
+      "function_boundary": true,
+      "signature_length": 42,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 50,
+          "pattern": "48 8D 55 ?? 48 89 F1 E8 ?? ?? ?? ?? 48 8D BB ?? ?? ?? ?? 48 89 F9 48 89 F2 E8 ?? ?? ?? ?? 90 48 89 C6",
+          "bytes": 34,
+          "fixed_bytes": 21,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 100,
+          "pattern": "48 89 D9 E8 ?? ?? ?? ?? 90 48 3B 03 74 ?? 48 83 C0 40 48 89 F9 48 89 C2 E8 ?? ?? ?? ?? 90 48 89 C6",
+          "bytes": 33,
+          "fixed_bytes": 24,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 195,
+          "pattern": "48 8D 4E ?? 31 C0 48 39 FE 48 0F 45 C1 48 83 C4 ?? 5B 5F 5E 5D C3 48 C7 44 24 ?? 00 00 00 00 31 C9",
+          "bytes": 33,
+          "fixed_bytes": 30,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    }
+  }
+}

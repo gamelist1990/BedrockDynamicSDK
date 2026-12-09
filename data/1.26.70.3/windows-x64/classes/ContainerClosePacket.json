@@ -1,0 +1,46 @@
+{
+  "symbols": {
+    "ContainerClosePacket::getId": {
+      "rva": "0x8993290",
+      "signature": "B8 2F 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "entry_check": "B8 2F 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "exact-body: Leaf `mov eax,0x2f; ret`; the exact byte pattern B8 2F 00 00 00 C3 has exactly one hit in .text.",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "exact-body",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "B8 2F 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC 48 89 D0 48 8D 0D ?? ?? ?? ?? 48 89 0A 48 C7 42 ?? 14 00 00 00",
+          "bytes": 37,
+          "fixed_bytes": 32,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "int __fastcall(Packet*)",
+      "abi_carried_from": "1.26.65.1"
+    },
+    "ContainerClosePacket::write": {
+      "rva": "0x89932C0",
+      "signature": "",
+      "entry_check": "41 57 41 56 56 57 53 48 83 EC 20 4D 89 CE",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "vtable-slot: Resolved from the BackgroundContainers close vtable (new base 0x105FAAD0): slot 5 holds this address, and the 1.26.65.1 close vtable (0xF1D8360) has write at the same slot 5. It is also exactly 0x30 bytes after the resolved ContainerClosePacket::getId 0x8993290, the same spacing as 0x419F850/0x419F880. Body similarity 1.00.",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "vtable+adjacency",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(Packet*, Writer*, Context*, version)",
+      "abi_carried_from": "1.26.65.1"
+    }
+  }
+}

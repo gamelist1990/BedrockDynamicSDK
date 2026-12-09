@@ -30,7 +30,7 @@ ROOT=$PWD
 BUILD_ID=${BEDROCK_BUILD_ID:-$(git rev-parse --short HEAD)}
 TOOLCHAIN=$ROOT/linux-xwin-toolchain.cmake
 
-LATEST=1.26.65.1
+LATEST=1.26.70.3
 LEGACY=1.26.60.5
 CLIENT_MODS=(DynamicClient AutoMine HitBox SpeedBuilder Diet)
 DEV_MODS=(CheckSig BlockProbe CraftProbe InputProbe StackProbe Fake Top GlobalResourcePack ModSettingsDemo ClientInfoProbe)

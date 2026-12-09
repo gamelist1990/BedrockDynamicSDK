@@ -1,0 +1,66 @@
+{
+  "symbols": {
+    "PlayerAuthInputPacket::isValid": {
+      "rva": "0x3AC5AE0",
+      "signature": "56 48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? B8 FF FF FF 7F",
+      "entry_check": "56 48 83 EC 40 48 8B 05 94 F7 DF 0F",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port hit; normalized body similarity 0.83 with size 1088->1082.",
+      "function_boundary": true,
+      "signature_length": 25,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "56 48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? B8 FF FF FF 7F 8B 51 ?? 21 C2 81 FA FF FF 7F 7F",
+          "bytes": 36,
+          "fixed_bytes": 29,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 218,
+          "pattern": "0F 2E 0D ?? ?? ?? ?? 0F 96 C2 84 C2 74 ?? 66 0F 6E 41 ?? 66 0F 7E C0 25 FF FF FF 7F 3D FF FF 7F 7F",
+          "bytes": 33,
+          "fixed_bytes": 27,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 650,
+          "pattern": "84 C0 0F 84 ?? ?? ?? ?? 48 8B 86 ?? ?? ?? ?? 48 8B 8E ?? ?? ?? ?? 48 89 C2 48 C1 EA 22 83 E2 01",
+          "bytes": 32,
+          "fixed_bytes": 20,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 868,
+          "pattern": "48 8B 86 ?? ?? ?? ?? 8B 88 ?? ?? ?? ?? 89 4C 24 ?? 48 8B 80 ?? ?? ?? ?? 48 89 44 24 ?? 48 8D 15 ?? ?? ?? ??",
+          "bytes": 36,
+          "fixed_bytes": 18,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    },
+    "PlayerAuthInputPacket::getId": {
+      "rva": "0x1952EF0",
+      "signature": "41 57 41 56 41 54 56 57 53 48 83 EC ?? 89 D7 48 89 CE 48 8D 05 ?? ?? ?? ?? 48 89 01 48 8B 59 08 48 85 DB 74 ?? 4C 8D 7E 08 4C 8B 66 10 4C 39 E3 74 ?? 4C 8D 74 24 ?? 66 0F 1F 84 00 00 00 00 00 4C 8D 43 10",
+      "entry_check": "41 57 41 56 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "size+body: Function-size scan plus entry pattern: unique 221-byte match with body similarity 1.000, and it is slot 2 of the PlayerAuthInputPacket vtable exactly like 1.26.65.1 getId.",
+      "function_boundary": true,
+      "signature_length": 68,
+      "confidence": "size+body",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown"
+    }
+  }
+}
