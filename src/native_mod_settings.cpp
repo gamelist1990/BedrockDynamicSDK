@@ -419,7 +419,13 @@ void install(const RuntimeProfile* snapshot) noexcept {
                                                       : std::string_view(generated::kSymbolDatabase);
         const auto profile = nlohmann::json::parse(profileJson);
         const auto& target = profile.at("target");
-        if (target.at("version") != "1.26.65.1") return;
+        // Only enable builds with an explicitly ported OreUI layout.
+        // The resolver and Cohtml guards below still enforce exact binary identity.
+        const auto version = target.at("version").get<std::string>();
+        if (version != "1.26.65.1" && version != "1.26.70.3") {
+            logDiagnostic("OreUI unsupported game version: " + version);
+            return;
+        }
         const auto& layout = profile.at("layouts").at("OreUISettings");
         if (layout.at("schema") != 1) return;
         Resolver localResolver;
