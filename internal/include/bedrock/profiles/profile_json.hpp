@@ -25,58 +25,32 @@ inline nlohmann::json parseNativeProfile(std::string_view text) {
         }else if(node.is_array())for(auto& child:node)self(self,child,depth+1);
     };
     expand(expand,layouts,0);
-    if (layouts.contains("GameCore")) {
-        if (root.contains("native_keyboard")) throw std::invalid_argument("duplicate layout: GameCore");
-        root["native_keyboard"] = layouts.at("GameCore");
-    }
-    if (layouts.contains("Actor")) {
-        if (root.contains("native_actors")) throw std::invalid_argument("duplicate layout: Actor");
-        root["native_actors"] = layouts.at("Actor");
-    }
-    if (layouts.contains("ItemStack")) {
-        if (root.contains("native_items")) throw std::invalid_argument("duplicate layout: ItemStack");
-        root["native_items"] = layouts.at("ItemStack");
-    }
-    if (layouts.contains("LocalPlayer")) {
-        if (root.contains("native_player_identity")) throw std::invalid_argument("duplicate layout: LocalPlayer");
-        root["native_player_identity"] = layouts.at("LocalPlayer");
-    }
-    if (layouts.contains("BlockSource")) {
-        if (root.contains("native_world")) throw std::invalid_argument("duplicate layout: BlockSource");
-        root["native_world"] = layouts.at("BlockSource");
-    }
-    if (layouts.contains("StateVectorComponent")) {
-        if (root.contains("native_motion")) throw std::invalid_argument("duplicate layout: StateVectorComponent");
-        root["native_motion"] = layouts.at("StateVectorComponent");
-    }
-    if (layouts.contains("Camera")) {
-        if (root.contains("native_camera")) throw std::invalid_argument("duplicate layout: Camera");
-        root["native_camera"] = layouts.at("Camera");
-    }
-    if (layouts.contains("PacketSender")) {
-        if (root.contains("native_packets")) throw std::invalid_argument("duplicate layout: PacketSender");
-        root["native_packets"] = layouts.at("PacketSender");
-    }
-    if (layouts.contains("CommandRegistry")) {
-        if (root.contains("native_client_commands")) throw std::invalid_argument("duplicate layout: CommandRegistry");
-        root["native_client_commands"] = layouts.at("CommandRegistry");
-    }
-    if (layouts.contains("GuiData")) {
-        if (root.contains("native_gui")) throw std::invalid_argument("duplicate layout: GuiData");
-        root["native_gui"] = layouts.at("GuiData");
-    }
-    if (layouts.contains("LevelRenderer")) {
-        if (root.contains("native_world_render")) throw std::invalid_argument("duplicate layout: LevelRenderer");
-        root["native_world_render"] = layouts.at("LevelRenderer");
-    }
-    if (layouts.contains("ClientInstance")) {
-        if (root.contains("native_world_events")) throw std::invalid_argument("duplicate layout: ClientInstance");
-        root["native_world_events"] = layouts.at("ClientInstance");
-    }
-    if (layouts.contains("CommandRequestPacket")) {
-        if (root.contains("native_command_requests")) throw std::invalid_argument("duplicate layout: CommandRequestPacket");
-        root["native_command_requests"] = layouts.at("CommandRequestPacket");
-    }
+    // Expansion is idempotent: callers may hand back an already-expanded
+    // profile (the native adapters do this when they share one parsed root).
+    // Re-expanding must not fail, but a conflicting legacy alias is still a
+    // malformed profile and keeps failing closed.
+    const auto alias=[&](const char* key,const char* layout){
+        if(!layouts.contains(layout))return;
+        const auto& definition=layouts.at(layout);
+        if(root.contains(key)){
+            if(root.at(key)!=definition)throw std::invalid_argument(std::string("duplicate layout: ")+layout);
+            return;
+        }
+        root[key]=definition;
+    };
+    alias("native_keyboard","GameCore");
+    alias("native_actors","Actor");
+    alias("native_items","ItemStack");
+    alias("native_player_identity","LocalPlayer");
+    alias("native_world","BlockSource");
+    alias("native_motion","StateVectorComponent");
+    alias("native_camera","Camera");
+    alias("native_packets","PacketSender");
+    alias("native_client_commands","CommandRegistry");
+    alias("native_gui","GuiData");
+    alias("native_world_render","LevelRenderer");
+    alias("native_world_events","ClientInstance");
+    alias("native_command_requests","CommandRequestPacket");
     return root;
 }
 // Fill a missing/outdated layout from the bundled definition only when all
