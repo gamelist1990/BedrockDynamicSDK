@@ -3,8 +3,8 @@ from bedrock_symbols.profile_parts import load_profile
 from pathlib import Path
 import argparse,json,re,shutil,zipfile
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='1.26.60.5'
-OLD='1.26.52.3'
+VERSION='1.26.70.3'
+OLD='1.26.65.1'
 
 def generate_catalog():
  old=load_profile(ROOT/f'data/{OLD}/windows-x64/manifest.json')
@@ -172,7 +172,15 @@ def make_bundle(out):
  return audit
 
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--catalog',action='store_true');p.add_argument('--bundle',type=Path);args=p.parse_args()
+ p=argparse.ArgumentParser()
+ p.add_argument('--catalog',action='store_true')
+ p.add_argument('--bundle',type=Path)
+ p.add_argument('--version',default=VERSION,help='Target version (default: %(default)s)')
+ p.add_argument('--old',default=OLD,help='Reference/old version (default: %(default)s)')
+ args=p.parse_args()
+ if args.version!=VERSION or args.old!=OLD:
+  VERSION=args.version;OLD=args.old
  if args.catalog:
   path=ROOT/f'exsample/DevClient/CheckSig/investigation/requirements-{VERSION}.json';path.write_text(json.dumps(generate_catalog(),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+  print(f'Generated {path}')
  if args.bundle:make_bundle(args.bundle)

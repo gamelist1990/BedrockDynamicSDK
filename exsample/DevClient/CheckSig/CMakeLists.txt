@@ -26,7 +26,7 @@ if(WIN32)
         message(FATAL_ERROR "CheckSig requires MSVC on Windows x64.")
     endif()
 
-    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/investigation/requirements-1.26.60.5.json" CHECKSIG_REQUIREMENTS)
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/investigation/requirements-1.26.70.3.json" CHECKSIG_REQUIREMENTS)
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
     configure_file(src/checksig_catalog.hpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/checksig_catalog.hpp" @ONLY)
     add_library(CheckSig SHARED src/check_sig.cpp)
