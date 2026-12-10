@@ -259,6 +259,38 @@ def pexdata(run_dir: Path) -> Path | None:
     return cand if cand.is_dir() else None
 
 
+def prune_checksig_evidence(run_dir: Path | None, keep_detect: bool) -> int:
+    """Drop CheckSig's multi-gigabyte per-run evidence, return bytes reclaimed.
+
+    CheckSig appends every runtime event to ``events.jsonl`` (several GB per
+    boot), which is what fills the host disk during an all-Mod sweep. Judging
+    never reads it: Mods are judged from ``<Mod>/<Mod>.log`` and the signature
+    verdict comes from ``CheckSig/detect/result.json``. Keep that file for the
+    CheckSig run (``rejudge`` reads it too); other runs only need their own log.
+    """
+    if not run_dir:
+        return 0
+    root = pexdata(run_dir)
+    if not root:
+        return 0
+    check = root / "CheckSig"
+    if not check.is_dir():
+        return 0
+    freed = 0
+    if keep_detect:
+        targets = [check / "events.jsonl"]
+    else:
+        targets = [check]
+    for target in targets:
+        if target.is_dir():
+            freed += sum(p.stat().st_size for p in target.rglob("*") if p.is_file())
+            shutil.rmtree(target, ignore_errors=True)
+        elif target.exists():
+            freed += target.stat().st_size
+            target.unlink(missing_ok=True)
+    return freed
+
+
 LOG_PREFIX = re.compile(r"^\[\d\d:\d\d:\d\d\]\s*\[(?:INFO|WARN|ERROR|DEBUG)\]\s*\[[^\]]+\]\s*")
 
 
@@ -694,6 +726,9 @@ def main(argv: list[str]) -> int:
             entry = evaluate_mod(mod, run_path)
             results["mods"].append(entry)
             print(f"    {entry['verdict']}: {entry['reason'][:120]}")
+        freed = prune_checksig_evidence(run_path, keep_detect=(mod == "CheckSig"))
+        if freed:
+            print(f"    pruned {freed // (1024 * 1024)} MiB of CheckSig evidence")
         _ = rc
 
     signature_failed = results["signatures"].get("verdict") != "PASS"
