@@ -72,7 +72,7 @@
       "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 44 0F 29 AD 40 02 00 00",
       "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
       "cross_version_signature_available": true,
-      "status": "candidate",
+      "status": "verified",
       "source": "pattern-port+callsite: AOB anchor port hit, normalized body similarity 0.82 with size 10738->9966. Independently confirmed by call-site correspondence: the 1.26.65.1 body calls MouseDevice::feed (0x427530) 7 times and the 1.26.70.3 candidate calls 0xF256C0 7 times, the address already resolved for MouseDevice::feed.",
       "function_boundary": true,
       "signature_length": 35,

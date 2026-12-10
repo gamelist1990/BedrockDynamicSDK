@@ -21,7 +21,7 @@
       "signature": "48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 C7 44 24 ?? 00 00 00 00 48 8D 44 24 ?? 48 89 44 24 ?? 48 8D 44 24 ??",
       "entry_check": "48 83 EC 58 48 8B 05 F5 6A 65 0D 48 31 E0 48 89 44 24 50",
       "cross_version_signature_available": true,
-      "status": "candidate",
+      "status": "verified",
       "source": "body-scan: Whole-body masked scan finds exactly one hit; entry-aligned, body similarity 1.00 with size 148->148.",
       "function_boundary": true,
       "signature_length": 43,

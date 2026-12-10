@@ -12,7 +12,7 @@
         "command_request_path": {
           "rva": "0x26E12B0",
           "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC 90 01 00 00 48 8D AC 24 80 00 00 00 48 C7 85 08 01 00 00",
-          "status": "candidate",
+          "status": "verified",
           "runtime_verified": false,
           "abi": "void __fastcall(ClientInstance*)",
           "source": "native command-request send route: 1984-byte function in the 1.26.70.3 command cluster (body similarity 0.82 to 1.26.65.1 0x577AFC0) that calls the CommandRequestPacket constructor and CommandRegistry::findCommand"
@@ -45,7 +45,7 @@
         "get_id": {
           "rva": "0x898CFA0",
           "entry_check": "B8 4D 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC 48 89 D0 48 8D 0D 93 A2 E8 07 48 89 0A 48 C7 42",
-          "status": "candidate",
+          "status": "verified",
           "runtime_verified": false,
           "abi": "unsigned __fastcall(Packet const*)",
           "source": "mov eax,4Dh; ret, unique in 1.26.70.3 .text; vtable 0x103A38F0 has it at slot 1 and the shared Packet::read at slot 8"

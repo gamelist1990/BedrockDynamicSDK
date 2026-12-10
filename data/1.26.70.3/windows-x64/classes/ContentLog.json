@@ -5,7 +5,7 @@
       "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 4D 89 CE 44 89 C7",
       "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC 68",
       "cross_version_signature_available": true,
-      "status": "candidate",
+      "status": "verified",
       "source": "size-data-refs: Size-window scan: 421->414 bytes, normalized body similarity 0.928 (best of 41 size-window candidates; next best 0.818). Independent data-reference check: the old body reads five consecutive qwords at 0x128C2EF8/0x128C2F58/0x128C2F60/0x128C2F68/0x128C2F70 in exactly that access order, and the candidate reads the same five-entry block at 0x13958C00/0x13958C60/0x13958C68/0x13958C70/0x13958C78 with the same instruction-relative order. The old prologue is gone (entry_check has no new hit), which is why the AOB port and the entry-check scan missed it.",
       "function_boundary": true,
       "signature_length": 35,

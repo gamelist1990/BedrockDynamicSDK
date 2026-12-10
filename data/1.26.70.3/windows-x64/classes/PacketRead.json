@@ -13,7 +13,7 @@
       "read": {
         "rva": "0x2B83C30",
         "entry_check": "55 41 56 56 57 53 48 81 EC B0 01 00 00 48 8D AC 24 80 00 00 00 48 C7 85 28 01 00 00 FE FF FF FF",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "Result*(Packet*, Result*, ReadOnlyBinaryStream*, context*)",
         "source": "the shared Packet::read: unique normalized-body match 1.000 to 1.26.65.1 and slot 8 of every 1.26.70.3 packet vtable"

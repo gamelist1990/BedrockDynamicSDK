@@ -21,7 +21,7 @@
       "signature": "41 56 56 57 53 48 83 EC ?? 49 89 D0 48 89 CE 48 8B 81 B8 00 00 00",
       "entry_check": "41 56 56 57 53 48 83 EC 38 49 89 D0 48 89 CE 48 8B 81 B8 00 00 00",
       "cross_version_signature_available": true,
-      "status": "candidate",
+      "status": "verified",
       "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 401->401",
       "function_boundary": true,
       "signature_length": 22,
@@ -85,7 +85,7 @@
       "get_region": {
         "rva": "0x7954590",
         "entry_check": "56 57 48 83 EC 48 48 8D 91 78 02 00 00 48 8D 4C 24 28 E8 C9 A0 D8 F9 80 7C 24 40 00 0F 84 48 01",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "source": "ported 1.26.70.3 symbol ClientInstance::getRegion",
         "symbol": "ClientInstance::getRegion"
@@ -102,7 +102,7 @@
       "get_chunk": {
         "rva": "0x3FC36E0",
         "entry_check": "41 56 56 57 53 48 83 EC 38 49 89 D0 48 89 CE 48 8B 81 B8 00 00 00 48 3B 02 75 1E 48 8B 86 C8 00",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "LevelChunk* __fastcall(BlockSource*, ChunkPos const*)",
         "source": "ported 1.26.70.3 symbol BlockSource::getChunk",
@@ -191,7 +191,7 @@
       "select_hotbar": {
         "rva": "0x355A5F0",
         "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC 80 02 00 00 48 8D AC 24 80 00 00 00 48 C7 85 F8 01 00 00",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "bool __fastcall(PlayerInventory*, int slot, signed char ContainerID=0)",
         "source": "body matches 1.26.65.1 slot 0x2CD260 instruction for instruction (cmp edx,8 / store [rcx+0x10] / clear [rcx+0xB0] / supplies+0xE0 notify); only the stack frame size differs"
@@ -215,7 +215,7 @@
       "base_placement_state": {
         "rva": "0x4FA6270",
         "entry_check": "41 57 41 56 41 55 41 54 56 57 53 48 83 EC 40 44 89 CB 4C 89 C6 48 89 D7 49 89 CE 0F B7 94 24 A8",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "Block const* __fastcall(BlockType*, Actor const*, BlockPos const*, unsigned char face, Vec3 const*, int)",
         "source": "normalized-body similarity 0.891 to 1.26.65.1 0x35AB5B0 with identical argument registers and the [this+0x240]/[this+0x248]/[this+0x250] vector walk"

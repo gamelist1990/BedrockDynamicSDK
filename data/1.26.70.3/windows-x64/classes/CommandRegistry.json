@@ -5,7 +5,7 @@
       "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 85 80 01 00 00 FE FF FF FF 4C 89 45 D8",
       "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
       "cross_version_signature_available": true,
-      "status": "candidate",
+      "status": "verified",
       "source": "pattern-port: AOB anchor port; normalized body similarity 0.998, size 5157->5173",
       "function_boundary": true,
       "signature_length": 42,
@@ -45,7 +45,7 @@
       "signature": "55 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 48 89 CB 48 8B 42 10 48 83 7A 18 10 72 ?? 48 8B 12 48 89 55 F0",
       "entry_check": "55 56 57 53 48 83 EC 68",
       "cross_version_signature_available": true,
-      "status": "candidate",
+      "status": "verified",
       "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 243->243",
       "function_boundary": true,
       "signature_length": 42,
@@ -90,7 +90,7 @@
       "register_command": {
         "rva": "0x26B00D0",
         "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC 08 02 00 00 48 8D AC 24 80 00 00 00 48 C7 85 80 01",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "source": "ported 1.26.70.3 symbol CommandRegistry::registerCommand",
         "symbol": "CommandRegistry::registerCommand"
@@ -98,7 +98,7 @@
       "find_command": {
         "rva": "0x268FC90",
         "entry_check": "55 56 57 53 48 83 EC 68 48 8D 6C 24 60 48 C7 45 00 FE FF FF FF 48 89 CB 48 8B 42 10 48 83 7A 18",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "source": "ported 1.26.70.3 symbol CommandRegistry::findCommand",
         "symbol": "CommandRegistry::findCommand"
@@ -106,7 +106,7 @@
       "client_commands_anchor": {
         "rva": "0x795F110",
         "entry_check": "55 56 57 53 48 81 EC 98 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 10 FE FF FF FF 48 89 CE 48 8B",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "source": "ported 1.26.70.3 symbol sub_65A8500",
         "symbol": "sub_65A8500"
@@ -180,7 +180,7 @@
         "register_command": {
           "rva": "0x26B00D0",
           "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC 08 02 00 00 48 8D AC 24 80 00 00 00 48 C7 85 80 01",
-          "status": "candidate",
+          "status": "verified",
           "runtime_verified": false,
           "source": "ported 1.26.70.3 symbol CommandRegistry::registerCommand",
           "symbol": "CommandRegistry::registerCommand"
@@ -188,7 +188,7 @@
         "find_command": {
           "rva": "0x268FC90",
           "entry_check": "55 56 57 53 48 83 EC 68 48 8D 6C 24 60 48 C7 45 00 FE FF FF FF 48 89 CB 48 8B 42 10 48 83 7A 18",
-          "status": "candidate",
+          "status": "verified",
           "runtime_verified": false,
           "source": "ported 1.26.70.3 symbol CommandRegistry::findCommand",
           "symbol": "CommandRegistry::findCommand"
@@ -219,7 +219,7 @@
         "client_commands_anchor": {
           "rva": "0x795F110",
           "entry_check": "55 56 57 53 48 81 EC 98 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 10 FE FF FF FF 48 89 CE 48 8B",
-          "status": "candidate",
+          "status": "verified",
           "runtime_verified": false,
           "source": "ported 1.26.70.3 symbol sub_65A8500",
           "symbol": "sub_65A8500"

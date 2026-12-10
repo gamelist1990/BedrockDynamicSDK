@@ -5,7 +5,7 @@
       "signature": "48 83 EC ?? F3 0F 10 49 38 0F 28 05 ?? ?? ?? ??",
       "entry_check": "48 83 EC 28 F3 0F 10 49 38",
       "cross_version_signature_available": true,
-      "status": "candidate",
+      "status": "verified",
       "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 249->249",
       "function_boundary": true,
       "signature_length": 16,

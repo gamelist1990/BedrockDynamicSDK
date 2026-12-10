@@ -12,7 +12,7 @@
       "request_constructor": {
         "rva": "0x898CD60",
         "entry_check": "55 41 57 41 56 56 57 53 48 83 EC 48 48 8D 6C 24 40 48 C7 45 00 FE FF FF FF 49 89 D7 48 89 CE 48",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "CommandRequestPacket* __fastcall(CommandRequestPacket*, Payload*)",
         "source": "499-byte function in the CommandRequest/CommandOutput cluster that stores serialization version 5 at packet+0x98, matching the 1.26.65.1 constructor size and field store"
@@ -20,7 +20,7 @@
       "request_get_id": {
         "rva": "0x898CFA0",
         "entry_check": "B8 4D 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC 48 89 D0 48 8D 0D 93 A2 E8 07 48 89 0A 48 C7 42",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "unsigned __fastcall(Packet const*)",
         "source": "mov eax,4Dh; ret; vtable 0x103A38F0 slot 1"
@@ -28,7 +28,7 @@
       "output_get_id": {
         "rva": "0x898A720",
         "entry_check": "B8 4F 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC 48 89 D0 48 8D 0D 2F C9 E8 07 48 89 0A 48 C7 42",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "unsigned __fastcall(Packet const*)",
         "source": "mov eax,4Fh; ret; vtable 0x103A3860 slot 1"
@@ -36,7 +36,7 @@
       "output_read": {
         "rva": "0x898B6C0",
         "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC 58 04 00 00 48 8D AC 24 80 00 00 00 48 C7 85 D0 03",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "Result<void>* __fastcall(CommandOutputPacket*, Result<void>*, ReadOnlyBinaryStream*, Context*)",
         "source": "slot 16 of the CommandOutput vtable 0x103A3860 (the slot the adapter decodes through)"

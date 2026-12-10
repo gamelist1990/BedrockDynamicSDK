@@ -5,7 +5,7 @@
       "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 85 60 01 00 00 FE FF FF FF 4C 89 CF 4C 89 C3 49 89 D6 48 89 CE C7 85 80 00 00 00 04 00 00 00",
       "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
       "cross_version_signature_available": true,
-      "status": "candidate",
+      "status": "verified",
       "source": "callee-caller: Old direct callees 0xE92D40 and 0xE91310 body-map uniquely to 0x1C13250 (sim 0.997) and 0x1C11490 (sim 1.000); 0x1C14A00 is the only size-window candidate that calls both (the top body-similarity candidates 0x20E9600/0xFB55350 call neither). Independently, old caller 0xE986B0 maps to 0x1C1A680 with body sim 1.000 and its aligned call-site resolves to 0x1C14A00. The body itself was rewritten (611->905 bytes, sim 0.344), so this is accepted on callee/caller identity, not instruction shape.",
       "function_boundary": true,
       "signature_length": 60,
@@ -43,7 +43,7 @@
       "get_gui": {
         "rva": "0x7969380",
         "entry_check": "56 57 53 48 83 EC 20 48 8B B9 78 06 00 00 48 85 FF 0F 84 90 00 00 00 0F 57 C0 0F 11 02 48 C7 42",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "NotNullNonOwnerPtr<GuiData>* __fastcall(ClientInstance*, hidden_result*)",
         "source": "getter-family member in the 1.26.70.3 ClientInstance cluster reading ClientInstance+0x678; same prologue and +0x98 owner check shape as the 1.26.65.1 getter that read +0x668"
@@ -51,7 +51,7 @@
       "display_message": {
         "rva": "0x1C14A00",
         "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC E8 01 00 00 48 8D AC 24 80 00 00 00 48 C7 85 60 01",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "source": "ported 1.26.70.3 symbol GuiData::displayClientMessage",
         "symbol": "GuiData::displayClientMessage"

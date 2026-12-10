@@ -10,7 +10,7 @@
       "batch_append": {
         "rva": "0xE0C3F0",
         "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC 78 48 8D 6C 24 70 48 C7 45 00 FE FF FF FF 44 89 CB 48 89 D7 48 89 CE",
-        "status": "candidate",
+        "status": "verified",
         "runtime_verified": false,
         "abi": "void(stage*, const std::string&, uintptr_t, int)",
         "source": "vtable-slot port: 1.26.65.1's verified batch_append (RVA 0x4BF0B0) sits at slot 0 of the sender vtable at 0xF0810A8; in 1.26.70.3 the aligned vtable is at RVA 0x1030CB08 because four neighbouring slots (-3 0xE5CB40, -1 0xE5CE10, +2 0xE0C320, +3 0xE0B5C0) are each unique-body matches of their 1.26.65.1 counterparts at the same slot indices, and slot -2 is null in both builds. The 32-byte entry prefix is a single hit in 1.26.70.3 .text and a .pdata function entry. The one code difference from 1.26.65.1 is a dropped `add rcx,0x18` after the prologue."
