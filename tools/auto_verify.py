@@ -176,7 +176,8 @@ MOD_RULES: dict[str, dict] = {
     "AutoMine": {
         "fail": [r"startup failed"],
         "partial": [r"automation controls"],
-        "ready": [r"\bready\b", r"initialized", r"hooks? active"],
+        "ready": [r"\bready\b", r"initialized", r"hooks? active",
+                  r"/mine .* registered in CommandRegistry"],
     },
     "BlockProbe": {
         "fail": [r"startup failed"],
