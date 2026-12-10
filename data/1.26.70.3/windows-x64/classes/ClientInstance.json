@@ -51,7 +51,7 @@
     "ClientInstance::onPlayerLoaded": {
       "rva": "0x7972DE0",
       "signature": "49 89 D0 48 89 CA 48 8B 89 D0 01 00 00 48 8B 01",
-      "entry_check": "49 89 D0 48 89 CA",
+      "entry_check": "49 89 D0 48 89 CA 48 8B 89 D0 01 00 00 48 8B 01",
       "cross_version_signature_available": true,
       "status": "candidate",
       "source": "delta-port: Leaf tail thunk, instruction stream identical (ClientInstance field 0x1c8->0x1d0, vtable slot +0x470 unchanged). Sits 0x30 bytes before the resolved sub_65BD080 at 0x7972E10, the same adjacency as 0x65BE040/0x65BE070 in 1.26.65.1.",
@@ -123,7 +123,7 @@
     "ClientInstance::getRegion": {
       "rva": "0x7954590",
       "signature": "56 57 48 83 EC ?? 48 8D 91 78 02 00 00 48 8D 4C 24 ??",
-      "entry_check": "56 57 48 83 EC 48",
+      "entry_check": "56 57 48 83 EC 48 48 8D 91 78 02 00 00 48 8D 4C 24 28 E8 C9 A0 D8 F9 80 7C 24 40 00 0F 84 48 01",
       "cross_version_signature_available": true,
       "status": "candidate",
       "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 371->371",
