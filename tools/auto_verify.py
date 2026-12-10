@@ -180,11 +180,13 @@ MOD_RULES: dict[str, dict] = {
     },
     "BlockProbe": {
         "fail": [r"startup failed"],
-        "ready": [r"bindings ready", r"hook subscribed", r"BlockProbe ready"],
+        "ready": [r"bindings ready", r"hook subscribed", r"BlockProbe ready",
+                  r"bindings: load\(\) ok", r"BlockProbe attached"],
     },
     "CraftProbe": {
         "fail": [r"startup failed"],
-        "ready": [r"hook subscribed", r"\bready\b"],
+        "partial": [r"installSend failed", r"installReceive failed"],
+        "ready": [r"hook subscribed", r"CraftProbe attached", r"\bready\b"],
     },
     "HitBox": {
         "fail": [r"startup failed"],
@@ -193,15 +195,16 @@ MOD_RULES: dict[str, dict] = {
     },
     "InputProbe": {
         "fail": [r"startup failed"],
-        "ready": [r"\bready\b", r"hook subscribed"],
+        "ready": [r"\bready\b", r"hook subscribed", r"input probe: subscribed"],
     },
     "SpeedBuilder": {
         "fail": [r"startup failed"],
-        "ready": [r"capture ready", r"world identity ready"],
+        "ready": [r"capture ready", r"world identity ready", r"ready;"],
     },
     "StackProbe": {
         "fail": [r"startup failed"],
-        "ready": [r"hook subscribed", r"\bready\b"],
+        "partial": [r"waiting for sender resolution"],
+        "ready": [r"hook subscribed", r"\bready\b", r"StackProbe attached"],
     },
     "Top": {
         "fail": [r"startup failed"],
