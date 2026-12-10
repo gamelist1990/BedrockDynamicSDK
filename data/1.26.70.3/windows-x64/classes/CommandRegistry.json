@@ -138,7 +138,7 @@
       ],
       "message_forwarding": {
         "revision": 4,
-        "module_sha256": "dacd67e72d7f2d6bc55c36b5189ff91d0d17ccedeee5277ebeab8013b4093b88",
+        "module_sha256": "e99c0e8dbc6b0993b8f12f2a47fafaa55f9129be36a55297c1b956968b9b6981",
         "client_minecraft_offset": "0x1E0",
         "minecraft_commands_offset": "0xD8",
         "commands_registry_offset": "0x10",

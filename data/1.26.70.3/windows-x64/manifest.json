@@ -89,7 +89,7 @@
     },
     {
       "path": "classes/CommandRegistry.json",
-      "sha256": "878bdb9735bb50ce888a3cbb0981616ee062a8758176ab6dced1303262a5ef4e"
+      "sha256": "19c2ebaf7b57528d3af89a26b4c6fffed3bf306bc55998e4768870744acc8a89"
     },
     {
       "path": "classes/CommandRequestPacket.json",
@@ -225,7 +225,7 @@
     },
     {
       "path": "classes/PacketWire.json",
-      "sha256": "218a9faaef8087145887b4dbee4c6433ab30e142710147fa1a6ffbe5c488f30e"
+      "sha256": "92cbea18dbc730f4a29ec10a66ba87974509eff4f8300efe465386a39ca25a86"
     },
     {
       "path": "classes/Player.json",

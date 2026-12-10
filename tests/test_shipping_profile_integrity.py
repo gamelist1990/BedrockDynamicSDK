@@ -1,0 +1,50 @@
+"""Integrity invariants of the profile the SDK embeds by default.
+
+Two fields are cross-checked by the native adapters at load time, so a stale
+copy silently disables features that look unrelated:
+
+* every layout that carries ``module_sha256`` must name the profile's own
+  ``target.sha256`` (NativeMessageCommands compares them and otherwise throws
+  "unsupported CommandRegistry message layout or executable identity");
+* the packet-wire bridge is a layout role with no Minecraft symbol, so it must
+  carry a concrete guarded RVA instead of an ``unresolved`` marker.
+"""
+import re
+from pathlib import Path
+
+from bedrock_symbols.profile_parts import load_profile
+
+
+def shipping_profile() -> dict:
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "build-linux.sh").read_text(encoding="utf-8")
+    version = re.search(r"^LATEST=([0-9][0-9.]*)$", text, re.M).group(1)
+    return load_profile(root / "data" / version / "windows-x64/manifest.json")
+
+
+def iter_module_hashes(node, path=""):
+    if isinstance(node, dict):
+        if isinstance(node.get("module_sha256"), str):
+            yield path, node["module_sha256"]
+        for key, value in node.items():
+            yield from iter_module_hashes(value, f"{path}/{key}")
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from iter_module_hashes(value, f"{path}[{index}]")
+
+
+def test_layout_module_hashes_name_the_profile_target():
+    profile = shipping_profile()
+    target = profile["target"]["sha256"]
+    stale = [f"{path} = {value}" for path, value in iter_module_hashes(profile)
+             if value != target]
+    assert not stale, "layout module_sha256 must equal target.sha256:\n" + "\n".join(stale)
+
+
+def test_packet_wire_bridge_is_resolved_and_guarded():
+    profile = shipping_profile()
+    bridge = profile["layouts"]["PacketWire"]["batch_append"]
+    assert bridge.get("status") != "unresolved"
+    assert str(bridge.get("rva", "")).startswith("0x")
+    guard = bridge.get("entry_check")
+    assert isinstance(guard, str) and 23 <= len(guard) <= 191 and (len(guard) + 1) % 3 == 0
