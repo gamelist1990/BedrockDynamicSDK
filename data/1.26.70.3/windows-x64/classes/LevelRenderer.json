@@ -1,0 +1,85 @@
+{
+  "layouts": {
+    "LevelRenderer": {
+      "schema": 1,
+      "pointer_size": 8,
+      "status": "candidate",
+      "runtime_verified": false,
+      "functions": {
+        "render_level": {
+          "status": "unresolved",
+          "runtime_verified": false,
+          "abi": "void __fastcall(LevelRenderer*, ScreenContext*, FrameRenderObject const*)",
+          "reason": "not re-derived for 1.26.70.3; the world-render adapter reports it unavailable instead of using the 1.26.65.1 RVA"
+        },
+        "begin": {
+          "rva": "0x2211B10",
+          "entry_check": "56 57 55 53 48 83 EC 38 48 8B 05 61 37 6B 11 48 31 E0 48 89 44 24 30 80 B9 A0 02 00 00 00 0F 85",
+          "status": "candidate",
+          "runtime_verified": false,
+          "source": "ported 1.26.70.3 symbol sub_5417230",
+          "symbol": "sub_5417230"
+        },
+        "vertex": {
+          "rva": "0x2211EC0",
+          "entry_check": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC 78 44 0F 29 4C 24 60 44 0F 29 44 24 50 0F 29 7C 24",
+          "status": "candidate",
+          "runtime_verified": false,
+          "source": "ported 1.26.70.3 symbol Tessellator::vertex",
+          "symbol": "Tessellator::vertex"
+        },
+        "color": {
+          "rva": "0x2211D20",
+          "entry_check": "56 48 83 EC 20 48 89 CE 80 B9 A0 02 00 00 00 0F 85 BE 00 00 00 80 BE 55 02 00 00 00 0F 85 B1 00",
+          "status": "candidate",
+          "runtime_verified": false,
+          "abi": "void __fastcall(Tessellator*, float, float, float, float)",
+          "source": "Tessellator cluster: begin 0x2211B10, color 0x2211D20, vertex 0x2211EC0 - the same relative order as 1.26.65.1 begin/color/vertex; body starts with the [rcx+0x254] special-mode test"
+        },
+        "render_mesh": {
+          "rva": "0x5DF4B80",
+          "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC 40 04 00 00 48 8D AC 24 80 00 00 00 48 C7 85 B8 03 00 00",
+          "status": "candidate",
+          "runtime_verified": false,
+          "source": "ported 1.26.70.3 symbol sub_5AD5F90",
+          "symbol": "sub_5AD5F90"
+        },
+        "hashed_name_ctor": {
+          "status": "unresolved",
+          "runtime_verified": false,
+          "abi": "HashedString* __fastcall(HashedString*, char const*)",
+          "reason": "the 1.26.65.1 body (sub_76A710) has no evidence-backed 1.26.70.3 location; run1 also dropped it as a symbol"
+        },
+        "material_ctor": {
+          "rva": "0x4B4A250",
+          "entry_check": "55 56 57 48 83 EC 50 48 8D 6C 24 50 0F 29 75 F0 48 C7 45 E8 FE FF FF FF 49 89 D1 0F 57 F6 48 89",
+          "status": "candidate",
+          "runtime_verified": false,
+          "source": "ported 1.26.70.3 symbol sub_4DE7250",
+          "symbol": "sub_4DE7250"
+        }
+      },
+      "offsets": {
+        "level_renderer_player": 1152,
+        "render_origin": 1624,
+        "selection_material": 4232,
+        "screen_tessellator": 176,
+        "screen_shader_color": 48,
+        "tess_translation": 460,
+        "tess_building": 672,
+        "tess_special_mode": 597,
+        "shader_color_dirty": 16
+      },
+      "evidence": [
+        "1.26.70.3 exe sha256 e99c0e8dbc6b0993b8f12f2a47fafaa55f9129be36a55297c1b956968b9b6981: begin/vertex/render_mesh/material_ctor are the ported symbols.",
+        "color was re-derived from the Tessellator function cluster (begin/color/vertex order preserved).",
+        "render_level, hashed_name_ctor and common_material_group_rva remain unresolved; the adapter fails closed for the parts that need them."
+      ],
+      "limitations": [
+        "Static candidate; native boxes, names, materials and world transitions require runtime observation.",
+        "Old LevelRendererPlayer, origin and ScreenContext tessellator offsets are not reused."
+      ],
+      "layout_note": "field offsets are carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run"
+    }
+  }
+}

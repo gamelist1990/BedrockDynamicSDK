@@ -33,7 +33,7 @@
     },
     {
       "path": "analysis/layouts_dropped.json",
-      "sha256": "e8344ab9c342155673f7ff598c8a300b74d2adc22aba0a4f6990ce8ba7e6f69f"
+      "sha256": "63b84a256022f41b481cdde0f4d05bbc846d4b97e58735d61d6ac515683d7599"
     },
     {
       "path": "analysis/status.json",
@@ -56,6 +56,10 @@
       "sha256": "d8b784aa1c212a5ac7927b18cd2bba199e1aec4409cc5d3764f52f54a09c19c6"
     },
     {
+      "path": "classes/BackgroundContainers.json",
+      "sha256": "f3a409754c4ed9ce6efb3be95f2875e3bf8a83841f5ff14c2e789cde649da5bf"
+    },
+    {
       "path": "classes/Bedrock.json",
       "sha256": "8ffffae53d3d60dcd83d2e4b37b7485c1acc67cd35389e34fb16ed99f5480c71"
     },
@@ -73,11 +77,11 @@
     },
     {
       "path": "classes/BlockSource.json",
-      "sha256": "4c55c177452fac4024718fb34aafd17f8f11ea1e5416137e970fc06239adb096"
+      "sha256": "ec95caeb2f42f3b5cbf194a566994238dea247e31f18be1f763c7cf8abc8215d"
     },
     {
       "path": "classes/Camera.json",
-      "sha256": "810c079c8937879a4ef079dbbfa49897b039b575dc55fcb0267daeb8513577b8"
+      "sha256": "d5099f26575e0743020ad40c59e2370afba7133616a62d26ee0fb54547119d54"
     },
     {
       "path": "classes/ClientInstance.json",
@@ -85,7 +89,11 @@
     },
     {
       "path": "classes/CommandRegistry.json",
-      "sha256": "35c36402bd1b9196a1ea1cc53396523df394005f393844fd393a10ce5bc63cbe"
+      "sha256": "878bdb9735bb50ce888a3cbb0981616ee062a8758176ab6dced1303262a5ef4e"
+    },
+    {
+      "path": "classes/CommandRequestPacket.json",
+      "sha256": "2707cd48cab95ce57361425a804238fb9675d8a6fa075f0b28edd32695b17293"
     },
     {
       "path": "classes/ContainerCloseDispatcher.json",
@@ -117,7 +125,7 @@
     },
     {
       "path": "classes/GuiData.json",
-      "sha256": "75180e4175907f7e08e49bc8aed08d711f0dbcd3c481666447b6b6865402c070"
+      "sha256": "eb8ec0f587898bd3a0dbc31cb5c16435e786a8be9c44e4198637009f7ec97609"
     },
     {
       "path": "classes/InteractPacket.json",
@@ -136,12 +144,20 @@
       "sha256": "400a229ca7bf8b51ab16f735e85652f5f721cfadd2e9851e824f9f30e329e3fb"
     },
     {
+      "path": "classes/ItemStackRequest.json",
+      "sha256": "54e338d9496a9b32e4f733ae77adbe9f87b880b65b828f3632f3e89ee86b5bd8"
+    },
+    {
       "path": "classes/Keyboard.json",
       "sha256": "61eff6e09a44baaf47a68a61db08eee815e5c6bd521788da22bf62e9c702ede1"
     },
     {
       "path": "classes/Level.json",
       "sha256": "0fec313851cb3b903927b9dba298c89cfa4ce72b666718c5a34090e2261309fe"
+    },
+    {
+      "path": "classes/LevelRenderer.json",
+      "sha256": "92457db72b4b8e50f5b1b15a8b7f4e34dc3251c3dcf8b8e8432cf9e64e9f6f2f"
     },
     {
       "path": "classes/LevelRendererCamera.json",
@@ -192,6 +208,26 @@
       "sha256": "f3d7192b42fd5359dcf3b26af8d1eacf09f5d292d055a1ea07de6f14128469bc"
     },
     {
+      "path": "classes/OreUISettings.json",
+      "sha256": "443f9368431040008631691b28cab6f4bb3edd5e13b009d4661e61fda248bee0"
+    },
+    {
+      "path": "classes/Packet.json",
+      "sha256": "517d190552e0566b97b2250ebae1452ce1036b8377a8a2784b3d24858812eefb"
+    },
+    {
+      "path": "classes/PacketRead.json",
+      "sha256": "9d395aecebee0e3ab54dc92a11b5e55b73075e5b160ee78a6074155497732f50"
+    },
+    {
+      "path": "classes/PacketSender.json",
+      "sha256": "c5048f48e744fcefc45d594f48ab1af758318758ceca02e2ca5c04e73609aaa3"
+    },
+    {
+      "path": "classes/PacketWire.json",
+      "sha256": "218a9faaef8087145887b4dbee4c6433ab30e142710147fa1a6ffbe5c488f30e"
+    },
+    {
       "path": "classes/Player.json",
       "sha256": "e610c881d07c2db83cbf299732c020b2437b7faee1a17956819b8d9c6f1382f3"
     },
@@ -201,7 +237,7 @@
     },
     {
       "path": "classes/ResourcePackManager.json",
-      "sha256": "4dd09bc38830cae5f0b4152d53130f64c97f885c1fff93ec0099db5036873bbf"
+      "sha256": "47c2f25ecc7e1c5e36e4459ef5f570bec75bb916dac188e7ce541d48a9813afe"
     },
     {
       "path": "classes/ResourcePackProgressScreenController.json",

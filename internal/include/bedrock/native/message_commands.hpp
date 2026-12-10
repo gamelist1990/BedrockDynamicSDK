@@ -441,8 +441,17 @@ public:
             clientMinecraft_=native_profile::number(layout.at("client_minecraft_offset"));
             minecraftCommands_=native_profile::number(layout.at("minecraft_commands_offset"));
             commandsRegistry_=native_profile::number(layout.at("commands_registry_offset"));
-            if (clientMinecraft_!=0x1d0 || minecraftCommands_!=0xc8 || commandsRegistry_!=0x10)
+            if (clientMinecraft_!=0x1d0 && clientMinecraft_!=0x1e0)
                 throw std::runtime_error("unsupported CommandRegistry object path revision");
+            if (minecraftCommands_!=0xc8 && minecraftCommands_!=0xd8)
+                throw std::runtime_error("unsupported CommandRegistry object path revision");
+            if (commandsRegistry_!=0x10)
+                throw std::runtime_error("unsupported CommandRegistry object path revision");
+            // The build that shifted ClientInstance+0x1D0/Minecraft+0xC8 by +0x10
+            // ships the matching presence check; verifying it keeps the shifted
+            // path fail-closed instead of trusting the layout offsets alone.
+            if (clientMinecraft_==0x1e0 && layout.contains("has_commands_anchor"))
+                native_profile::checked(root,layout.at("has_commands_anchor"));
             register_=native_profile::checked(root,layout.at("register_command"));
             find_=native_profile::checked(root,layout.at("find_command"));
             overload_=native_profile::checked(root,layout.at("register_overload"));

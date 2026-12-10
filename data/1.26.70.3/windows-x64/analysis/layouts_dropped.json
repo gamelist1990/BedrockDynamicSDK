@@ -1,62 +1,108 @@
 {
-  "analysis": {
-    "layouts_dropped": [
-      {
-        "path": "BackgroundContainers",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "BlockSource",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "Camera",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "CommandRegistry",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "CommandRequestPacket",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "GuiData",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "ItemStackRequest",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "LevelRenderer",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "OreUISettings",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "Packet",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "PacketRead",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "PacketSender",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "PacketWire",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      },
-      {
-        "path": "ResourcePackManager",
-        "reason": "contains 1.26.65.1 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.70.3"
-      }
-    ]
-  }
+ "analysis": {
+  "layouts_restored": [
+   "BackgroundContainers",
+   "BlockSource",
+   "Camera",
+   "CommandRegistry",
+   "CommandRequestPacket",
+   "GuiData",
+   "ItemStackRequest",
+   "LevelRenderer",
+   "OreUISettings",
+   "Packet",
+   "PacketRead",
+   "PacketSender",
+   "PacketWire",
+   "ResourcePackManager"
+  ],
+  "layouts_dropped": [],
+  "unresolved_layout_entries": [
+   {
+    "path": "Camera.visual.terrain_culling.set_culler",
+    "reason": "no evidence-backed 1.26.70.3 location; the terrain culler path reports unavailable"
+   },
+   {
+    "path": "Camera.visual.terrain_culling.spectator_update_check",
+    "reason": "no evidence-backed 1.26.70.3 location"
+   },
+   {
+    "path": "Camera.visual.terrain_culling.spectator_vtable_rva",
+    "reason": "spectator culler vtable not re-derived; identity check stays null"
+   },
+   {
+    "path": "Camera.visual.create_view",
+    "reason": "not re-derived; only the view-flag offsets the adapter reads are published"
+   },
+   {
+    "path": "Camera.visual.render_dragon_inside_effect.variants",
+    "reason": "the per-instantiation callable tables and type getters were not re-derived"
+   },
+   {
+    "path": "Camera.visual.render_dragon_scene_actor_exclusion.variants",
+    "reason": "the four SceneObjectActors callable tables were not re-derived"
+   },
+   {
+    "path": "Camera.visual.queue_render_entity.table_rva/getter/descriptor_rva",
+    "reason": "only the queueRenderEntity symbol was ported; the callable table was not re-derived"
+   },
+   {
+    "path": "CommandRegistry.register_optional_parameter",
+    "reason": "message/overload helper functions were not re-derived for 1.26.70.3"
+   },
+   {
+    "path": "CommandRegistry.factory_*",
+    "reason": "the callable factory table and its three entries were not re-derived"
+   },
+   {
+    "path": "CommandRegistry.integer_type_rva/integer_rule_rva",
+    "reason": "command parameter descriptor globals were not re-derived"
+   },
+   {
+    "path": "CommandRegistry.has_commands_anchor",
+    "reason": "entry guard for the MinecraftCommands presence check was not re-derived"
+   },
+   {
+    "path": "CommandRegistry.message_forwarding.{register_overload,resolve_message,destroy_message,param_copy,param_reserve,finalize_overload,free_memory,native_request_data_constructor,command_factory_context}",
+    "reason": "native command transport helpers were not re-derived for 1.26.70.3"
+   },
+   {
+    "path": "ItemStackRequest.request_data_vtable_rva",
+    "reason": "three copy-constructor-shaped candidate tables remain; not guessed"
+   },
+   {
+    "path": "LevelRenderer.functions.render_level",
+    "reason": "render_level was not re-derived; the world-render adapter fails closed"
+   },
+   {
+    "path": "LevelRenderer.functions.hashed_name_ctor",
+    "reason": "the 1.26.65.1 body (sub_76A710) has no evidence-backed 1.26.70.3 location"
+   },
+   {
+    "path": "LevelRenderer.common_material_group_rva",
+    "reason": "RenderMaterialGroup data address not re-derived"
+   },
+   {
+    "path": "Packet.packet_deferral.handlers",
+    "reason": "deferred packet handler callable tables were not re-derived; deferral stays disabled"
+   },
+   {
+    "path": "PacketSender.sender.command_request_path",
+    "reason": "native command-request send route not re-derived; kept as an unresolved anchor"
+   },
+   {
+    "path": "PacketWire.batch_append",
+    "reason": "pre-batch append bridge function not re-derived"
+   },
+   {
+    "path": "ResourcePackManager.game_in_game_caller/terrain_completion_caller/primary_client_lookup_entry",
+    "reason": "site guards not re-derived for 1.26.70.3"
+   },
+   {
+    "path": "ResourcePackManager.custom_material_uvs.{registry_guard,layout_guards}",
+    "reason": "material-UV layout guards not re-derived"
+   }
+  ],
+  "policy": "Layouts were restored with 1.26.70.3 symbols, exact-build byte-scan derivations, or body/semantic re-derivation. Address-bearing entries that could not be derived are published as unresolved (no stale 1.26.65.1 address), so the adapters fail closed for exactly those paths."
+ }
 }

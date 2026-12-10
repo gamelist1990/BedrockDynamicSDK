@@ -1,0 +1,74 @@
+{
+  "layouts": {
+    "PacketSender": {
+      "schema": 1,
+      "pointer_size": 8,
+      "status": "candidate",
+      "runtime_verified": false,
+      "sender": {
+        "sender_send_to_server_slot": 2,
+        "packet_id_slot": 1,
+        "path": "MinecraftCommands::client->getPacketSender",
+        "command_request_path": {
+          "rva": "0x26E12B0",
+          "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC 90 01 00 00 48 8D AC 24 80 00 00 00 48 C7 85 08 01 00 00",
+          "status": "candidate",
+          "runtime_verified": false,
+          "abi": "void __fastcall(ClientInstance*)",
+          "source": "native command-request send route: 1984-byte function in the 1.26.70.3 command cluster (body similarity 0.82 to 1.26.65.1 0x577AFC0) that calls the CommandRequestPacket constructor and CommandRegistry::findCommand"
+        },
+        "runtime_verified": true,
+        "note": "ClientInstance+0x1E0 slot2 is RET at RVA0x768F0 in the supplied runtime; rejected as a PacketSender path.",
+        "runtime_validation": {
+          "status": "complete",
+          "authority": "user-reported",
+          "date": "2026-10-29",
+          "exe_sha256": "988f6a61403b4381aa41e6c66d64cce441b14e561a9b10f647c2758ef3f2672a",
+          "mods": [
+            "Freecam",
+            "Fake"
+          ],
+          "scope": "Runtime sender route and virtual slot2",
+          "limitations": [
+            "Confirmation applies to the exercised Mod behavior; optional branches, other origins and all object lifetimes are not individually established."
+          ]
+        },
+        "status": "verified",
+        "verification_scope": "user-reported-mod-operation",
+        "module_sha256": "e99c0e8dbc6b0993b8f12f2a47fafaa55f9129be36a55297c1b956968b9b6981",
+        "client_minecraft_offset": "0x1E0",
+        "minecraft_commands_offset": "0xD8"
+      },
+      "command_request": {
+        "vtable_rva": "0x103A38F0",
+        "command_offset": "0x30",
+        "get_id": {
+          "rva": "0x898CFA0",
+          "entry_check": "B8 4D 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC 48 89 D0 48 8D 0D 93 A2 E8 07 48 89 0A 48 C7 42",
+          "status": "candidate",
+          "runtime_verified": false,
+          "abi": "unsigned __fastcall(Packet const*)",
+          "source": "mov eax,4Dh; ret, unique in 1.26.70.3 .text; vtable 0x103A38F0 has it at slot 1 and the shared Packet::read at slot 8"
+        }
+      },
+      "evidence": "1.26.70.3 exe sha256 e99c0e8dbc6b0993b8f12f2a47fafaa55f9129be36a55297c1b956968b9b6981: the CommandRequest packet vtable and get_id were re-derived from the packet-id leaf and the vtable that contains it. The sender slot numbers are the virtual-ABI slots used by the native route and stay 2/1.",
+      "limitations": "Confirmed for Freecam and Fake; asynchronous or foreign send attribution is not covered.",
+      "verification_scope": "user-reported-mod-operation",
+      "runtime_validation": {
+        "status": "complete",
+        "authority": "user-reported",
+        "date": "2026-10-29",
+        "exe_sha256": "988f6a61403b4381aa41e6c66d64cce441b14e561a9b10f647c2758ef3f2672a",
+        "mods": [
+          "Freecam",
+          "Fake"
+        ],
+        "scope": "Native sender acquisition and virtual sendToServer slot2 used by working Mods",
+        "limitations": [
+          "Confirmation applies to the exercised Mod behavior; optional branches, other origins and all object lifetimes are not individually established."
+        ]
+      },
+      "layout_note": "field offsets are carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run"
+    }
+  }
+}

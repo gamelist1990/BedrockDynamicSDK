@@ -1,0 +1,52 @@
+{
+  "layouts": {
+    "BackgroundContainers": {
+      "schema": 1,
+      "revision": 1,
+      "pointer_size": 8,
+      "status": "candidate",
+      "runtime_verified": false,
+      "open_dispatch": {
+        "symbol": "ContainerOpenDispatcher::handle"
+      },
+      "close_dispatch": {
+        "symbol": "ContainerCloseDispatcher::handle"
+      },
+      "interact_id_guard": {
+        "symbol": "InteractPacket::getId"
+      },
+      "interact_write_guard": {
+        "symbol": "InteractPacket::write"
+      },
+      "close_id_guard": {
+        "symbol": "ContainerClosePacket::getId"
+      },
+      "close_write_guard": {
+        "symbol": "ContainerClosePacket::write"
+      },
+      "interact_vtable_rva": "0x1046CB00",
+      "close_vtable_rva": "0x105FAAD0",
+      "open_vtable_rva": "0x1045D330",
+      "packet_connection_offset": 16,
+      "packet_priority_offset": 8,
+      "packet_priority": 4294967298,
+      "interact_size": 88,
+      "interact_action_offset": 48,
+      "interact_runtime_offset": 56,
+      "interact_has_position_offset": 76,
+      "interact_version_offset": 80,
+      "interact_version": 5,
+      "close_size": 56,
+      "close_id_offset": 48,
+      "close_type_offset": 49,
+      "close_server_offset": 50,
+      "close_version_offset": 52,
+      "close_version": 1,
+      "open_id_offset": 48,
+      "open_type_offset": 49,
+      "open_position_offset": 52,
+      "evidence": "1.26.70.3 exe sha256 e99c0e8dbc6b0993b8f12f2a47fafaa55f9129be36a55297c1b956968b9b6981: the Interact (id 33), ContainerClose (id 47) and ContainerOpen (id 46) packet vtables were located from their packet-id leaves at slot 1; the dispatch entries are the ported ContainerOpen/ContainerCloseDispatcher symbols.",
+      "layout_note": "field offsets are carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run"
+    }
+  }
+}
