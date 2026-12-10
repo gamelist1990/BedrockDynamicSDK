@@ -34,8 +34,10 @@ bool matchingIdentity(const nlohmann::json& data,
         textSize != identity.textSize) return false;
     const bool exactFile = validHash(identity.fileSha256) &&
                            file == lower(identity.fileSha256);
-    const bool exactText = validHash(identity.textSha256) &&
-                           text == lower(identity.textSha256);
+    const bool exactText = (validHash(identity.textSha256) &&
+                            text == lower(identity.textSha256)) ||
+                           (validHash(identity.mappedTextSha256) &&
+                            text == lower(identity.mappedTextSha256));
     if (!(exactText || exactFile)) {
         error = "unsupported executable hash";
         return false;
@@ -99,7 +101,9 @@ bool validateDownloadedProfile(std::string_view profile,
         const auto text = lower(target.at("text_sha256").get<std::string>());
         if (!(validHash(file) && validHash(text) &&
               ((file == lower(identity.fileSha256) && validHash(identity.fileSha256)) ||
-               (text == lower(identity.textSha256) && validHash(identity.textSha256))))) {
+               (text == lower(identity.textSha256) && validHash(identity.textSha256)) ||
+               (text == lower(identity.mappedTextSha256) &&
+                validHash(identity.mappedTextSha256))))) {
             error = "profile executable hash mismatch";
             return false;
         }

@@ -7,10 +7,15 @@
 
 namespace bedrock {
 // Fingerprint of the executable actually loaded, never a reported version label.
-// A GDK/Proton packaged EXE may be encrypted on disk; textSha256 is from mapped code.
+// textSha256 hashes the .text section bytes as stored in the module file, so it
+// stays stable after another mod installs detours into mapped code. A GDK/Proton
+// packaged EXE may be encrypted on disk; then textSha256 falls back to mapped
+// code and mappedTextSha256 always carries the mapped-code digest. A profile
+// matches when either digest equals its recorded .text hash exactly.
 struct GameIdentity {
     std::string fileSha256;
     std::string textSha256;
+    std::string mappedTextSha256;
     std::uint32_t imageSize{};
     std::uint32_t textRva{};
     std::uint32_t textSize{};

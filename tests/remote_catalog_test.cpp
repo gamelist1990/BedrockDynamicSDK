@@ -5,7 +5,7 @@
 #include <string>
 int main() {
     using namespace bedrock;
-    GameIdentity game{"",std::string(64,'c'), 2048, 0x100, 256};
+    GameIdentity game{"",std::string(64,'c'), std::string(64,'c'), 2048, 0x100, 256};
     const std::string manifest=R"({
       "schema":1,"versions":{
         "1.26.40.5":{"windows-x64":{

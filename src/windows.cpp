@@ -51,6 +51,49 @@ done:
     BCryptCloseAlgorithmProvider(alg, 0);
     return ok;
 }
+// Hash exactly size bytes of the file starting at offset. Used for the .text
+// section as stored on disk: unlike mapped code it is not mutated by detours
+// another mod already installed, so identity checks stay order-independent.
+bool hashFileRange(const std::filesystem::path& path, std::uint64_t offset,
+                   std::size_t size, std::string& out) {
+    if (!size) return false;
+    BCRYPT_ALG_HANDLE alg{};
+    BCRYPT_HASH_HANDLE hash{};
+    std::array<unsigned char, 32> digest{};
+    bool ok = false;
+    if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, 0) < 0)
+        return false;
+    if (BCryptCreateHash(alg, &hash, nullptr, 0, nullptr, 0, 0) < 0) goto done;
+    {
+        std::ifstream file(path, std::ios::binary);
+        if (!file) goto done;
+        file.seekg(static_cast<std::streamoff>(offset));
+        if (!file) goto done;
+        std::vector<char> buf(1 << 20);
+        std::size_t remaining = size;
+        while (remaining) {
+            const auto want = static_cast<std::streamsize>(
+                std::min<std::size_t>(remaining, buf.size()));
+            file.read(buf.data(), want);
+            if (file.gcount() != want) goto done;
+            if (BCryptHashData(hash, reinterpret_cast<PUCHAR>(buf.data()),
+                               static_cast<ULONG>(want), 0) < 0)
+                goto done;
+            remaining -= static_cast<std::size_t>(want);
+        }
+    }
+    if (BCryptFinishHash(hash, digest.data(), static_cast<ULONG>(digest.size()), 0) < 0) goto done;
+    {
+        std::ostringstream s;
+        for (auto byte : digest) s << std::hex << std::setfill('0') << std::setw(2) << +byte;
+        out = s.str();
+    }
+    ok = true;
+done:
+    if (hash) BCryptDestroyHash(hash);
+    BCryptCloseAlgorithmProvider(alg, 0);
+    return ok;
+}
 bool hashMemory(const std::byte* memory, std::size_t size, std::string& out) {
     if (!memory || !size) return false;
     BCRYPT_ALG_HANDLE alg{};
@@ -101,11 +144,13 @@ bool inspectLoadedGame(GameIdentity& identity, std::string& error) {
         error = "main module is not AMD64 PE"; return false;
     }
     const auto* section = IMAGE_FIRST_SECTION(nt);
+    std::uint32_t textRawOffset = 0;
     for (WORD i=0; i<nt->FileHeader.NumberOfSections; ++i) {
         if (std::string(reinterpret_cast<const char*>(section[i].Name), 5) == ".text") {
             identity.imageSize = nt->OptionalHeader.SizeOfImage;
             identity.textRva = section[i].VirtualAddress;
             identity.textSize = section[i].SizeOfRawData;
+            textRawOffset = section[i].PointerToRawData;
             break;
         }
     }
@@ -113,14 +158,25 @@ bool inspectLoadedGame(GameIdentity& identity, std::string& error) {
         identity.textSize > identity.imageSize - identity.textRva) {
         error = "invalid mapped .text"; return false;
     }
-    if (!hashMemory(base + identity.textRva, identity.textSize, identity.textSha256)) {
+    if (!hashMemory(base + identity.textRva, identity.textSize,
+                    identity.mappedTextSha256)) {
         error = "failed to SHA-256 game code"; return false;
     }
+    identity.textSha256 = identity.mappedTextSha256;
     std::array<wchar_t, 32768> filename{};
     const auto length = GetModuleFileNameW(handle,filename.data(),
         static_cast<DWORD>(filename.size()));
-    if (length && length < filename.size())
-        hashFile(std::filesystem::path(filename.data()), identity.fileSha256);
+    if (length && length < filename.size()) {
+        const std::filesystem::path path(filename.data());
+        hashFile(path, identity.fileSha256);
+        // Prefer the on-disk .text bytes: mapped code may already carry
+        // another mod's detours. Encrypted GDK images simply never match a
+        // profile by this digest; the mapped digest remains available.
+        std::string diskText;
+        if (textRawOffset &&
+            hashFileRange(path, textRawOffset, identity.textSize, diskText))
+            identity.textSha256 = diskText;
+    }
     error.clear();
     return true;
 }
@@ -141,11 +197,12 @@ bool Resolver::attachWindowsMainModule(std::string& error) {
         error = "not a Windows x64 PE"; return false;
     }
     auto* sec = IMAGE_FIRST_SECTION(nt);
-    std::uint32_t textRva = 0, textSize = 0;
+    std::uint32_t textRva = 0, textSize = 0, textRawOffset = 0;
     for (WORD i = 0; i < nt->FileHeader.NumberOfSections; ++i) {
         if (std::string(reinterpret_cast<const char*>(sec[i].Name), 5) == ".text") {
             textRva = sec[i].VirtualAddress;
             textSize = sec[i].SizeOfRawData; // data generator hashes raw .text including alignment padding
+            textRawOffset = sec[i].PointerToRawData;
             break;
         }
     }
@@ -153,13 +210,23 @@ bool Resolver::attachWindowsMainModule(std::string& error) {
     std::array<wchar_t, 32768> path{};
     DWORD len = GetModuleFileNameW(module, path.data(), static_cast<DWORD>(path.size()));
     if (!len || len >= path.size()) { error = "GetModuleFileNameW failed"; return false; }
+    const std::filesystem::path filePath(path.data());
     std::string digest;
-    if (hashFile(std::filesystem::path(path.data()), digest)) {
+    if (hashFile(filePath, digest)) {
         if (attachImage(base, nt->OptionalHeader.SizeOfImage,
                         digest, textRva, textSize, error) && exactBuild()) return true;
     }
+    // The .text bytes as stored in the file are pristine even after another
+    // mod installed detours into mapped code; require exact SHA-256 equality
+    // with the profile, never bypass a hash mismatch by signature alone.
+    std::string diskTextDigest;
+    if (textRawOffset &&
+        hashFileRange(filePath, textRawOffset, textSize, diskTextDigest) &&
+        attachImageByTextHash(base, nt->OptionalHeader.SizeOfImage,
+                              diskTextDigest, textRva, textSize, error))
+        return true;
     // GDK encrypted disk images: require SHA-256 equality on the mapped
-    // full raw .text section, never bypass a hash mismatch by signature alone.
+    // full raw .text section.
     std::string textDigest;
     if (!hashMemory(base + textRva, textSize, textDigest)) {
         error = "failed to hash mapped .text"; return false;
@@ -199,8 +266,15 @@ bool Resolver::attachWindowsMainModule(const GameIdentity& identity,
         error = "loaded module changed since profile selection";
         return false;
     }
-    return attachImageByTextHash(base, identity.imageSize, identity.textSha256,
-                                 identity.textRva, identity.textSize, error);
+    if (attachImageByTextHash(base, identity.imageSize, identity.textSha256,
+                              identity.textRva, identity.textSize, error))
+        return true;
+    if (identity.mappedTextSha256.size() == 64 &&
+        identity.mappedTextSha256 != identity.textSha256)
+        return attachImageByTextHash(base, identity.imageSize,
+                                     identity.mappedTextSha256,
+                                     identity.textRva, identity.textSize, error);
+    return false;
 }
 
 namespace auto_profile {
