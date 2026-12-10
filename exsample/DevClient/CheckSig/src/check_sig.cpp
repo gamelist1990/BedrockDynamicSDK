@@ -990,6 +990,17 @@ private:
         fs::create_directories(output_);
         data["time_utc"] = timestampUtc();
         data["type"] = type;
+        // Cap events.jsonl: a long-running session once grew it to 25 GB
+        // (repeated candidate-list events at ~0.6 MB/s). Rotate at 64 MiB,
+        // keeping one previous generation.
+        {
+            const fs::path eventsPath = output_ / L"events.jsonl";
+            std::error_code ec;
+            if (fs::file_size(eventsPath, ec) >= 64u * 1024u * 1024u) {
+                fs::rename(eventsPath, output_ / L"events.jsonl.1", ec);
+                if (ec) fs::resize_file(eventsPath, 0, ec);
+            }
+        }
         std::ofstream out(output_ / L"events.jsonl", std::ios::binary | std::ios::app);
         out << data.dump() << '\n';
         if (!out) throw std::runtime_error("could not append events.jsonl");

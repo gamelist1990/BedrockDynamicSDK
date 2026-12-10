@@ -45,11 +45,11 @@
     },
     {
       "path": "classes/Actor.json",
-      "sha256": "046581265fb7a0502c9f037e2535769d3ab503eae23ec5e955600dbdaca4f030"
+      "sha256": "08459b31ecd52c919c010f9313614bdc76e7eb1223fe969396fe22841070cb65"
     },
     {
       "path": "classes/AtlasItemManager.json",
-      "sha256": "84a44b4d09221aff0e0d6d2f25dbe2228876a03cca7fabfebb638e71ba7483b2"
+      "sha256": "b62a3c9da8718e1bfb51c3eaa1ba3f03a019e774d02ed16271e682778b60e5e3"
     },
     {
       "path": "classes/AutomationControls.json",
@@ -61,11 +61,11 @@
     },
     {
       "path": "classes/Bedrock.json",
-      "sha256": "8ffffae53d3d60dcd83d2e4b37b7485c1acc67cd35389e34fb16ed99f5480c71"
+      "sha256": "147099c76d8417d6b2835bc0e6ff1aec09134374dab4ec6bf824398f6f90d64c"
     },
     {
       "path": "classes/Block.json",
-      "sha256": "6d01f5720ef58b2b0a5b8d27d32e95ca61c2a58eec783d330b18da69bbcedf1e"
+      "sha256": "a835850887baaa12fd4eeb35cb7e22cf4b6705ffa6cc95c164ddf9372c53ae33"
     },
     {
       "path": "classes/BlockActions.json",
@@ -73,67 +73,67 @@
     },
     {
       "path": "classes/BlockGraphics.json",
-      "sha256": "a6eb6d6883fb9c9a5539ead810a38b3d98373fac3f2cb4fe3189e9b628f9b1a6"
+      "sha256": "1d7e365ab803f2949c6f9e17814b9db275a9b4ca720bec4f9717ccaecfdc31bd"
     },
     {
       "path": "classes/BlockSource.json",
-      "sha256": "ec95caeb2f42f3b5cbf194a566994238dea247e31f18be1f763c7cf8abc8215d"
+      "sha256": "37333b0d84f89868fb28af724e412b313749f432a170b880a093679c45f96435"
     },
     {
       "path": "classes/Camera.json",
-      "sha256": "d5099f26575e0743020ad40c59e2370afba7133616a62d26ee0fb54547119d54"
+      "sha256": "cb182a76eb4f04b7f612c0d88334a403aaf628ea96a06cf3fb034643df941988"
     },
     {
       "path": "classes/ClientInstance.json",
-      "sha256": "f49b597901de9d9125ecc55d2bc164a9b4c19f3f8b3459a90bd9af0e7adcc9e5"
+      "sha256": "802067589bf7b9abcf837f5ae064155f76fc2f052fd4022581a20f6c6347fc42"
     },
     {
       "path": "classes/CommandRegistry.json",
-      "sha256": "8576f10f0a657c4ec4340965b83e429bd8696833911cbc950ec574ac0cc1e50d"
+      "sha256": "6aaf01791ed74cce600bafd952ad9adc124d555875060644914e8cbb46cc3eea"
     },
     {
       "path": "classes/CommandRequestPacket.json",
-      "sha256": "2707cd48cab95ce57361425a804238fb9675d8a6fa075f0b28edd32695b17293"
+      "sha256": "9ab61c8be005ff1ad27b141b604b9d7a47cf764424afc0a574275c8786900d80"
     },
     {
       "path": "classes/ContainerCloseDispatcher.json",
-      "sha256": "2579b5d916244591d09632aff58148899d30e81f5bd06e4ff6942183b9bfabea"
+      "sha256": "8b247975a78046730cf0a86b66e84fa04e559338814dea00c0f0a373931a354a"
     },
     {
       "path": "classes/ContainerClosePacket.json",
-      "sha256": "27c0e5d2e594be51de6c46cf6e4617eb8905330bc58b052d37d571bf95e3eae3"
+      "sha256": "57667beb42aac3cd57ff77527f71fccaad6cb48c934006b7a8b16ae3cfef0c6a"
     },
     {
       "path": "classes/ContainerOpenDispatcher.json",
-      "sha256": "a57028ddf505873fef765e1c1778fbedce8e4a8748edce2a4f20f7ac0a703e92"
+      "sha256": "4d0a724b9619f44c2654683969de65f4cfee16b71e0e47059d4189b5139d4dc5"
     },
     {
       "path": "classes/ContentLog.json",
-      "sha256": "b816c41e4ee1f3d04b231aaf15ceb08fc68307f8b252bf81ca9cf39e44f057e5"
+      "sha256": "00c7bb48b1826b1628aaa463875d306ae4795b01541697c8bfdf35ccbddac839"
     },
     {
       "path": "classes/GameCore.json",
-      "sha256": "1cddb4e77489880d6acb4a0bb2b2564c47738e2d771859fc1a42cfb1af26afd0"
+      "sha256": "c93120ef3e6971df35271c8822856255644814addd3649236a3c531a23f807ea"
     },
     {
       "path": "classes/GameMode.json",
-      "sha256": "14056695d75c1d9242ebe3d351ebcf0ddee6f2731f22901c61e051ccfd780d75"
+      "sha256": "666e0e2f4b3ee8a538f95e65307eb1ff4c61d5afccdbfb5739f38282f1b4bb44"
     },
     {
       "path": "classes/GeneralSettingsScreenController.json",
-      "sha256": "068eb53d17f490a477e438e54d7917c7dff9c85847ab89f08a487045b429694b"
+      "sha256": "19e38ba3ff5d50eb70b9946c523a3f8f2ed467c19e687ef79c50d6552ea8c9e1"
     },
     {
       "path": "classes/GuiData.json",
-      "sha256": "eb8ec0f587898bd3a0dbc31cb5c16435e786a8be9c44e4198637009f7ec97609"
+      "sha256": "1368a998b66bb7e518bca1531502c4553d11713f6bc73b6869dce6c2a336ae42"
     },
     {
       "path": "classes/InteractPacket.json",
-      "sha256": "6151c28ec93c4435a9660090572fd1ead217d89531971462f76d7118b075bf58"
+      "sha256": "831fdf27ff34c65a5e695d6c0e91f05a42dabf419c8a9217e9da3d3b309b04c1"
     },
     {
       "path": "classes/Internal.json",
-      "sha256": "53da473c46a40f99f5d3b4b8966a6975e037d808725d29736e3bb8d2466c32c9"
+      "sha256": "f457689ae33332a130ccbfc85d93724f65b161e8c6d9edf61c583a4deba7874d"
     },
     {
       "path": "classes/ItemStack.json",
@@ -141,7 +141,7 @@
     },
     {
       "path": "classes/ItemStackBase.json",
-      "sha256": "400a229ca7bf8b51ab16f735e85652f5f721cfadd2e9851e824f9f30e329e3fb"
+      "sha256": "8d32650a7e1ca830b202e4017c4ab2b652d985f099468dcbb3b957bd250c83e4"
     },
     {
       "path": "classes/ItemStackRequest.json",
@@ -153,19 +153,19 @@
     },
     {
       "path": "classes/Level.json",
-      "sha256": "0fec313851cb3b903927b9dba298c89cfa4ce72b666718c5a34090e2261309fe"
+      "sha256": "fee4ea1a5a5f43239be7da497bedfdce095f19b80a401bd3884dfb3f9dabf156"
     },
     {
       "path": "classes/LevelRenderer.json",
-      "sha256": "92457db72b4b8e50f5b1b15a8b7f4e34dc3251c3dcf8b8e8432cf9e64e9f6f2f"
+      "sha256": "677094b062dc995b53bb5051202ddb6d00ce54ab2ead6015bd0a90ccb060c492"
     },
     {
       "path": "classes/LevelRendererCamera.json",
-      "sha256": "c6d13c049edf35acd4484a3591ff28cd6883149243ad7834254dfad87e6fe0f8"
+      "sha256": "68c4426767b1c9c86d2ec8e368cb3c03e13b66190b91e8d9136ddb1894843319"
     },
     {
       "path": "classes/LevelRendererPlayer.json",
-      "sha256": "9b8650bc6246578849d7ad3872c179479bf34a1a41f21a9051567d9ef6f3dfd0"
+      "sha256": "6bdd81811a6d35cbc04ccd457974aad3177e1f75ea8b3fbb5d0753eb64ff40ae"
     },
     {
       "path": "classes/LocalPlayer.json",
@@ -173,15 +173,15 @@
     },
     {
       "path": "classes/MainMenuScreenModel.json",
-      "sha256": "700be2aded4cf5b9e16ffa784298dd077b4f141aba50e4fb53b67c4160f02ea8"
+      "sha256": "7cf2bd9e302de527202d6f298d3b5c1af2caf63182ba222f48ec8aafe3c6c14f"
     },
     {
       "path": "classes/MinecraftGame.json",
-      "sha256": "fc9577e07a10175edbecf9d5101d7d4f5e07dafb90e16768630b4759c1bd1a43"
+      "sha256": "533681771ef559d68f33f7ebbd4acb1539c62298f110ad2875b5fdd397c02b30"
     },
     {
       "path": "classes/MobEffect.json",
-      "sha256": "07e8fe2d40a19d72c582e4690f3475c98d75e797701e7de89156c7630146e362"
+      "sha256": "083aa8964c7f13f2075873a0d04c1f54299b9de9f7e34574a8f70729945e90b8"
     },
     {
       "path": "classes/MouseDevice.json",
@@ -189,23 +189,23 @@
     },
     {
       "path": "classes/MoveInputComponent.json",
-      "sha256": "86f7d2566b8f437403d1d45fbae2cef73ae9ff4058d25f82491c0dc037ebed92"
+      "sha256": "0929eac03c2fcf519f1ab59782ecebbd10af4b8e99a7f7929b1df6aba56c1a35"
     },
     {
       "path": "classes/MovePlayerPacket.json",
-      "sha256": "a827cfdf9391882ca91c3a713e36c14c4af9dac591c1bd01b9e22ff78c54b7a4"
+      "sha256": "1fc70f3c3b19f18307c8b7b9d746a5d09088d803c12cdbb3c4d8b10611390c9a"
     },
     {
       "path": "classes/MultiPlayerLevel.json",
-      "sha256": "3f561340a96af90f1f04fc97b301f41d1fa562c8844d7921209d21129fd3931c"
+      "sha256": "1fc04dc3bd4bb3dc1d123fd7035906f25443042b2652f9bc8661e9ad639bb137"
     },
     {
       "path": "classes/Network.json",
-      "sha256": "87d0db6e918a2f173588c334c7a6d0fdcea5fd895eda33e52d138691c46e7cf6"
+      "sha256": "650c7aa805fee91c3d54d1443c656b05fefba5bd4a05eca39e3a76d592fb5091"
     },
     {
       "path": "classes/OreUI.json",
-      "sha256": "f3d7192b42fd5359dcf3b26af8d1eacf09f5d292d055a1ea07de6f14128469bc"
+      "sha256": "5739b0f635870e0f6dd0c3f57aeb612f14186b2eed4e7092ae4ea097354c65c4"
     },
     {
       "path": "classes/OreUISettings.json",
@@ -217,31 +217,31 @@
     },
     {
       "path": "classes/PacketRead.json",
-      "sha256": "9d395aecebee0e3ab54dc92a11b5e55b73075e5b160ee78a6074155497732f50"
+      "sha256": "8a520820eca7857b48ddf892c89012152b6688282ba1cffdc2467036df2d50cd"
     },
     {
       "path": "classes/PacketSender.json",
-      "sha256": "c5048f48e744fcefc45d594f48ab1af758318758ceca02e2ca5c04e73609aaa3"
+      "sha256": "1ed14e7dcafedb2d2f87fceaacd7f376ba132feee63414e89619c49c7d11413e"
     },
     {
       "path": "classes/PacketWire.json",
-      "sha256": "92cbea18dbc730f4a29ec10a66ba87974509eff4f8300efe465386a39ca25a86"
+      "sha256": "c571c91de662f7a30ee703c04669b2f47b76f2d08ae4dd613da4db1040719f10"
     },
     {
       "path": "classes/Player.json",
-      "sha256": "e610c881d07c2db83cbf299732c020b2437b7faee1a17956819b8d9c6f1382f3"
+      "sha256": "43b8c0dc45df6cc92fd50c316d7d1d5f7b45390ae61f0b382676804b02768814"
     },
     {
       "path": "classes/PlayerAuthInputPacket.json",
-      "sha256": "06b6c5d1b59769f3995680b638914bdd6302bded02bf5bf68f9866095046f2bf"
+      "sha256": "0dfa43641aec0f9018fbdab71aaf78bdf806c3b95477578e6d6dfc03a5483f77"
     },
     {
       "path": "classes/ResourcePackManager.json",
-      "sha256": "47c2f25ecc7e1c5e36e4459ef5f570bec75bb916dac188e7ce541d48a9813afe"
+      "sha256": "9298ba7b55bb43051af988f004bc5c3a9d0018f4d2ee9f2534edf3caba6bc83f"
     },
     {
       "path": "classes/ResourcePackProgressScreenController.json",
-      "sha256": "0f2156f4855c84703d8e59c820d2151361964b53546d69b447fb1056c4ce4420"
+      "sha256": "73b26a54390fcbdfb81f28b52eb0c828e28728edb22905c4b3c332fcdf9111bf"
     },
     {
       "path": "classes/RuntimeActorList.json",
@@ -249,7 +249,7 @@
     },
     {
       "path": "classes/SettingsScreenController.json",
-      "sha256": "fbb56ace04e474db11c2df86914e8fab831ed2f83713635af7b89b57a6580677"
+      "sha256": "f644a6a66cf781cb4a5e09f31c87ddac3077ca779dacd7289afa601255595f8b"
     },
     {
       "path": "classes/StateVectorComponent.json",
@@ -257,11 +257,11 @@
     },
     {
       "path": "classes/TaskGroup.json",
-      "sha256": "393cfb919ef98de3ef86ac5a2644881e074285de559b76c071cb247bba5d1faa"
+      "sha256": "a37a0756a509acde70aeb20d9723c76703735bc8e4fa2371a6ac3d589e66c2f8"
     },
     {
       "path": "classes/Tessellator.json",
-      "sha256": "870cf3249ef6a4913b2c1196a0003c49edf95731e5e0ca44ddfea954b316d0cd"
+      "sha256": "92e6a7a8ccec032c3370fdb2c9ebbb5c7d826a454a146c836f61d68f27c2c045"
     },
     {
       "path": "metadata/maintenance.json",
