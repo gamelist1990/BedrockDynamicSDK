@@ -48,3 +48,16 @@ def test_packet_wire_bridge_is_resolved_and_guarded():
     assert str(bridge.get("rva", "")).startswith("0x")
     guard = bridge.get("entry_check")
     assert isinstance(guard, str) and 23 <= len(guard) <= 191 and (len(guard) + 1) % 3 == 0
+
+
+def test_command_registry_satisfies_the_client_command_adapter():
+    """NativeClientCommands reads these keys by name; a missing one aborts startup."""
+    layout = shipping_profile()["layouts"]["CommandRegistry"]
+    required = ["register_command", "find_command", "register_optional_parameter",
+                "factory_vtable_rva", "factory_copy", "factory_destroy", "factory_invoke",
+                "integer_type_rva", "integer_rule_rva",
+                "client_commands_anchor", "has_commands_anchor"]
+    missing = [key for key in required if key not in layout]
+    assert not missing, "CommandRegistry layout cannot load the native adapter: " + ", ".join(missing)
+    assert layout["layout"]["client_minecraft_offset"] == "0x1E0"
+    assert layout["layout"]["minecraft_commands_offset"] == "0xD8"

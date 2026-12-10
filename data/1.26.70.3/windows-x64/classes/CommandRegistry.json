@@ -119,6 +119,41 @@
         "abi": "bool __fastcall(ClientInstance*)",
         "source": "mov rax,[rcx+0x1E0]; cmp qword [rax+0xD8],0; setne al; ret - unique presence check in the 1.26.70.3 ClientInstance cluster; its 1.26.65.1 counterpart proves ClientInstance+0x1D0/Minecraft+0xC8 moved by +0x10"
       },
+      "register_optional_parameter": {
+        "rva": "0x272E670",
+        "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC A0 00 00 00 48 8D AC 24 80 00 00 00",
+        "status": "candidate",
+        "runtime_verified": false,
+        "abi": "Overload* __fastcall(CommandRegistry*, char const* name, uint64 packed_version, brstd_copyable_callable_64* factory, CommandParameterData const* one_param)",
+        "source": "same native function as message_forwarding.register_overload; the one-parameter overload helper NativeClientCommands registers typed overloads with"
+      },
+      "factory_vtable_rva": "0x103288A0",
+      "factory_copy": {
+        "rva": "0x8AC860",
+        "entry_check": "48 8B 41 08 48 89 42 08 C3 CC CC CC CC CC CC CC",
+        "status": "candidate",
+        "runtime_verified": false,
+        "abi": "void __fastcall(void* source, void* destination); copies the callable free-function at +8",
+        "source": "single 10-byte body hit in 1.26.70.3 .text; the factory vtable at 0x103288A0 holds {copy, destroy, invoke, copy}"
+      },
+      "factory_destroy": {
+        "rva": "0x1290",
+        "entry_check": "C3 CC CC CC CC CC CC CC",
+        "status": "candidate",
+        "runtime_verified": false,
+        "abi": "void __fastcall(void*); no-op for free-function storage",
+        "source": "slot 1 of the factory vtable at 0x103288A0"
+      },
+      "factory_invoke": {
+        "rva": "0x1318C40",
+        "entry_check": "48 8B 42 08 48 8B 15 C5 E3 9A 0F 48 FF E2 CC CC",
+        "status": "candidate",
+        "runtime_verified": false,
+        "abi": "unique_ptr<Command>* __fastcall(void* hidden_result, void const* callable); invokes the callable free function",
+        "source": "slot 2 of the factory vtable at 0x103288A0 (unique body hit)"
+      },
+      "integer_type_rva": "0x129CA458",
+      "integer_rule_rva": "0x129CA448",
       "layout": {
         "client_minecraft_offset": "0x1E0",
         "minecraft_commands_offset": "0xD8",
@@ -159,8 +194,8 @@
           "symbol": "CommandRegistry::findCommand"
         },
         "register_overload": {
-          "rva": "0x57B4660",
-          "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC A0 00 00",
+          "rva": "0x272E670",
+          "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC A0 00 00 00 48 8D AC 24 80 00 00 00",
           "abi": "Overload* __fastcall(CommandRegistry*, char const*, uint64 version, callable64*, CommandParameterData const*)",
           "status": "verified",
           "abi_verified": false,
@@ -178,7 +213,8 @@
             "limitations": [
               "Confirmation applies to the exercised Mod behavior; optional branches, other origins and all object lifetimes are not individually established."
             ]
-          }
+          },
+          "source": "exact-body port: 1.26.65.1 register_overload (0x57B4660) masked-body scan finds 6 candidates; 0x272E670 matches 600 bytes with 1.000 normalized similarity (452 fixed bytes), is a .pdata entry, and its prologue equals the 1.26.65.1 entry_check"
         },
         "client_commands_anchor": {
           "rva": "0x795F110",

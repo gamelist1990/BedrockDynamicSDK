@@ -89,7 +89,7 @@
     },
     {
       "path": "classes/CommandRegistry.json",
-      "sha256": "19c2ebaf7b57528d3af89a26b4c6fffed3bf306bc55998e4768870744acc8a89"
+      "sha256": "8576f10f0a657c4ec4340965b83e429bd8696833911cbc950ec574ac0cc1e50d"
     },
     {
       "path": "classes/CommandRequestPacket.json",
