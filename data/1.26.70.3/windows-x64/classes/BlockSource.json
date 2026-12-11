@@ -142,7 +142,7 @@
         "player_game_mode_offset": "0xAC8",
         "player_level_offset": "0x200",
         "block_type_offset": "0x68",
-        "block_type_full_name_string_offset": "0xE8",
+        "block_type_full_name_string_offset": "0xF0",
         "block_type_flags_offset": "0x164",
         "block_type_solid_mask": 2,
         "item_stack_block_offset": "0x18",
@@ -224,7 +224,7 @@
         "0x10447940",
         "0x104479E0"
       ],
-      "layout_note": "field offsets are carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run"
+      "layout_note": "field offsets are carried from 1.26.65.1 as candidates. 2026-12-11 fix (Top diagnostic build, live 1.26.70.3): block_type_full_name_string_offset 0xE8 failed copyString; runtime hexdump of the BlockType object showed the std::string for the full identifier at type+0xF0 (inline buffer 'minecraft:air', size 13 at +0x100, capacity 15 at +0x108) while the namespace string occupies type+0xC8. The offset was corrected to 0xF0 and block names now resolve correctly in-game ('/top' floor check reads minecraft:snow_layer). Remaining offsets in this block are still candidates."
     }
   }
 }

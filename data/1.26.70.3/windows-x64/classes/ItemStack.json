@@ -31,11 +31,11 @@
         "hotbar_slot_count": 9
       },
       "local_player": {
-        "get_local_player_vtable_slot": 30,
+        "get_local_player_vtable_slot": 13,
         "supplies_offset": "0x5E0",
         "selected_slot_offset": "0x10",
         "inventory_offset": "0xB8",
-        "evidence": "Slot 30 verified by exact-build vtable analysis: the ClientInstance vtable at RVA 0xF2B9330 holds getRegion (RVA 0x659E2F0) at slot 29 and getLocalPlayer (RVA 0x659E470) at slot 30, with onDimensionChangedEvent (RVA 0x65AC680) at slot 132 in the same table. The earlier slot-34 candidate used a table origin 0x20 bytes too low (0xF2B9310, preceded by non-pointer data) and pointed at an unrelated virtual (RVA 0x659E9C0); using it made NativeSafeTeleport read a non-player object and crash. Other supplies/inventory offsets are carried from 1.26.52.3.",
+        "evidence": "Slot 13 fixed 2026-12-11 by runtime vtable dump on live 1.26.70.3 (Top diagnostic build): the live ClientInstance vtable holds getRegion (RVA 0x7954590, matching the profile-resolved ClientInstance::getRegion symbol) at slot 12 and the profile-resolved ClientInstance::getLocalPlayer (RVA 0x7954710) at slot 13. The carried slot-30 claim (vtable 0xF2B9330, getRegion 0x659E2F0 / getLocalPlayer 0x659E470) does not exist in this build: runtime slot 30 is a byte getter (RVA 0x795FA80 'movzx eax,[rcx+0x706]; ret'), which made NativeSafeTeleport's local() resolve a non-player value and context() fail with UnavailableContext. Slot numbers re-derived from the live dump; 0x659Exxx RVAs belong to a different build. Other supplies/inventory offsets are carried from 1.26.52.3.",
         "getter_symbol": "ClientInstance::getLocalPlayer",
         "supplies_offset_evidence": "Runtime scan 2026-11-13: among all player member objects whose +0x10 dword held a plausible hotbar slot (0..8), exactly one tracked controlled selection changes (number keys 4 and 7 -> values 3 and 6): the object at player+0x5E0. The 1.26.52.3 value 0x5B8 points at a different member on this build; using it made SpeedBuilder read a wrong inventory chain and crash on its first build tick."
       },

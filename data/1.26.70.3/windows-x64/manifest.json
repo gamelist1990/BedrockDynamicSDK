@@ -77,7 +77,7 @@
     },
     {
       "path": "classes/BlockSource.json",
-      "sha256": "37333b0d84f89868fb28af724e412b313749f432a170b880a093679c45f96435"
+      "sha256": "e4f968801c3e1eae28bfda6e3255abe595f4514ebc81baf4098606d49f4e40bf"
     },
     {
       "path": "classes/Camera.json",
@@ -137,7 +137,7 @@
     },
     {
       "path": "classes/ItemStack.json",
-      "sha256": "757ee2ee538dfe67c055c86a28502c175dfb4e0e2294cb8b0ebb03c78503e349"
+      "sha256": "67468ec3a1d277b4f6ad2026ff1cbe29f790a200f370c7e86a31ec53af11c86e"
     },
     {
       "path": "classes/ItemStackBase.json",
