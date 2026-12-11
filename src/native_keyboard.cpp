@@ -50,18 +50,31 @@ std::optional<NativeKeyboardEvent> captureNativeKeyboardEvent(
     if ((message & ~4u) != 0x100 && (message & ~4u) != 0x101)
         return std::nullopt;
     if (key < 0 || key >= 256) return std::nullopt;
+    // The owner/processor chain is opportunistic: it feeds synthetic key
+    // injection only. Keybinding dispatch needs just the message/key pair.
+    // Runtime evidence on 1.26.70.3 (bds-keydiag.log, BOL testworld): the
+    // 1.26.70.3 GameCore::keyboardEvent (0x8D0200) never dereferences the
+    // context owner, Keyboard::feed (0xB281D0) is a free function over a
+    // global queue, and *(owner+0x40) observed NULL — the carried 1.26.65.1
+    // processor layout does not correspond to this build, so a null
+    // processor must not reject an otherwise valid event.
+    NativeKeyboardInput input;
     const auto owner = readAt<void*>(context, layout.ownerOffset);
-    if (!owner) return std::nullopt;
-    const auto processor = readAt<void*>(owner, layout.processorOffset);
-    if (!processor) return std::nullopt;
-    const auto table = readAt<void*>(processor, 0);
-    if (!table) return std::nullopt;
-    NativeKeyboardInput input{
-        processor,
-        readAt<NativeKeyboardInput::KeyDown>(table, layout.keyDownSlot * sizeof(void*)),
-        readAt<NativeKeyboardInput::KeyUp>(table, layout.keyUpSlot * sizeof(void*)),
-        layout.hardwareOrigin};
-    if (!input.keyDown || !input.keyUp) return std::nullopt;
+    if (owner) {
+        const auto processor = readAt<void*>(owner, layout.processorOffset);
+        if (processor) {
+            const auto table = readAt<void*>(processor, 0);
+            if (table) {
+                input.processor = processor;
+                input.keyDown = readAt<NativeKeyboardInput::KeyDown>(
+                    table, layout.keyDownSlot * sizeof(void*));
+                input.keyUp = readAt<NativeKeyboardInput::KeyUp>(
+                    table, layout.keyUpSlot * sizeof(void*));
+                input.hardwareOrigin = layout.hardwareOrigin;
+            }
+        }
+    }
+    if (!input.keyDown || !input.keyUp) input = NativeKeyboardInput{};
     return NativeKeyboardEvent{input, key, (message & ~4u) == 0x100};
 }
 } // namespace bedrock
