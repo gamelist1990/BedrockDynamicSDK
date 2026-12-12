@@ -143,8 +143,8 @@
         "player_level_offset": "0x200",
         "block_type_offset": "0x68",
         "block_type_full_name_string_offset": "0xF0",
-        "block_type_flags_offset": "0x164",
-        "block_type_solid_mask": 2,
+        "block_type_flags_offset": "0x142",
+        "block_type_solid_mask": 4,
         "item_stack_block_offset": "0x18",
         "item_stack_aux_offset": "0x20",
         "block_source_get_block_slot": 2,
@@ -185,7 +185,8 @@
       "evidence": [
         "1.26.70.3 exe sha256 e99c0e8dbc6b0993b8f12f2a47fafaa55f9129be36a55297c1b956968b9b6981: get_region/get_block/get_chunk are the ported symbols. The three vtable candidates were found by locating .rdata tables whose slot 2 equals BlockSource::getBlock and whose slot 42 equals BlockSource::getChunk.",
         "select_hotbar, get_hit_result and base_placement_state were re-derived on this exact build (see per-entry source); the two GameMode tables were found from slot 6 = GameMode::buildBlock and share slots 3/4/7/8 with the two 1.26.65.1 tables.",
-        "candidate_layouts and height_limits are field offsets are carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run."
+        "candidate_layouts and height_limits are field offsets are carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run.",
+        "2026-12-12 derivation: block_type_flags_offset 0x164 / block_type_solid_mask 2 (carried from 1.26.65.1) read zero on every 1.26.70.3 BlockType, so /top floor checks failed with UnsupportedFloor on solid stone floors. Live-memory forensics (game PID 465355, /proc mem scan): genuine BlockType objects (non-null vtable at +0x0) for stone/dirt/glass (solid) carry byte 0x04 at type+0x142 while air/water/lava (non-solid) carry 0x00; namespace string at type+0xC8 and full-name string at type+0xF0 confirm object identity. Disassembly cross-check: repeated `mov rax,[reg+0x68]` (type load) followed by `test byte ptr [reg+0x142], 4` at 0x3FDD45D, 0x47D58D4, 0x47D5A42, 0x47D603A, 0x47D6F93, 0x95A46C8, 0xCB28F75, 0xF22EAC6 and siblings. Offsets corrected to 0x142 / mask 4."
       ],
       "placement_status": "select_hotbar/build_block/base_placement_state/get_hit_result and the two GameMode tables were re-derived for 1.26.70.3; runtime validation is the BOL world test.",
       "select_hotbar": {
@@ -224,7 +225,7 @@
         "0x10447940",
         "0x104479E0"
       ],
-      "layout_note": "field offsets are carried from 1.26.65.1 as candidates. 2026-12-11 fix (Top diagnostic build, live 1.26.70.3): block_type_full_name_string_offset 0xE8 failed copyString; runtime hexdump of the BlockType object showed the std::string for the full identifier at type+0xF0 (inline buffer 'minecraft:air', size 13 at +0x100, capacity 15 at +0x108) while the namespace string occupies type+0xC8. The offset was corrected to 0xF0 and block names now resolve correctly in-game ('/top' floor check reads minecraft:snow_layer). Remaining offsets in this block are still candidates."
+      "layout_note": "field offsets are carried from 1.26.65.1 as candidates. 2026-12-11 fix (Top diagnostic build, live 1.26.70.3): block_type_full_name_string_offset 0xE8 failed copyString; runtime hexdump of the BlockType object showed the std::string for the full identifier at type+0xF0 (inline buffer 'minecraft:air', size 13 at +0x100, capacity 15 at +0x108) while the namespace string occupies type+0xC8. The offset was corrected to 0xF0 and block names now resolve correctly in-game ('/top' floor check reads minecraft:snow_layer). 2026-12-12 fix: block_type_flags_offset 0x164/mask 2 read zero on every BlockType on this build (solid stone floors reported UnsupportedFloor); live-memory forensics and disassembly (`test byte ptr [reg+0x142], 4` after type load at [reg+0x68]) correct it to 0x142/mask 4. Remaining offsets in this block are still candidates."
     }
   }
 }
