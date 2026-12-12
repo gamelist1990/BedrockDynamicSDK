@@ -24,7 +24,7 @@
       "entry_check": "56 57 55 53 48 83 EC 68 4C 89 C7 48 89 D6 48 89 CB 48 8B 05 68 50 FF 12",
       "cross_version_signature_available": true,
       "status": "verified",
-      "source": "callee-unique-caller: The 1.26.65.1 body makes two direct calls: Keyboard::feed (0x331B00, resolved to 0xB281D0) and 0xE952540 (body-maps to 0x100C4870). 0x8D0200 is the ONLY function in the whole new .text that calls Keyboard::feed, and it also calls 0x100C4870; it is a .pdata entry (561 bytes, old 216 - the handler grew). This combines the resolved callee with uniqueness in the new image. | runtime: CheckSig live hook observation 2026-12-09 (14 calls recorded in events.jsonl)",
+      "source": "callee-unique-caller: The 1.26.65.1 body makes two direct calls: Keyboard::feed (0x331B00, resolved to 0xB281D0) and 0xE952540 (body-maps to 0x100C4870). 0x8D0200 is the ONLY function in the whole new .text that calls Keyboard::feed, and it also calls 0x100C4870; it is a .pdata entry (561 bytes, old 216 - the handler grew). This combines the resolved callee with uniqueness in the new image. | runtime: CheckSig live hook observation 2026-12-13 (30 calls in bol-evidence-20261213/checksig/events.jsonl)",
       "function_boundary": true,
       "signature_length": 36,
       "confidence": "callee+unique-caller",
@@ -45,26 +45,27 @@
       "abi_carried_from": "1.26.65.1",
       "verification_scope": "user-runtime-checkSig-operation",
       "runtime_observation": {
-        "samples": 14,
-        "observed_calls": 14,
+        "samples": 30,
+        "observed_calls": 30,
         "source_sha256": {
-          "events.jsonl": "7853d5ad32f37b28c49d799d7860c9b6b47013f0121ef0ea015a9e7a1c9a068d",
-          "status.json": "8253b104912159e47ff350e6c3092a64f6f9263e1fa06002381749c8a022fab6"
+          "events.jsonl": "7c4694d909d0c15b9c243824048c0fefd0606c9b3830664f8017f8f260765536",
+          "status.json": "eeee974a02572a159bc2cce1982b2871df5fac20b75352221a961159e7a9f831",
+          "1.26.70.3-final.result.json": "1f5ad81b60fc66d8ff59a4c37a701ca0f93c7f58aca63bae7f3ec2ce2d0ae3c3"
         },
-        "scope": "pass-through hook execution; argument/return values observed for the final calls; lifetime and full Mod behaviour not verified",
+        "scope": "pass-through hook execution; argument/return values observed; lifetime and full Mod behaviour not verified",
         "last_sample": {
-          "call_number": 14,
-          "self": "0x38BE04A1040",
+          "call_number": 30,
+          "self": "0x345024A1040",
           "context": "0x7FFFFF0FF518",
           "output": "0x7FFFFF0FF5F0",
           "result": "0x7FFFFF0FF5F0",
           "symbol": "GameCore::keyboardEvent",
-          "total_calls": 14,
+          "total_calls": 30,
           "type": "hook-observation",
-          "time_utc": "2026-12-09T07:26:27Z"
+          "time_utc": "2026-12-12T17:08:17Z"
         },
-        "evidence_path": "/home/pexserver/WorkSpace/BedrockAutoTest/runs/20261209-162215/evidence-final",
-        "date": "2026-12-09"
+        "evidence_path": "~/Documents/PEXData/sig-update-1.26.70/bol-evidence-20261213",
+        "date": "2026-12-13"
       }
     },
     "GameCore::handleMouseInput": {

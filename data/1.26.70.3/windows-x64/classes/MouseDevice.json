@@ -6,7 +6,7 @@
       "entry_check": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC 48 44 89 CF 44 89 C3 89 D5",
       "cross_version_signature_available": true,
       "status": "verified",
-      "source": "anchor-callsite: Dense masked-anchor voting (18 windows, body similarity 0.92) and call-site frequency: the resolved GameCore::handleMouseInput (0x8BED40) calls this address exactly 7 times, the same count as the 1.26.65.1 body's 7 calls to MouseDevice::feed. | runtime: CheckSig live hook observation 2026-12-09 (9 calls recorded in events.jsonl)",
+      "source": "anchor-callsite: Dense masked-anchor voting (18 windows, body similarity 0.92) and call-site frequency: the resolved GameCore::handleMouseInput (0x8BED40) calls this address exactly 7 times, the same count as the 1.26.65.1 body's 7 calls to MouseDevice::feed. | runtime: CheckSig live hook observation 2026-12-13 (11 calls in bol-evidence-20261213/checksig/events.jsonl)",
       "function_boundary": true,
       "signature_length": 35,
       "confidence": "anchor+callsite",
@@ -59,28 +59,29 @@
       "abi_carried_from": "1.26.65.1",
       "verification_scope": "user-runtime-checkSig-operation",
       "runtime_observation": {
-        "samples": 9,
-        "observed_calls": 9,
+        "samples": 11,
+        "observed_calls": 11,
         "source_sha256": {
-          "events.jsonl": "7853d5ad32f37b28c49d799d7860c9b6b47013f0121ef0ea015a9e7a1c9a068d",
-          "status.json": "8253b104912159e47ff350e6c3092a64f6f9263e1fa06002381749c8a022fab6"
+          "events.jsonl": "7c4694d909d0c15b9c243824048c0fefd0606c9b3830664f8017f8f260765536",
+          "status.json": "eeee974a02572a159bc2cce1982b2871df5fac20b75352221a961159e7a9f831",
+          "1.26.70.3-final.result.json": "1f5ad81b60fc66d8ff59a4c37a701ca0f93c7f58aca63bae7f3ec2ce2d0ae3c3"
         },
-        "scope": "pass-through hook execution; argument/return values observed for the final calls; lifetime and full Mod behaviour not verified",
+        "scope": "pass-through hook execution; argument/return values observed; lifetime and full Mod behaviour not verified",
         "last_sample": {
-          "call_number": 9,
+          "call_number": 11,
           "dx": 0,
           "dy": 0,
-          "x": 820,
-          "y": 520,
+          "x": 920,
+          "y": 500,
           "state": 0,
           "self": "0x1539AC070",
           "symbol": "MouseDevice::feed",
-          "total_calls": 9,
+          "total_calls": 11,
           "type": "hook-observation",
-          "time_utc": "2026-12-09T07:26:28Z"
+          "time_utc": "2026-12-12T17:08:17Z"
         },
-        "evidence_path": "/home/pexserver/WorkSpace/BedrockAutoTest/runs/20261209-162215/evidence-final",
-        "date": "2026-12-09"
+        "evidence_path": "~/Documents/PEXData/sig-update-1.26.70/bol-evidence-20261213",
+        "date": "2026-12-13"
       }
     }
   }

@@ -113,7 +113,7 @@
     },
     {
       "path": "classes/GameCore.json",
-      "sha256": "c93120ef3e6971df35271c8822856255644814addd3649236a3c531a23f807ea"
+      "sha256": "791f93b1b769d5aec60482172d45ffbdcfa1a68785f77d227fb5e9b2bd9b40fb"
     },
     {
       "path": "classes/GameMode.json",
@@ -149,7 +149,7 @@
     },
     {
       "path": "classes/Keyboard.json",
-      "sha256": "61eff6e09a44baaf47a68a61db08eee815e5c6bd521788da22bf62e9c702ede1"
+      "sha256": "1a991196fa694db4c22f6991604ebd61c1b59e91b9764f16466bad96c10a15ac"
     },
     {
       "path": "classes/Level.json",
@@ -185,7 +185,7 @@
     },
     {
       "path": "classes/MouseDevice.json",
-      "sha256": "76085f0fec9594b98dec5c6b50006f2d34b782a05596edb948b133be24145d57"
+      "sha256": "970ae7b2798955e8d1e5348482f75dd232ebe5f3f3d9dcebba213bc11a546373"
     },
     {
       "path": "classes/MoveInputComponent.json",

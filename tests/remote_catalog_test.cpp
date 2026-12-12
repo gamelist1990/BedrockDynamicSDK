@@ -34,6 +34,7 @@ int main() {
     assert(validateDownloadedProfile(profile,*chosen,game,error));
     GameIdentity unsupported = game;
     unsupported.textSha256=std::string(64,'d');
+    unsupported.mappedTextSha256=std::string(64,'d'); // both .text identities must miss
     assert(!chooseProfile(manifest,unsupported,error));
     unsupported=game;
     unsupported.imageSize=999;
