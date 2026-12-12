@@ -88,7 +88,7 @@
     "1.26.70.3": {
       "windows-x64": {
         "path": "data/1.26.70.3/windows-x64/manifest.json",
-        "sha256": "f4b174d06f78252d1ebbe060afe0bf9dae5639b96bc3356e23145cc79e27565e",
+        "sha256": "978229d12d806dc7f306bc8eb5fc7bfd5cdfe4a06fcce166f9a1d47ab7bc147f",
         "module_sha256": "e99c0e8dbc6b0993b8f12f2a47fafaa55f9129be36a55297c1b956968b9b6981",
         "symbols": 101,
         "protocol": {
