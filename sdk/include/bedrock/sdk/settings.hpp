@@ -1,5 +1,6 @@
 #pragma once
 
+#include "events.hpp"
 #include "result.hpp"
 #include <functional>
 #include <memory>
@@ -58,10 +59,15 @@ public:
     SettingsPage& onChange(SettingChanged callback);
     SettingsPage& modName(std::string key);
 
+    // Serialize page lifecycle on the owner thread, never from onChange.
+    // A scoped registration removes only its own generation. Explicitly
+    // unregistering and then reusing the same id does not transfer ownership.
+    [[nodiscard]] Result<Subscription> registerScoped() const noexcept;
     [[nodiscard]] Result<void> registerPage() const noexcept;
     // Reuse exact-build validation taken before other SDK hooks patched .text.
     // The settings backend still checks its own live entry-point guards.
     [[nodiscard]] Result<void> registerPage(const Profile& profile) const noexcept;
+    // Explicit removal by id applies to this SDK instance only.
     [[nodiscard]] Result<void> unregisterPage() const noexcept;
     [[nodiscard]] Result<SettingValue> value(std::string_view settingId) const noexcept;
     // True while the UI reports an active subscription; false on backends
@@ -70,7 +76,7 @@ public:
     [[nodiscard]] const std::string& id() const noexcept { return modId_; }
 
 private:
-    Result<void> registerWith(const Profile* profile) const noexcept;
+    Result<void> registerWith(const Profile* profile, std::function<void()>* cleanup = nullptr) const noexcept;
     std::string modId_, titleKey_, modNameKey_;
     std::vector<Setting> settings_;
     std::vector<Locale> locales_;

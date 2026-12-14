@@ -4,6 +4,7 @@
 #include <cstring>
 #include <deque>
 #include <mutex>
+#include <stdexcept>
 #include <unordered_map>
 
 namespace bedrock::sdk {
@@ -13,6 +14,8 @@ constexpr std::size_t maxInputBytes = 2048;
 constexpr std::size_t maxPngBytes = 1024 * 1024;
 
 struct Registered {
+    // Reserved while a backend operation is in progress. Guarded by registryMutex.
+    bool busy{true};
     // The OreUI descriptors borrow c_str() addresses while the page is built.
     std::deque<std::string> strings;
     std::vector<Backend::Choice> choices;
@@ -45,6 +48,35 @@ Error mapError(Backend::Result result) {
     case Backend::Result::BufferTooSmall: return {ErrorCode::BufferTooSmall, "settings value exceeds the read buffer"};
     default: return {ErrorCode::Invalid, "invalid settings definition or value"};
     }
+}
+
+// A backend call may wait for a UI callback to finish. Reserve the id under
+// the mutex, but never hold it over the transport or a callback's destruction.
+Result<void> removeRegistration(const std::string& id, const Registered* expected) {
+    std::shared_ptr<Registered> owner;
+    {
+        std::lock_guard lock(registryMutex);
+        const auto found = registry.find(id);
+        if (expected && (found == registry.end() || found->second.get() != expected))
+            return Result<void>::ok(); // Already removed, possibly replaced.
+        if (found == registry.end())
+            return Result<void>::error(ErrorCode::NotFound, "settings page is not owned by this SDK");
+        owner = found->second;
+        if (owner->busy)
+            return Result<void>::error(ErrorCode::Unavailable, "settings page operation in progress");
+        owner->busy = true;
+    }
+    const auto result = Backend::unregisterPage(id.c_str());
+    {
+        std::lock_guard lock(registryMutex);
+        if (result == Backend::Result::Ok || result == Backend::Result::NotFound)
+            registry.erase(id);
+        else
+            owner->busy = false;
+    }
+    if (result == Backend::Result::Ok) return Result<void>::ok();
+    auto error = mapError(result);
+    return Result<void>::error(error.code, std::move(error.message));
 }
 
 void onBackendChange(void* context, const char* id, const Backend::RawValue* value) noexcept {
@@ -106,6 +138,13 @@ SettingsPage& SettingsPage::locale(std::string id, std::vector<Translation> entr
 SettingsPage& SettingsPage::onChange(SettingChanged callback) { callback_ = std::move(callback); return *this; }
 SettingsPage& SettingsPage::modName(std::string key) { modNameKey_ = std::move(key); return *this; }
 
+Result<Subscription> SettingsPage::registerScoped() const noexcept {
+    std::function<void()> cleanup;
+    const auto result = registerWith(nullptr, &cleanup);
+    if (!result) return Result<Subscription>::error(result.error().code, result.error().message);
+    return Result<Subscription>::ok(Subscription{std::move(cleanup)});
+}
+
 Result<void> SettingsPage::registerPage() const noexcept {
     return registerWith(nullptr);
 }
@@ -114,7 +153,7 @@ Result<void> SettingsPage::registerPage(const Profile& profile) const noexcept {
     return registerWith(&profile);
 }
 
-Result<void> SettingsPage::registerWith(const Profile* profile) const noexcept {
+Result<void> SettingsPage::registerWith(const Profile* profile, std::function<void()>* cleanup) const noexcept {
     try {
         auto state = std::make_shared<Registered>();
         state->controls.reserve(settings_.size());
@@ -180,25 +219,38 @@ Result<void> SettingsPage::registerWith(const Profile* profile) const noexcept {
         state->page.locale_count = static_cast<std::uint32_t>(state->locales.size());
         state->page.mod_name = modNameKey_.empty() ? Backend::Text{} : text(*state, modNameKey_);
         const auto snapshot = profile ? ProfileRuntimeAccess::runtime(*profile) : nullptr;
+        // Allocate the cleanup and registry entry first: once the backend
+        // publishes the callback, its context must remain alive.
+        if (cleanup) {
+            *cleanup = [id = modId_, weak = std::weak_ptr<Registered>(state)] {
+                if (const auto owner = weak.lock()) {
+                    if (auto removed = removeRegistration(id, owner.get()); !removed)
+                        throw std::runtime_error(removed.error().message);
+                }
+            };
+        }
+        {
+            std::lock_guard lock(registryMutex);
+            if (!registry.try_emplace(modId_, state).second)
+                return Result<void>::error(ErrorCode::AlreadyRegistered, "settings page already registered");
+        }
         const auto result = Backend::registerPage(state->page, snapshot.get());
+        {
+            std::lock_guard lock(registryMutex);
+            if (result == Backend::Result::Ok) state->busy = false;
+            else registry.erase(modId_);
+        }
         if (result != Backend::Result::Ok) {
             auto error = mapError(result);
             return Result<void>::error(error.code, std::move(error.message));
         }
-        std::lock_guard lock(registryMutex);
-        registry[modId_] = std::move(state);
         return Result<void>::ok();
     } catch (const std::exception& e) { return Result<void>::error(ErrorCode::Internal, e.what()); }
       catch (...) { return Result<void>::error(ErrorCode::Internal, "settings registration failed"); }
 }
 
 Result<void> SettingsPage::unregisterPage() const noexcept {
-    const auto result = Backend::unregisterPage(modId_.c_str());
-    if (result != Backend::Result::Ok) {
-        auto error = mapError(result);
-        return Result<void>::error(error.code, std::move(error.message));
-    }
-    std::lock_guard lock(registryMutex); registry.erase(modId_); return Result<void>::ok();
+    return removeRegistration(modId_, nullptr);
 }
 
 Result<SettingValue> SettingsPage::value(std::string_view settingId) const noexcept {

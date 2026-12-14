@@ -78,6 +78,31 @@ int main() {
     assert(std::get<std::string>(page.value("message").value()) == full);
     assert(page.unregisterPage());
 
+    // A's delayed scope cleanup must not unregister a replacement page B
+    // even when both are published under exactly the same id.
+    SettingsPage a{"replace", "A"}, b{"replace", "B"};
+    a.add(Setting::toggle("enabled", "Enabled", false));
+    b.add(Setting::toggle("enabled", "Enabled", true));
+    auto old = a.registerScoped();
+    assert(old);
+    assert(b.registerScoped().error().code == ErrorCode::AlreadyRegistered);
+    assert(a.unregisterPage());
+    auto replacement = b.registerScoped();
+    assert(replacement);
+    old.value().reset();
+    assert(std::get<bool>(b.value("enabled").value()));
+    replacement.value().reset();
+    assert(storage.snapshot().empty());
+
+    // Another SDK copy's page is visible in the shared transport only.
+    const Backend::ControlDescriptor rows[] = {Backend::toggle("enabled", "Enabled", false)};
+    assert(storage.add(Backend::makePage("replace", "External", rows)) == Backend::Result::Ok);
+    assert(!a.registerScoped());
+    assert(a.unregisterPage().error().code == ErrorCode::NotFound);
+    assert(storage.remove("replace") == Backend::Result::Ok);
+    assert(a.registerPage()); // A failed registration must release the id.
+    assert(a.unregisterPage());
+
     const auto invalid = [&](Setting setting) {
         SettingsPage bad{"invalid", "Title"};
         const auto result = bad.add(std::move(setting)).registerPage();
