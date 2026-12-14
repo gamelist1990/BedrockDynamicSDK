@@ -12,17 +12,17 @@
 
 SDK ルートの `./build-linux.sh` はこのうち ClientInfoProbe と ModSettingsDemo をビルドします。ContentLogProbe は個別ビルドです。各サンプルの CMake ソースディレクトリは `exsample/DevClient/<名前>` です。
 
-## 従来の専用ツール（今回は未移行）
+## 専用ツールのアプリ層
 
-以下は汎用 Mod のテンプレートではありません。専用の観測・操作やコマンドの意味を失わないよう、既存の実装を残しています。
+以下のツールも、状態管理・入力の検証・ログや結果の表示を新しい構成に移行しています。ゲームとの接続を担う既存アダプター、対象バージョン、専用コマンドの権限は変更していません。
 
-| ツール | 汎用サンプルとは異なる点 |
+| ツール | 移行した部分 |
 | --- | --- |
-| [CheckSig](CheckSig/README_ja.md) | プロファイル・シグネチャの診断 |
-| [BlockProbe](BlockProbe/) | ブロックの内部表現の観測 |
-| [CraftProbe](CraftProbe/) | レシピとクラフト時のスタック処理の観測 |
-| [InputProbe](InputProbe/) | 入力状態の内部診断 |
-| [StackProbe](StackProbe/) | アイテムスタックの内部診断 |
-| [Fake](Fake/README_ja.md) | 専用の実行元情報と応答を扱うコマンド |
-| [Top](Top/README.md) | 型付きのコマンド補完と専用の安全判定を伴う移動処理 |
-| [GlobalResourcePack](GlobalResourcePack/README_ja.md) | プロセスの存続期間に結びついたリソース再読込アダプター |
+| [CheckSig](CheckSig/README_ja.md) | 結果表示とJSONL履歴を独立させ、ログを退避できなかった場合は元のログを保持。 |
+| [BlockProbe](BlockProbe/) | [共通ヘルパー](ProbeSupport/README.md)で、起動・停止と結果の保存を管理。 |
+| [CraftProbe](CraftProbe/) | 同じヘルパーでジョブの状態とレポートを管理。 |
+| [InputProbe](InputProbe/) | 同じヘルパーで停止時に最後の記録を保存。 |
+| [StackProbe](StackProbe/) | 同じヘルパーで開始・停止・エラーの扱いを統一。 |
+| [Fake](Fake/README_ja.md) | 診断のライフサイクルと通常メッセージの入力検証を分離。 |
+| [Top](Top/README.md) | 設定の読み込み、入力の検証、結果表示を SDK の `Result` で統一。 |
+| [GlobalResourcePack](GlobalResourcePack/README_ja.md) | 状態表示を単一の項目定義から生成し、変化をイベントで通知。 |
