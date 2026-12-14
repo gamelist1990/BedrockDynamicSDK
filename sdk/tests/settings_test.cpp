@@ -1,6 +1,7 @@
 // Exercise the public settings facade and real storage without a game runtime.
 #include <bedrock/sdk/profiles.hpp>
 #include <bedrock/sdk/settings.hpp>
+#include <bedrock/sdk/scope.hpp>
 #include <bedrock/detail/mod_settings_store.hpp>
 
 #include <cassert>
@@ -12,6 +13,7 @@ namespace Backend = bedrock::detail::oreui_settings;
 namespace {
 using Backend::impl::Store;
 Store* store;
+bool failRemove = false;
 }
 
 // Only the transport is replaced. The production descriptor conversion,
@@ -20,7 +22,9 @@ namespace bedrock::detail::oreui_settings {
 Result registerPage(const PageDescriptor& page, const RuntimeProfile*) noexcept {
     return store->add(page);
 }
-Result unregisterPage(const char* id) noexcept { return store->remove(id); }
+Result unregisterPage(const char* id) noexcept {
+    return failRemove ? Result::StorageError : store->remove(id);
+}
 Result readValue(const char* id, const char* field, RawValue& value,
                  char* buffer, std::uint32_t size) noexcept {
     return store->read(id, field, value, buffer, size);
@@ -102,6 +106,28 @@ int main() {
     assert(storage.remove("replace") == Backend::Result::Ok);
     assert(a.registerPage()); // A failed registration must release the id.
     assert(a.unregisterPage());
+
+    // Simulate a failed transport removal: the stale registration still
+    // occupies its id, but the disabled owner's callback is no longer usable.
+    SettingsPage retry{"retry", "Retry"};
+    unsigned deliveries = 0;
+    retry.add(Setting::action("ping", "Ping"))
+         .onChange([&](std::string_view, const SettingValue&) { ++deliveries; });
+    const auto ping = Store::wireId("retry", "ping");
+    Scope scope;
+    auto handle = retry.registerScoped();
+    assert(handle);
+    scope.own(std::move(handle).value());
+    assert(storage.dispatch(ping, {Backend::Kind::Action}) == Backend::Result::Ok);
+    assert(deliveries == 1);
+    failRemove = true;
+    assert(scope.clear());
+    assert(storage.dispatch(ping, {Backend::Kind::Action}) == Backend::Result::Ok);
+    assert(deliveries == 1);
+    assert(retry.registerPage().error().code == ErrorCode::AlreadyRegistered);
+    failRemove = false;
+    assert(retry.unregisterPage());
+    assert(storage.snapshot().empty());
 
     const auto invalid = [&](Setting setting) {
         SettingsPage bad{"invalid", "Title"};

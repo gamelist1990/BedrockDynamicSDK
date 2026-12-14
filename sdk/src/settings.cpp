@@ -1,6 +1,7 @@
 #include "bedrock/sdk/settings.hpp"
 #include "bedrock/sdk/profiles.hpp"
 #include <bedrock/detail/oreui_settings_backend.hpp>
+#include <atomic>
 #include <cstring>
 #include <deque>
 #include <mutex>
@@ -16,6 +17,8 @@ constexpr std::size_t maxPngBytes = 1024 * 1024;
 struct Registered {
     // Reserved while a backend operation is in progress. Guarded by registryMutex.
     bool busy{true};
+    // A failed transport removal must not reactivate a disabled owner's callback.
+    std::atomic<bool> acceptingChanges{true};
     // The OreUI descriptors borrow c_str() addresses while the page is built.
     std::deque<std::string> strings;
     std::vector<Backend::Choice> choices;
@@ -62,6 +65,7 @@ Result<void> removeRegistration(const std::string& id, const Registered* expecte
         if (found == registry.end())
             return Result<void>::error(ErrorCode::NotFound, "settings page is not owned by this SDK");
         owner = found->second;
+        if (expected) owner->acceptingChanges.store(false, std::memory_order_release);
         if (owner->busy)
             return Result<void>::error(ErrorCode::Unavailable, "settings page operation in progress");
         owner->busy = true;
@@ -87,7 +91,8 @@ void onBackendChange(void* context, const char* id, const Backend::RawValue* val
             converted = value->boolean != 0;
         else if (value->kind == Backend::Kind::Number || value->kind == Backend::Kind::Key) converted = value->number;
         else converted = std::string(value->text ? value->text : "");
-        if (registered->callback) registered->callback(id ? id : "", converted);
+        if (registered->acceptingChanges.load(std::memory_order_acquire) && registered->callback)
+            registered->callback(id ? id : "", converted);
     } catch (...) { /* C callback boundary: never unwind into OreUI */ }
 }
 } // namespace
