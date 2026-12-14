@@ -31,8 +31,8 @@ third_party/sucrase/      Sucrase 3.35.1 の esbuild IIFE バンドル（MIT）
 
 ```bash
 ./build-linux.sh --stage-b
-# dist/1.26.65.1/ScriptClient.dll
-# dist/1.26.65.1/mods/EffectFake/   （リポジトリ内のサンプルを配置）
+# dist/1.26.70.3/ScriptClient.dll
+# dist/1.26.70.3/mods/EffectFake/   （リポジトリ内のサンプルを配置）
 ```
 
 ## Phase 1（ゲーム無し）
@@ -45,7 +45,13 @@ ctest --test-dir /tmp/stageb --output-on-failure
 
 ## TypeScript SDK
 
-公開 API は [`sdk/ts/node_modules/@bedrock/sdk`](../../sdk/ts/node_modules/@bedrock/sdk) の
+[`@minecraft/server`](../../sdk/ts/node_modules/@minecraft/server/index.d.ts) で
+`world.afterEvents.playerSpawn.subscribe` や `system.run` 等が使えます。
+クライアントから見える範囲だけを扱う内蔵モジュールで、公式サーバーの完全な代替ではありません。
+実装は `core/builtins/server.js`、動作例は [OfficialStyle](examples/OfficialStyle/src/index.ts) を参照。
+拡張コマンドが必要なら [EffectFake](examples/EffectFake/src/index.ts) のようにクライアント API を併用してください。
+
+クライアント API は [`sdk/ts/node_modules/@bedrock/sdk`](../../sdk/ts/node_modules/@bedrock/sdk) の
 `index.js` / `index.d.ts` が正本。`tools/generate_ts_sdk.py` は正本を書き換えず、JS を
 ホスト用ヘッダーに埋め込み、vanilla-data パッケージを生成する。
 Manifest の `apiVersion` (`1.0.0`) と TS パッケージの `2.0.0` は別。

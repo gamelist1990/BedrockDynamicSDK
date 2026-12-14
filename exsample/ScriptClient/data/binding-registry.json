@@ -81,7 +81,7 @@
     { "path": "world.sendMessage", "cpp": "World::sendMessage", "js": "method", "params": [{ "name": "text", "type": "string" }], "result": "void", "bound": true },
     { "path": "world.getDynamicProperty", "cpp": "World::getDynamicProperty", "js": "method", "params": [{ "name": "key", "type": "string" }], "result": "DynamicProperty | undefined", "bound": true, "note": "Mod-scoped in-memory store per world session" },
     { "path": "world.setDynamicProperty", "cpp": "World::setDynamicProperty", "js": "method", "params": [{ "name": "key", "type": "string" }, { "name": "value", "type": "DynamicProperty | null | undefined", "optional": true }], "result": "void", "bound": true, "note": "undefined/null removes key" },
-    { "path": "world.afterEvents.playerSpawn", "cpp": "Mod::onPlayerSpawn", "js": "event", "eventType": "PlayerSpawnAfterEvent", "result": "Subscription", "bound": true, "note": "subscribe(fn) delivers {player, initialSpawn} and returns {remove()}" },
+    { "path": "world.afterEvents.playerSpawn", "cpp": "Mod::onPlayerSpawn", "js": "event", "eventType": "PlayerSpawnAfterEvent", "result": "callback", "bound": true, "note": "subscribe(fn) returns fn; unsubscribe(fn) stops future events" },
     { "path": "system.run", "cpp": "System::run", "js": "method", "params": [{ "name": "task", "type": "() => void" }], "result": "TaskId", "bound": true },
     { "path": "system.runTimeout", "cpp": "System::runTimeout", "js": "method", "params": [{ "name": "task", "type": "() => void" }, { "name": "ticks", "type": "number" }], "result": "TaskId", "bound": true },
     { "path": "system.runInterval", "cpp": "System::runInterval", "js": "method", "params": [{ "name": "task", "type": "() => void" }, { "name": "ticks", "type": "number" }], "result": "TaskId", "bound": true },
@@ -169,6 +169,6 @@
     }
   ],
   "errorCodes": ["Invalid", "AlreadyRegistered", "NotFound", "WrongType", "Storage", "Unavailable", "BufferTooSmall", "Internal"],
-  "builtinModules": ["@bedrock/sdk", "@bedrock/vanilla-data", "@minecraft/server-net", "fs", "fs/promises", "path", "events", "os"],
+  "builtinModules": ["@bedrock/sdk", "@bedrock/vanilla-data", "@minecraft/server", "@minecraft/server-net", "fs", "fs/promises", "path", "events", "os"],
   "commandArgs": ["effect", "duration", "int", "bool", "string", "message", "float"]
 }

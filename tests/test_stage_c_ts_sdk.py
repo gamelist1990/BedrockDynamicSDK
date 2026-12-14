@@ -76,7 +76,12 @@ def test_generator_idempotency_and_parity() -> None:
             assert (paths["sdk_dir"] / name).read_bytes() == expected
         for name in ("index.js", "index.d.ts", "package.json"):
             assert (paths["vanilla_dir"] / name).read_bytes() == (vanilla_dir / name).read_bytes()
-        outputs = [tmp_boot, *paths["sdk_dir"].iterdir(), *paths["vanilla_dir"].iterdir()]
+        for package in ("server", "server-net"):
+            for name in ("index.d.ts", "package.json"):
+                rel = Path("node_modules/@minecraft") / package / name
+                assert (tmp_path / "ts" / rel).read_bytes() == (out_dir / rel).read_bytes()
+        assert (tmp_path / "ts/tsconfig.base.json").read_bytes() == (out_dir / "tsconfig.base.json").read_bytes()
+        outputs = [p for p in tmp_path.rglob("*") if p.is_file()]
         timestamps = [p.stat().st_mtime_ns for p in outputs]
         generate_ts_sdk.generate_all(ROOT, tmp_path / "ts", tmp_boot)
         assert timestamps == [p.stat().st_mtime_ns for p in outputs]
@@ -97,35 +102,31 @@ def test_generator_idempotency_and_parity() -> None:
 def test_tsc_golden_and_surface() -> None:
     verify_golden_unmodified()
     tsc = find_tsc()
-    sdk_node_modules = ROOT / "sdk/ts/node_modules"
 
-    # 1. Direct tsc --noEmit against the updated golden fixture in place
-    cmd_direct = [
-        tsc,
-        "--noEmit",
-        "--strict",
-        "--target",
-        "ES2022",
-        "--module",
-        "ESNext",
-        "--moduleResolution",
-        "node",
-        "--baseUrl",
-        str(sdk_node_modules),
-        str(GOLDEN_EFFECTFAKE_DIR / "src/index.ts"),
-    ]
-    res_direct = subprocess.run(cmd_direct, capture_output=True, text=True)
-    assert res_direct.returncode == 0, (
-        f"Direct tsc on golden EffectFake failed:\n{res_direct.stdout}\n{res_direct.stderr}"
-    )
+    # The legacy mod and both shipped examples use the real workspace settings.
+    # TS 6 rejects baseUrl/node10. Relative paths in the shared config do not
+    # require either option or a global default compiler configuration.
+    with tempfile.TemporaryDirectory(prefix="stagec-workspace-") as tmp:
+        config = Path(tmp) / "tsconfig.json"
+        examples = ROOT / "exsample/ScriptClient/examples"
+        config.write_text(json.dumps({
+            "extends": str(ROOT / "sdk/ts/tsconfig.base.json"),
+            "files": [str(GOLDEN_EFFECTFAKE_DIR / "src/index.ts")],
+        }), encoding="utf-8")
+        for project in (config, examples / "OfficialStyle", examples / "EffectFake"):
+            result = subprocess.run([tsc, "--noEmit", "--project", str(project)],
+                                    capture_output=True, text=True)
+            assert result.returncode == 0, f"tsc {project} failed:\n{result.stdout}\n{result.stderr}"
 
     # 2. Standard Node package resolution test: copy EffectFake to a temp folder,
-    # link/copy node_modules/@bedrock/{sdk,vanilla-data}, and run tsc with no baseUrl/paths tricks.
+    # generate a fresh package tree, and run tsc with no baseUrl/paths tricks.
     with tempfile.TemporaryDirectory(prefix="stagec-tsc-") as tmp:
         tmp_dir = Path(tmp)
         ef_copy = tmp_dir / "EffectFake"
         shutil.copytree(GOLDEN_EFFECTFAKE_DIR, ef_copy)
-        shutil.copytree(sdk_node_modules, ef_copy / "node_modules")
+        generate_ts_sdk.generate_all(ROOT, ef_copy, None)
+        # This particular test must resolve packages without the workspace paths.
+        (ef_copy / "tsconfig.base.json").unlink()
 
         cmd_pkg = [
             tsc,
@@ -136,7 +137,7 @@ def test_tsc_golden_and_surface() -> None:
             "--module",
             "ESNext",
             "--moduleResolution",
-            "node",
+            "bundler",
             str(ef_copy / "src/index.ts"),
         ]
         res_pkg = subprocess.run(cmd_pkg, cwd=ef_copy, capture_output=True, text=True)
@@ -197,6 +198,30 @@ import {
   dataVersion,
 } from "@bedrock/vanilla-data";
 import type { EffectId, EntityId } from "@bedrock/vanilla-data";
+
+import { world as serverWorld, system as serverSystem, Player as ServerPlayer } from "@minecraft/server";
+import type { EntityEffectOptions, PlayerSpawnAfterEvent as Spawn } from "@minecraft/server";
+// @ts-expect-error Client file access is not a server-style export.
+import { files as serverFiles } from "@minecraft/server";
+const onSpawn = serverWorld.afterEvents.playerSpawn.subscribe(async ({ player }: Spawn) => {
+  if (!(player instanceof ServerPlayer)) return;
+  await serverSystem.waitTicks(2);
+  const options: EntityEffectOptions = { showParticles: false };
+  if (player.isValid) player.sendMessage(["Hello ", { text: player.name ?? "guest" }]);
+  void options;
+});
+serverWorld.afterEvents.playerSpawn.unsubscribe(onSpawn);
+const job = serverSystem.runJob((function* () { yield; })());
+serverSystem.clearJob(job);
+serverSystem.clearRun(serverSystem.run(() => serverWorld.sendMessage([{ text: "ready" }])));
+// @ts-expect-error Client commands require @bedrock/sdk.
+void serverSystem.commands;
+// @ts-expect-error No local-player lookup on the server-style facade.
+serverWorld.getLocalPlayer();
+// @ts-expect-error No made-up event.
+void serverWorld.afterEvents.chatSend;
+// @ts-expect-error runJob takes an iterator, not a callback.
+serverSystem.runJob(() => undefined);
 
 let sub: ((event: PlayerSpawnAfterEvent) => void) | undefined;
 
@@ -453,7 +478,7 @@ export function onDisable(): void {
             "--module",
             "ESNext",
             "--moduleResolution",
-            "node",
+            "bundler",
             str(ef_copy / "src/index.ts"),
             str(surface_test),
         ]

@@ -143,7 +143,9 @@ bool PluginHost::loadOne(const ModCandidate& candidate, std::unique_ptr<LoadedMo
 #else
     constexpr bool windows = false;
 #endif
-    if (!mod->loader->installBuiltin("path", builtin::path, JS_NewBool(ctx, windows), error) ||
+    if (!mod->loader->installBuiltin("@minecraft/server", builtin::server,
+                                     mod->bindings->moduleObject(), error) ||
+        !mod->loader->installBuiltin("path", builtin::path, JS_NewBool(ctx, windows), error) ||
         !mod->loader->installBuiltin("events", builtin::events, JS_UNDEFINED, error) ||
         !mod->loader->installBuiltin("fs", builtin::files, nativeBindings.get(), error)) {
         out = std::move(mod);

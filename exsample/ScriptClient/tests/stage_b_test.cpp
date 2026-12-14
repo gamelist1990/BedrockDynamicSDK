@@ -375,7 +375,7 @@ void testBindingRegistry() {
     CHECK(doc["exports"].size() >= 5, "registry lists the baseline exports");
     const auto modules = doc["builtinModules"].get<std::vector<std::string>>();
     for (const char* expected : {"@bedrock/sdk", "@bedrock/vanilla-data",
-                                 "@minecraft/server-net", "fs", "path", "events", "os"})
+                                 "@minecraft/server", "@minecraft/server-net", "fs", "path", "events", "os"})
         CHECK(std::find(modules.begin(), modules.end(), expected) != modules.end(),
               std::string("builtin registered: ") + expected);
     bool hasCommandContext = false, hasFiles = false;
@@ -1509,12 +1509,37 @@ void testScriptStyleSdk() {
     fs::create_directories(mods);
     fs::copy(fs::path(STAGEB_SOURCE_DIR) / "examples" / "OfficialStyle", mods / "OfficialStyle",
              fs::copy_options::recursive);
-    copyGolden(mods / "EffectFake");
+    fs::copy(fs::path(STAGEB_SOURCE_DIR) / "examples" / "EffectFake", mods / "EffectFake",
+             fs::copy_options::recursive);
     makeTestMod(dir, "SdkTest", R"JS(
 const { world, system, ItemStack, Entity, Player, Block, Effect, EventSignal, TicksPerSecond } = require('@bedrock/sdk');
 function check(test, message) { if (!test) throw new Error(message); }
 function code(fn) { try { fn(); } catch (error) { return error.code; } }
-check(code(() => require('@minecraft/server')) === 'NotFound', 'removed builtin does not resolve');
+const server = require('@minecraft/server');
+check(server === require('@minecraft/server') && Object.isFrozen(server) &&
+  Object.isFrozen(server.world) && Object.isFrozen(server.system), 'stable server-style builtin');
+check(server.Player === Player && server.TicksPerSecond === TicksPerSecond &&
+  server.world.afterEvents.playerSpawn === world.afterEvents.playerSpawn, 'share the SDK realm');
+check(!('dev' in server) && !('files' in server) && !('commands' in server.system) &&
+  !('getLocalPlayer' in server.world) && !('beforeEvents' in server.world), 'no client-only registries or fake phases');
+check(code(() => require('@minecraft/not-supported')) === 'NotFound', 'no generic package alias');
+for (const bad of [0, -1, 1.5, NaN, Infinity, 2147483648]) {
+  let rejected = false;
+  try { server.system.waitTicks(bad); } catch (e) { rejected = e instanceof RangeError; }
+  check(rejected, 'waitTicks rejected invalid delay');
+}
+const jobs = [];
+const pulse = label => jobs.push(label + server.system.currentTick);
+server.system.waitTicks(2).then(() => pulse('wait'));
+server.system.runJob((function* () { pulse('step'); yield; pulse('done'); })());
+const job = server.system.runJob((function* () {
+  try { pulse('self'); server.system.clearJob(job); yield; pulse('unexpected'); }
+  finally { pulse('closed'); }
+})());
+const stopped = server.system.runJob((function* () { pulse('unexpected'); })());
+server.system.clearJob(stopped);
+server.system.clearJob(stopped);
+server.system.runTimeout(() => console.log('jobs=' + jobs.join(',')), 4);
 check(!('beforeEvents' in world) && !('beforeEvents' in system) && !('localPlayer' in world),
   'no fabricated phases or legacy accessor');
 check(system.currentTick === 0, 'clock starts at zero');
@@ -1522,7 +1547,7 @@ let fired = 0;
 const spawn = world.afterEvents.playerSpawn;
 const cb = ({ player, initialSpawn }) => {
   ++fired;
-  spawn.unsubscribe(cb);
+  server.world.afterEvents.playerSpawn.unsubscribe(cb);
   check(player instanceof Player && player instanceof Entity && initialSpawn && player.name === 'Alex',
     'client spawn event wraps a Player');
   check(player.id === world.getLocalPlayer().id && player.isValid && player.typeId === 'minecraft:player',
@@ -1584,7 +1609,7 @@ const interval = system.runInterval(() => {
 system.runTimeout(() => console.log(`trace=${trace.join(',')} spawn=${fired} key=${keyCount}`), 5);
 )JS");
     auto world = std::make_shared<MockFullWorldBackend>();
-    PluginHost host(mods, "1.26.65.1", world);
+    PluginHost host(mods, "1.26.70.3", world);
     host.setLogDirectory(dir / "logs");
     std::string error;
     CHECK(host.initialize(error), "initialize Script API mods: " + error);
@@ -1599,6 +1624,8 @@ system.runTimeout(() => console.log(`trace=${trace.join(',')} spawn=${fired} key
     for (int i = 0; i < 21; ++i) host.tick();
     const auto log = readTestLog(dir, "SdkTest");
     CHECK(log.find("sdk-player-ok") != log.npos, "player surface: " + log);
+    CHECK(log.find("jobs=step1,self1,closed1,done2,wait2") != log.npos,
+          "waitTicks, bounded generator execution and cancellation: " + log);
     CHECK(log.find("trace=run:1,default:1,interval:2,nested:2,timeout:3,interval:4 spawn=1 key=1") != log.npos,
           "scheduler timing, cancellation, duplicate subscription and unsubscription: " + log);
     const auto& effects = world->effectsByMod["SdkTest"];
@@ -1613,16 +1640,16 @@ system.runTimeout(() => console.log(`trace=${trace.join(',')} spawn=${fired} key
         std::string response;
         return host.dispatchCommand(line, response) && response.empty();
     };
-    auto& goldenEffects = world->effectsByMod["EffectFake"];
-    CHECK(invoke("/effectfake give speed") && goldenEffects.size() == 1 &&
-          goldenEffects[0].durationSeconds == 30 && goldenEffects[0].showParticles,
+    auto& sampleEffects = world->effectsByMod["EffectFake"];
+    CHECK(invoke("/effectfake give speed") && sampleEffects.size() == 1 &&
+          sampleEffects[0].durationSeconds == 30 && sampleEffects[0].showParticles,
           "EffectFake defaults apply via the SDK edge");
-    CHECK(invoke("/effectfake give night_vision Infinity 2 false") && goldenEffects.size() == 2 &&
-          std::isinf(goldenEffects[1].durationSeconds) && goldenEffects[1].amplifier == 2 &&
-          !goldenEffects[1].showParticles, "EffectFake preserves Infinity and options");
-    CHECK(invoke("/effectfake clear speed") && goldenEffects.size() == 1 &&
-          goldenEffects[0].typeId == "minecraft:night_vision", "EffectFake clears a single effect");
-    CHECK(invoke("/effectfake clear") && goldenEffects.empty(), "EffectFake clears all effects");
+    CHECK(invoke("/effectfake give night_vision Infinity 2 false") && sampleEffects.size() == 2 &&
+          std::isinf(sampleEffects[1].durationSeconds) && sampleEffects[1].amplifier == 2 &&
+          !sampleEffects[1].showParticles, "EffectFake preserves Infinity and options");
+    CHECK(invoke("/effectfake clear speed") && sampleEffects.size() == 1 &&
+          sampleEffects[0].typeId == "minecraft:night_vision", "EffectFake clears a single effect");
+    CHECK(invoke("/effectfake clear") && sampleEffects.empty(), "EffectFake clears all effects");
 }
 
 void testHttp() {

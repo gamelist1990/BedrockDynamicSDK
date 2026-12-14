@@ -25,7 +25,7 @@ if(WIN32)
 endif()
 add_subdirectory("${BEDROCK_SDK_ROOT}" bedrock-sdk EXCLUDE_FROM_ALL)
 
-foreach(builtin path events files network)
+foreach(builtin path events files network server)
     set(source "${CMAKE_CURRENT_SOURCE_DIR}/core/builtins/${builtin}.js")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
     file(READ "${source}" source_text)

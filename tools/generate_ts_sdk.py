@@ -121,6 +121,15 @@ def generate_all(
         for name in ("index.js", "index.d.ts", "package.json"):
             write_if_changed(sdk_dir / name, (source / name).read_text(encoding="utf-8"))
 
+    # The host supplies @minecraft/* at runtime. Ship the matching declarations
+    # even when building a standalone SDK in a clean output directory.
+    ts_root = root / "sdk/ts"
+    write_if_changed(out_dir / "tsconfig.base.json", (ts_root / "tsconfig.base.json").read_text(encoding="utf-8"))
+    for package in ("server", "server-net"):
+        for name in ("index.d.ts", "package.json"):
+            target = Path("node_modules/@minecraft") / package / name
+            write_if_changed(out_dir / target, (ts_root / target).read_text(encoding="utf-8"))
+
     resolved_game_ver, source_ver, catalog = load_vanilla_catalog(root, game_version)
     vanilla_dts, vanilla_js, vanilla_pkg = build_vanilla_package_files(
         resolved_game_ver, source_ver, catalog
@@ -151,7 +160,7 @@ def main() -> None:
         "--out-dir",
         type=Path,
         default=None,
-        help="Output root containing node_modules/@bedrock/{sdk,vanilla-data} (defaults to <root>/sdk/ts)",
+        help="Output root containing the @bedrock and @minecraft SDK packages (defaults to <root>/sdk/ts)",
     )
     parser.add_argument(
         "--cpp-bootstrap",

@@ -27,6 +27,8 @@ inline constexpr const char* kGeneratedBootstrap = R"STAGEB_BINDINGS(
     if (typeof message === "string") return message;
     if (!message || typeof message !== "object" || depth >= 32)
       invalid("Expected a string or text-only RawMessage");
+    if (Array.isArray(message))
+      return message.map(part => textOf(part, depth + 1)).join("");
     if ("translate" in message || "score" in message || "with" in message)
       throw Object.assign(new Error("Only text RawMessage tokens are supported"), { code: "Unavailable" });
     if (typeof message.text === "string") return message.text;
