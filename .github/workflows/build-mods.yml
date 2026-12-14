@@ -9,8 +9,8 @@ on:
       version:
         description: Minecraft version to embed
         type: choice
-        options: ['1.26.60.5', '1.26.65.1']
-        default: '1.26.65.1'
+        options: ['1.26.60.5', '1.26.65.1', '1.26.70.3']
+        default: '1.26.70.3'
       mods:
         description: all, or comma separated Mod names (for example CheckSig,Fake)
         type: string
@@ -22,7 +22,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: build-${{ github.ref }}-${{ inputs.version || '1.26.65.1' }}-${{ inputs.mods || 'all' }}
+  group: build-${{ github.ref }}-${{ inputs.version || '1.26.70.3' }}-${{ inputs.mods || 'all' }}
   cancel-in-progress: false
 jobs:
   plan:
@@ -44,13 +44,17 @@ jobs:
           if not version and os.environ.get('REF_TYPE') == 'tag':
               ref = os.environ.get('REF_NAME', '')
               version = ref[len('minecraft-'):] if ref.startswith('minecraft-') else ''
-          version = version or '1.26.65.1'
-          if version not in ('1.26.60.5', '1.26.65.1'): raise SystemExit('Unsupported version')
+          version = version or '1.26.70.3'
+          if version not in ('1.26.60.5', '1.26.65.1', '1.26.70.3'): raise SystemExit('Unsupported version')
           clients = ['HitBox', 'SpeedBuilder']
           tools = ['CheckSig', 'Top']
-          if version == '1.26.65.1':
-              clients.extend(['DynamicClient', 'AutoMine', 'ScriptClient', 'Diet'])
-              tools.extend(['BlockProbe', 'CraftProbe', 'InputProbe', 'StackProbe', 'Fake', 'GlobalResourcePack', 'ModSettingsDemo'])
+          if version in ('1.26.65.1', '1.26.70.3'):
+              clients.extend(['AutoMine', 'ScriptClient', 'Diet'])
+              tools.extend(['BlockProbe', 'CraftProbe', 'InputProbe', 'StackProbe', 'Fake'])
+          # These example CMake configurations explicitly require 1.26.70.3.
+          if version == '1.26.70.3':
+              clients.append('DynamicClient')
+              tools.extend(['GlobalResourcePack', 'ModSettingsDemo', 'ClientInfoProbe', 'ContentLogProbe'])
           available = clients + tools
           selected = available if os.environ['MODS'] == 'all' else list(dict.fromkeys(x.strip() for x in os.environ['MODS'].split(',')))
           if not selected or any(x not in available for x in selected): raise SystemExit('Unknown Mod or Mod unavailable for this version')
@@ -93,10 +97,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ctest --test-dir build -C Release --output-on-failure
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Build resource pack example for 1.26.65.1
+      - name: Build resource pack example for 1.26.70.3
         shell: pwsh
         run: |
-          cmake -S exsample/DevClient/GlobalResourcePack -B build-brpm -A x64 "-DFETCHCONTENT_SOURCE_DIR_BEDROCK_SDK=$env:GITHUB_WORKSPACE" "-DBEDROCK_GAME_VERSION=1.26.65.1" -DBEDROCK_BUILD_ID=${{ github.sha }}
+          cmake -S exsample/DevClient/GlobalResourcePack -B build-brpm -A x64 "-DFETCHCONTENT_SOURCE_DIR_BEDROCK_SDK=$env:GITHUB_WORKSPACE" "-DBEDROCK_GAME_VERSION=1.26.70.3" -DBEDROCK_BUILD_ID=${{ github.sha }}
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build-brpm --config Release --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
