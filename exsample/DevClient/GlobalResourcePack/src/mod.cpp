@@ -8,6 +8,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <thread>
 
 namespace {
@@ -75,15 +76,17 @@ LONG CALLBACK observeException(EXCEPTION_POINTERS *pointers) noexcept {
     SetLastError(savedError);
     return EXCEPTION_CONTINUE_SEARCH;
 }
+std::filesystem::path logDirectory() {
+    PWSTR documents{};
+    const auto result = SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &documents);
+    const std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> release{documents, &CoTaskMemFree};
+    if (FAILED(result) || !documents) throw std::runtime_error("Documents directory unavailable");
+    return std::filesystem::path(documents) / L"PEXData" / L"GlobalResourcePack";
+}
 DWORD WINAPI start(void *) noexcept {
     startupStatus = 1;
     try {
-        PWSTR documents{};
-        if (FAILED(SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &documents)))
-            throw std::runtime_error("Documents directory unavailable");
-        const auto directory =
-            std::filesystem::path(documents) / L"PEXData" / L"GlobalResourcePack";
-        CoTaskMemFree(documents);
+        const auto directory = logDirectory();
         std::filesystem::create_directories(directory);
         std::ofstream log(directory / L"GlobalResourcePack.log", std::ios::trunc);
         if (!log)

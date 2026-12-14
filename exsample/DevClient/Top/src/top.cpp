@@ -7,6 +7,7 @@
 #include <shlobj.h>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <thread>
 
 #if !defined(_MSC_VER) || _ITERATOR_DEBUG_LEVEL != 0
@@ -40,11 +41,10 @@ std::string reason(bedrock::TeleportError error) {
 
 std::filesystem::path directory() {
     PWSTR path{};
-    if (FAILED(SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &path)))
-        throw std::runtime_error("Documents unavailable");
-    const auto documents = std::filesystem::path(path);
-    CoTaskMemFree(path);
-    return documents / L"PEXData" / L"Top";
+    const auto result = SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &path);
+    const std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> release{path, &CoTaskMemFree};
+    if (FAILED(result) || !path) throw std::runtime_error("Documents unavailable");
+    return std::filesystem::path(path) / L"PEXData" / L"Top";
 }
 
 class TopMod {

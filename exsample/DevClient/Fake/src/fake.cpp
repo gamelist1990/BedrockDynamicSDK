@@ -5,6 +5,7 @@
 #include <diagnostics.hpp>
 #include <knownfolders.h>
 #include <shlobj.h>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -50,10 +51,13 @@ class FakeMod {
             hooks_.reset();
             transport_.stop();
             if (path.empty() || !appendFailure(path)) {
-                const auto *home = _wgetenv(L"USERPROFILE");
-                if (home) {
+                wchar_t *buffer{};
+                std::size_t length{};
+                const auto result = _wdupenv_s(&buffer, &length, L"USERPROFILE");
+                const std::unique_ptr<wchar_t, decltype(&std::free)> home{buffer, &std::free};
+                if (!result && home && length > 1) {
                     try {
-                        appendFailure(std::filesystem::path(home) / L"Documents" / L"PEXData" / L"Fake" / L"Fake.log");
+                        appendFailure(std::filesystem::path(home.get()) / L"Documents" / L"PEXData" / L"Fake" / L"Fake.log");
                     } catch (...) {}
                 }
             }
