@@ -31,8 +31,7 @@ std::string toHex(T value) {
     return ss.str();
 }
 
-// The generated header embeds the hand-authored JS SDK. The existing host
-// functions are attached as __bedrockHost before it runs.
+// Embed the private binding factory; its native argument never enters a mod global.
 constexpr const char* kBootstrap = kGeneratedBootstrap;
 
 #ifdef _WIN32
@@ -914,9 +913,14 @@ bool SdkBindings::install(std::string& error) {
         {"devSymbolsStatus", Op::DevSymbolsStatus},
         {"devModuleInfo", Op::DevModuleInfo}
     };
+    fileBindings_ = JsValue(ctx, JS_NewObject(ctx));
     for (const auto& entry : entries) {
         JsValue fn(ctx, JS_NewCFunctionMagic(ctx, &hostCallback, entry.name, 0,
                                              JS_CFUNC_generic_magic, static_cast<int>(entry.op)));
+        // The fs adapter only needs the same sandboxed file operations.
+        if (std::string_view(entry.name).starts_with("files"))
+            JS_DefinePropertyValueStr(ctx, fileBindings_.get(), entry.name,
+                                      JS_DupValue(ctx, fn.get()), JS_PROP_C_W_E);
         JS_DefinePropertyValueStr(ctx, hostObject.get(), entry.name, fn.release(), JS_PROP_C_W_E);
     }
 
@@ -931,11 +935,14 @@ bool SdkBindings::install(std::string& error) {
     bind(systemObject_.get(), "runInterval", Op::SystemRunInterval);
     bind(systemObject_.get(), "clearRun", Op::SystemClear);
 
-    const JsValue global(ctx, JS_GetGlobalObject(ctx));
-    JS_DefinePropertyValueStr(ctx, global.get(), "__bedrockHost", hostObject.release(), JS_PROP_C_W_E);
-    if (!runtime_.eval(kBootstrap, "stage-b-sdk-bootstrap.js", error)) return false;
-    JsValue module(ctx, JS_GetPropertyStr(ctx, global.get(), "__sdkModule"));
-    if (!JS_IsObject(module.get())) { error = "SDK bootstrap did not create __sdkModule"; return false; }
+    JsRuntime::CallScope scope(runtime_);
+    const JsValue factory(ctx, JS_Eval(ctx, kBootstrap, std::strlen(kBootstrap),
+                                       "scriptclient-bindings.js", JS_EVAL_TYPE_GLOBAL));
+    if (JS_IsException(factory.get())) { error = runtime_.takeException(); return false; }
+    JSValue argument = hostObject.get();
+    JsValue module(ctx, JS_Call(ctx, factory.get(), JS_UNDEFINED, 1, &argument));
+    if (JS_IsException(module.get())) { error = runtime_.takeException(); return false; }
+    if (!JS_IsObject(module.get())) { error = "Invalid ScriptClient bindings"; return false; }
     worldObject_ = JsValue(ctx, JS_GetPropertyStr(ctx, module.get(), "world"));
     brightnessObject_ = JsValue(ctx, JS_GetPropertyStr(ctx, module.get(), "brightness"));
     module_ = std::move(module);
@@ -1987,8 +1994,7 @@ void SdkBindings::notifyPlayerSpawn(std::uint64_t playerId, bool initialSpawn) {
     const auto ctx = runtime_.context();
     if (!ctx || playerSpawnSubscribers_.empty()) return;
 
-    const JsValue global(ctx, JS_GetGlobalObject(ctx));
-    const JsValue factory(ctx, JS_GetPropertyStr(ctx, global.get(), "__stagebMakePlayer"));
+    const JsValue factory(ctx, JS_GetPropertyStr(ctx, module_.get(), "makePlayer"));
     JsValue playerVal(ctx, JS_UNDEFINED);
     if (JS_IsFunction(ctx, factory.get())) {
         JSValue argId = JS_NewFloat64(ctx, static_cast<double>(playerId));

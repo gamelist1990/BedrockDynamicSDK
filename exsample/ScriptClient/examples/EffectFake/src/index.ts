@@ -1,11 +1,11 @@
 import { TicksPerSecond, type Player } from "@minecraft/server";
-import { system, world, type CommandContext } from "@bedrock/sdk";
+import { client, type CommandContext } from "@bedrock/client";
 
 // Commands and local-player lookup are client extensions. Never guess the
 // local player from the first entry in world.getPlayers().
 function local(action: (player: Player, ctx: CommandContext) => void) {
   return (ctx: CommandContext) => {
-    const player = world.getLocalPlayer();
+    const player = client.getLocalPlayer();
     if (!player?.isValid) {
       ctx.respond("[EffectFake] ワールドに入ってから実行してください");
       return;
@@ -14,7 +14,7 @@ function local(action: (player: Player, ctx: CommandContext) => void) {
   };
 }
 
-system.commands.register("effectfake", [
+client.commands.register("effectfake", [
   {
     literals: ["give"],
     parameters: [
@@ -38,7 +38,7 @@ system.commands.register("effectfake", [
     execute: local((player, ctx) => {
       const id = ctx.getOptional<string>("effect");
       if (!id) {
-        player.clearEffects();
+        client.clearEffects();
         player.sendMessage("§a[EffectFake] 全ての効果を消した");
       } else if (player.removeEffect(id)) {
         player.sendMessage(`§a[EffectFake] ${id} を消した`);

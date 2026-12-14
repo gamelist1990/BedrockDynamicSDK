@@ -57,23 +57,27 @@ def verify_golden_unmodified() -> None:
 def test_generator_idempotency_and_parity() -> None:
     out_dir = ROOT / "sdk/ts"
     bootstrap_path = ROOT / "exsample/ScriptClient/core/generated_sdk_bootstrap.hpp"
-    sdk_dir = out_dir / "node_modules/@bedrock/sdk"
+    client_dir = out_dir / "node_modules/@bedrock/client"
     vanilla_dir = out_dir / "node_modules/@bedrock/vanilla-data"
-    sdk_sources = {name: (sdk_dir / name).read_bytes() for name in ("index.js", "index.d.ts", "package.json")}
-    sdk_pkg = json.loads(sdk_sources["package.json"])
-    assert sdk_pkg["name"] == "@bedrock/sdk"
-    assert sdk_pkg["version"] == "2.0.0"
-    assert sdk_pkg["types"] == "./index.d.ts"
-    assert sdk_pkg["main"] == "./index.js"
+    runtime = ROOT / "exsample/ScriptClient/core/bindings.js"
+    client_sources = {name: (client_dir / name).read_bytes() for name in ("index.d.ts", "package.json")}
+    client_pkg = json.loads(client_sources["package.json"])
+    assert client_pkg["name"] == "@bedrock/client"
+    assert client_pkg["private"] is True
+    assert client_pkg["types"] == "./index.d.ts"
+    assert "main" not in client_pkg and not (client_dir / "index.js").exists()
+    assert not (out_dir / "node_modules/@bedrock/sdk").exists()
 
     with tempfile.TemporaryDirectory(prefix="stagec-idem-") as tmp:
         tmp_path = Path(tmp)
         tmp_boot = tmp_path / "generated_sdk_bootstrap.hpp"
         paths = generate_ts_sdk.generate_all(ROOT, tmp_path / "ts", tmp_boot)
         assert tmp_boot.read_bytes() == bootstrap_path.read_bytes()
-        assert sdk_sources["index.js"] in tmp_boot.read_bytes()
-        for name, expected in sdk_sources.items():
-            assert (paths["sdk_dir"] / name).read_bytes() == expected
+        assert runtime.read_bytes() in tmp_boot.read_bytes()
+        assert not (tmp_path / "ts/node_modules/@bedrock/sdk").exists()
+        assert not (paths["client_dir"] / "index.js").exists()
+        for name, expected in client_sources.items():
+            assert (paths["client_dir"] / name).read_bytes() == expected
         for name in ("index.js", "index.d.ts", "package.json"):
             assert (paths["vanilla_dir"] / name).read_bytes() == (vanilla_dir / name).read_bytes()
         for package in ("server", "server-net"):
@@ -86,7 +90,7 @@ def test_generator_idempotency_and_parity() -> None:
         generate_ts_sdk.generate_all(ROOT, tmp_path / "ts", tmp_boot)
         assert timestamps == [p.stat().st_mtime_ns for p in outputs]
         generate_ts_sdk.generate_all(ROOT, out_dir, None)
-        assert sdk_sources == {name: (sdk_dir / name).read_bytes() for name in sdk_sources}
+        assert client_sources == {name: (client_dir / name).read_bytes() for name in client_sources}
 
     # Verify @bedrock/vanilla-data
     vanilla_dts = (vanilla_dir / "index.d.ts").read_text(encoding="utf-8")
@@ -103,7 +107,8 @@ def test_tsc_golden_and_surface() -> None:
     verify_golden_unmodified()
     tsc = find_tsc()
 
-    # The legacy mod and both shipped examples use the real workspace settings.
+    # The byte-locked archive must fail on its retired import. Never rewrite that
+    # fixture, even temporarily: only the two maintained examples should compile.
     # TS 6 rejects baseUrl/node10. Relative paths in the shared config do not
     # require either option or a global default compiler configuration.
     with tempfile.TemporaryDirectory(prefix="stagec-workspace-") as tmp:
@@ -113,7 +118,12 @@ def test_tsc_golden_and_surface() -> None:
             "extends": str(ROOT / "sdk/ts/tsconfig.base.json"),
             "files": [str(GOLDEN_EFFECTFAKE_DIR / "src/index.ts")],
         }), encoding="utf-8")
-        for project in (config, examples / "OfficialStyle", examples / "EffectFake"):
+        archived = subprocess.run([tsc, "--noEmit", "--project", str(config)],
+                                  capture_output=True, text=True)
+        assert archived.returncode != 0 and "TS2307" in archived.stdout and "@bedrock/sdk" in archived.stdout, (
+            f"Legacy package unexpectedly resolved or failed for another reason:\n{archived.stdout}\n{archived.stderr}"
+        )
+        for project in (examples / "OfficialStyle", examples / "EffectFake"):
             result = subprocess.run([tsc, "--noEmit", "--project", str(project)],
                                     capture_output=True, text=True)
             assert result.returncode == 0, f"tsc {project} failed:\n{result.stdout}\n{result.stderr}"
@@ -123,7 +133,7 @@ def test_tsc_golden_and_surface() -> None:
     with tempfile.TemporaryDirectory(prefix="stagec-tsc-") as tmp:
         tmp_dir = Path(tmp)
         ef_copy = tmp_dir / "EffectFake"
-        shutil.copytree(GOLDEN_EFFECTFAKE_DIR, ef_copy)
+        shutil.copytree(examples / "EffectFake/src", ef_copy / "src")
         generate_ts_sdk.generate_all(ROOT, ef_copy, None)
         # This particular test must resolve packages without the workspace paths.
         (ef_copy / "tsconfig.base.json").unlink()
@@ -148,45 +158,26 @@ def test_tsc_golden_and_surface() -> None:
         # 3. Comprehensive positive + negative (@ts-expect-error) type test
         surface_test = ef_copy / "src/surface_check.ts"
         surface_test.write_text(
-            """import {
-  EquipmentSlot,
-  ItemStack,
-  Setting,
-  brightness,
-  dev,
-  TicksPerSecond,
-  files,
-  system,
-  world,
-} from "@bedrock/sdk";
+            """import { EquipmentSlot, ItemStack, TicksPerSecond, system, world } from "@minecraft/server";
 import type {
-  Block,
-  BlockPosition,
-  FileEntry,
-  FileStat,
-  Files,
-  CommandContext,
-  Dimension,
-  DynamicProperty,
-  Effect,
-  EffectOptions,
-  Entity,
-  ErrorCode,
-  EquippableComponent,
-  FoodComponent,
-  HealthComponent,
-  InventoryComponent,
-  ItemEntityComponent,
-  KeybindEvent,
-  MovementComponent,
-  Player,
-  PlayerSpawnAfterEvent,
-  RemoveOptions,
-  Rotation,
-  SdkError,
-  SettingValue,
-  Vector3,
-} from "@bedrock/sdk";
+  Block, BlockPosition, Dimension, DynamicProperty, Effect, Entity,
+  EquippableComponent, FoodComponent, HealthComponent, InventoryComponent,
+  ItemEntityComponent, MovementComponent, Player, PlayerSpawnAfterEvent,
+  Rotation, Vector3,
+} from "@minecraft/server";
+import { Setting, brightness, client, files } from "@bedrock/client";
+import type {
+  ClientDiagnostics, FileEntry, FileStat, Files, CommandContext,
+  ErrorCode, KeybindEvent, RemoveOptions, SdkError, SettingValue,
+} from "@bedrock/client";
+// @ts-expect-error Explicitly retired package; there is no compatibility alias.
+import { world as oldWorld } from "@bedrock/sdk";
+// @ts-expect-error Client extensions cannot stand in for the gameplay API.
+import { world as clientWorld } from "@bedrock/client";
+// @ts-expect-error Host diagnostics are not a public extension.
+import { dev } from "@bedrock/client";
+// @ts-expect-error Internal player factory must never appear on the public surface.
+import { makePlayer } from "@minecraft/server";
 import {
   MinecraftBlockTypes,
   MinecraftDimensionTypes,
@@ -214,7 +205,7 @@ serverWorld.afterEvents.playerSpawn.unsubscribe(onSpawn);
 const job = serverSystem.runJob((function* () { yield; })());
 serverSystem.clearJob(job);
 serverSystem.clearRun(serverSystem.run(() => serverWorld.sendMessage([{ text: "ready" }])));
-// @ts-expect-error Client commands require @bedrock/sdk.
+// @ts-expect-error Client commands require @bedrock/client.
 void serverSystem.commands;
 // @ts-expect-error No local-player lookup on the server-style facade.
 serverWorld.getLocalPlayer();
@@ -236,7 +227,7 @@ export function onEnable(): void {
   void allEffects;
   void allEntities;
 
-  system.commands.register("testcmd", [{
+  client.commands.register("testcmd", [{
     literals: ["run"],
     parameters: [
       { name: "eff", kind: "effect" },
@@ -255,9 +246,9 @@ export function onEnable(): void {
       ctx.respond(`${eff}:${dur}:${maybe ?? ""}:${line}`);
     },
   }]);
-  system.commands.unregister("testcmd");
+  client.commands.unregister("testcmd");
 
-  const page = system.settings("mod.title")
+  const page = client.settings("mod.title")
     .modName("mod.name")
     .add(Setting.toggle("enabled", "mod.enabled", true))
     .add(Setting.slider("speed", "mod.speed", 1.0, 0.0, 10.0, 0.5))
@@ -274,18 +265,18 @@ export function onEnable(): void {
   void currentSpeed;
   page.unregisterPage();
 
-  system.keybinds
+  client.keybinds
     .add("zoom", "key.zoom", "KeyC")
     .locale("en_US", { "key.zoom": "Zoom" });
-  const mappedKey: string | undefined = system.keybinds.key("zoom");
+  const mappedKey: string | undefined = client.keybinds.key("zoom");
   void mappedKey;
-  const keySub = system.afterEvents.keybindChanged.subscribe((ev: KeybindEvent) => {
+  const keySub = client.afterEvents.keybindChanged.subscribe((ev: KeybindEvent) => {
     const k: string = ev.id;
     const p: boolean = ev.pressed;
     void k;
     void p;
   });
-  system.afterEvents.keybindChanged.unsubscribe(keySub);
+  client.afterEvents.keybindChanged.unsubscribe(keySub);
 
   sub = world.afterEvents.playerSpawn.subscribe((ev: PlayerSpawnAfterEvent) => {
     const p: Player = ev.player;
@@ -330,12 +321,12 @@ export function onEnable(): void {
   const tid = system.run(() => { void tick; });
   const tid2 = system.runTimeout(() => {}, 20);
   const tid3 = system.runInterval(() => {}, 40);
-  const cleared: boolean = system.clearRun(tid);
+  const cleared: void = system.clearRun(tid);
   void tid2;
   void tid3;
   void cleared;
 
-  const p: Player | undefined = world.getLocalPlayer();
+  const p: Player | undefined = client.getLocalPlayer();
   const allP: Player[] = world.getAllPlayers();
   const allP2: Player[] = world.getPlayers({ name: "Alex", excludeNames: [] });
   void allP;
@@ -358,7 +349,7 @@ export function onEnable(): void {
     // @ts-expect-error Client tags are not available
     p.addTag("untested");
 
-    const opts: EffectOptions = { amplifier: 2, showParticles: false };
+    const opts: EntityEffectOptions = { amplifier: 2, showParticles: false };
     p.addEffect(nightVisionId, Number.POSITIVE_INFINITY, opts);
     p.addEffect(MinecraftEffectTypes.Speed, 30, { amplifier: 1, showParticles: true });
     const active: Effect[] = p.getEffects();
@@ -370,6 +361,15 @@ export function onEnable(): void {
       void amp;
       p.removeEffect(e.typeId);
     }
+    client.clearEffects();
+    const stats: ClientDiagnostics | undefined = client.getDiagnostics();
+    void stats?.device.clientVersion;
+    void stats?.cps.left;
+    void stats?.fps;
+    void stats?.ping;
+    // @ts-expect-error Local-only diagnostics are never mixed into the server player.
+    void p.device;
+    // @ts-expect-error Mass clearing is a local extension, not a Player method.
     p.clearEffects();
 
     const hp: HealthComponent | undefined = p.getComponent("minecraft:health");
@@ -381,9 +381,8 @@ export function onEnable(): void {
     void hp?.currentValue;
     const maxHp: number | undefined = hp?.maxValue;
     void maxHp;
-    const hpViaMethod: HealthComponent | undefined = p.health();
-    void hpViaMethod?.currentValue;
-    void hpViaMethod?.maxValue;
+    // @ts-expect-error Use getComponent("minecraft:health"), not a client shortcut.
+    p.health();
     void food?.currentValue;
     void mov?.velocity.x;
     void itemComp?.itemStack.amount;
@@ -418,7 +417,7 @@ export function onEnable(): void {
   void stack.lore;
 
   const curDim: Dimension | undefined =
-    world.currentDimension ?? world.getDimension(MinecraftDimensionTypes.Overworld);
+    client.currentDimension ?? world.getDimension(MinecraftDimensionTypes.Overworld);
   if (curDim) {
     // @ts-expect-error Client entity spawning has no substrate
     curDim.spawnEntity("pig", { x: 0, y: 64, z: 0 });
@@ -446,16 +445,12 @@ export function onEnable(): void {
   const code: ErrorCode = "Unavailable";
   const err: SdkError = Object.assign(new Error("unavailable"), { code });
   void err;
-  dev.memory.readBytes(0, 1);
-  dev.memory.readU32(0);
-  dev.memory.readI64(0);
-  dev.memory.readF32(0);
-  dev.memory.readPtr(0);
-  dev.memory.writeBytes(0, new Uint8Array());
-  dev.memory.scanAob("AA");
-  dev.symbols.list();
-  dev.symbols.status("example");
-  dev.module.info();
+  // @ts-expect-error The private binding host cannot be imported or reached via client.
+  void client.dev;
+  // @ts-expect-error Gameplay events are on world, not client.
+  void client.afterEvents.playerSpawn;
+  // @ts-expect-error Local events are on client, not the server scheduler.
+  void system.afterEvents;
   // @ts-expect-error no before phase is available
   void world.beforeEvents;
   // @ts-expect-error no old localPlayer method

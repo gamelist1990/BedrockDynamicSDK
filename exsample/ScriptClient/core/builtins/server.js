@@ -4,8 +4,8 @@
   const { world, system, Entity, Player, Dimension, Block, Effect, ItemStack,
           EquipmentSlot, TicksPerSecond } = sdk;
 
-  // Share event objects, class identities, and timers with @bedrock/sdk. Explicit
-  // allowlists prevent client-only registries from leaking through this facade.
+  // Explicitly expose only gameplay primitives. Class identity and event
+  // subscriptions are shared with the local player in this one mod realm.
   const serverWorld = Object.freeze({
     afterEvents: world.afterEvents,
     getAllPlayers: world.getAllPlayers,

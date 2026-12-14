@@ -441,7 +441,9 @@ public:
     SdkBindings& operator=(const SdkBindings&) = delete;
 
     bool install(std::string& error);
+    // Private bootstrap state. Never register this entire record as a builtin.
     JSValue moduleObject() const noexcept { return module_.get(); }
+    JSValue fileBindings() const noexcept { return fileBindings_.get(); }
     void advanceTick();
 
     // Lifecycle & event delivery from host
@@ -509,6 +511,7 @@ private:
     WorldBackend& world_;
     std::string modName_;
     fs::path filesRoot_;
+    JsValue fileBindings_;
     JsValue module_;
     JsValue worldObject_;
     JsValue systemObject_;

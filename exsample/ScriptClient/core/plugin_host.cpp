@@ -1,7 +1,6 @@
 #include "plugin_host.hpp"
 #include "builtin_sources.hpp"
 #include "package.hpp"
-#include "vanilla_catalog.hpp"
 
 #include <array>
 #include <sstream>
@@ -15,12 +14,6 @@ class NullWorldBackend final : public WorldBackend {
 public:
     bool hasLocalPlayer() const override { return false; }
 };
-
-JSValue vanillaAllEffectIds(JSContext* ctx, JSValueConst, int, JSValueConst*) {
-    JsValue global(ctx, JS_GetGlobalObject(ctx));
-    JsValue ids(ctx, JS_GetPropertyStr(ctx, global.get(), "__stagebVanillaIds"));
-    return JS_DupValue(ctx, ids.get());
-}
 
 } // namespace
 
@@ -135,9 +128,13 @@ bool PluginHost::loadOne(const ModCandidate& candidate, std::unique_ptr<LoadedMo
     if (!mod->bindings->install(error)) { out = std::move(mod); return false; }
     mod->loader = std::make_unique<ModuleLoader>(*mod->runtime, *mod->transpiler,
                                                  mod->dir, *mod->host);
-    mod->loader->setBuiltin("@bedrock/sdk", mod->bindings->moduleObject());
-    const JsValue builtinGlobal(ctx, JS_GetGlobalObject(ctx));
-    const JsValue nativeBindings(ctx, JS_GetPropertyStr(ctx, builtinGlobal.get(), "__bedrockHost"));
+    const JsValue clientModule(ctx, JS_GetPropertyStr(ctx, mod->bindings->moduleObject(), "clientModule"));
+    if (!JS_IsObject(clientModule.get())) {
+        error = "Missing ScriptClient extensions";
+        out = std::move(mod);
+        return false;
+    }
+    mod->loader->setBuiltin("@bedrock/client", clientModule.get());
 #ifdef _WIN32
     constexpr bool windows = true;
 #else
@@ -147,7 +144,7 @@ bool PluginHost::loadOne(const ModCandidate& candidate, std::unique_ptr<LoadedMo
                                      mod->bindings->moduleObject(), error) ||
         !mod->loader->installBuiltin("path", builtin::path, JS_NewBool(ctx, windows), error) ||
         !mod->loader->installBuiltin("events", builtin::events, JS_UNDEFINED, error) ||
-        !mod->loader->installBuiltin("fs", builtin::files, nativeBindings.get(), error)) {
+        !mod->loader->installBuiltin("fs", builtin::files, mod->bindings->fileBindings(), error)) {
         out = std::move(mod);
         return false;
     }
@@ -177,24 +174,6 @@ bool PluginHost::loadOne(const ModCandidate& candidate, std::unique_ptr<LoadedMo
     // Pass the loaded game profile JSON to the SDK for dev.* introspection
     if (mod->host) mod->host->profileJson = profileJson_;
 
-    // §4.3: vanilla-data is generated from the same catalog as the C++/TS
-    // headers (tools/vanilla_data.py). Built-ins always win over node_modules.
-    JsValue vanilla(ctx, JS_NewObject(ctx));
-    JsValue types(ctx, JS_NewObject(ctx));
-    JsValue ids(ctx, JS_NewArray(ctx));
-    int index = 0;
-    for (const auto& effect : kVanillaEffects) {
-        JS_SetPropertyStr(ctx, types.get(), effect.name, JS_NewString(ctx, effect.id));
-        JS_SetPropertyInt64(ctx, ids.get(), index++, JS_NewString(ctx, effect.id));
-    }
-    JsValue global(ctx, JS_GetGlobalObject(ctx));
-    JS_DefinePropertyValueStr(ctx, global.get(), "__stagebVanillaIds", JS_DupValue(ctx, ids.get()),
-                              JS_PROP_C_W_E);
-    JS_SetPropertyStr(ctx, vanilla.get(), "MinecraftEffectTypes", types.release());
-    JS_SetPropertyStr(ctx, vanilla.get(), "dataVersion", JS_NewString(ctx, kVanillaCatalogVersion));
-    JsValue allIds(ctx, JS_NewCFunction(ctx, &vanillaAllEffectIds, "allEffectIds", 0));
-    JS_SetPropertyStr(ctx, vanilla.get(), "allEffectIds", allIds.release());
-    mod->loader->setBuiltin("@bedrock/vanilla-data", vanilla.get());
     if (!mod->loader->loadEntry(mod->manifest.entry, error)) { out = std::move(mod); return false; }
     if (!constructAndEnable(*mod, error)) { out = std::move(mod); return false; }
     mod->status = ModStatus::Active;

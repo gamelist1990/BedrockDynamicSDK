@@ -1,7 +1,8 @@
-// Hand-authored ScriptClient SDK. The packager embeds this file verbatim.
-(function (root, H) {
+// Private per-realm factory. C++ passes the host directly, never via globalThis.
+// Only the two allowlisted modules are registered with the script loader.
+(function (H) {
   "use strict";
-  if (!H) throw new Error("@bedrock/sdk requires ScriptClient");
+  if (!H) throw new Error("Missing ScriptClient host");
 
   const hostOnly = Symbol("host-only constructor");
   const TicksPerSecond = 20;
@@ -160,7 +161,6 @@
         return { typeId: component.typeId, itemStack: itemStack(component.itemStack) };
       return component;
     }
-    health() { return this.getComponent("minecraft:health"); }
   }
 
   class Effect {
@@ -181,22 +181,6 @@
       this.#id = id;
     }
     get name() { return H.playerName(this.#id); }
-    get fps() { return H.playerFps(this.#id); }
-    get ping() { return H.playerPing(this.#id); }
-    get cps() {
-      const value = H.playerCps(this.#id);
-      return Object.freeze({ left: value.left, right: value.right });
-    }
-    get device() {
-      const value = H.playerDevice(this.#id);
-      return Object.freeze({
-        available: value.available === true,
-        platform: value.platform,
-        clientVersion: value.clientVersion,
-        screenWidth: value.screenWidth,
-        screenHeight: value.screenHeight,
-      });
-    }
     sendMessage(message) { H.playerSendMessage(this.#id, textOf(message)); }
     addEffect(id, duration, { amplifier = 0, showParticles = true } = {}) {
       if (!Number.isInteger(amplifier) || amplifier < 0 || amplifier > 255)
@@ -209,7 +193,6 @@
       return this.getEffects().find(effect => typeId(effect.typeId) === key);
     }
     removeEffect(id) { return H.playerRemoveEffect(this.#id, typeId(id)); }
-    clearEffects() { H.playerClearEffects(this.#id); }
   }
   function makePlayer(id) { return id === undefined ? undefined : new Player(hostOnly, id); }
   const allPlayers = () => H.worldGetAllPlayers().map(makePlayer);
@@ -217,7 +200,6 @@
     afterEvents: Object.freeze({
       playerSpawn: new EventSignal(hostOnly, H.worldSubscribePlayerSpawn, H.worldUnsubscribePlayerSpawn),
     }),
-    getLocalPlayer: () => makePlayer(H.worldLocalPlayer()),
     getAllPlayers: allPlayers,
     getPlayers(options = {}) {
       const { name, excludeNames = [] } = options;
@@ -230,7 +212,6 @@
         return (name === undefined || playerName === name) && !excludeNames.includes(playerName);
       });
     },
-    get currentDimension() { return dimension(H.worldCurrentDimension()); },
     getDimension: id => dimension(H.worldGetDimension(typeId(id))),
     sendMessage: message => H.worldSendMessage(textOf(message)),
     getDynamicProperty: H.worldGetDynamicProperty,
@@ -310,9 +291,6 @@
   const clock = H.systemRunInterval(() => { ++currentTick; }, 1);
   const system = Object.freeze({
     get currentTick() { return currentTick; },
-    afterEvents: Object.freeze({
-      keybindChanged: new EventSignal(hostOnly, H.keybindSubscribe, H.keybindUnsubscribe),
-    }),
     run: H.systemRun,
     runTimeout: (callback, delay = 0) => H.systemRunTimeout(callback, tickCount(delay, 0)),
     runInterval: (callback, interval = 1) => H.systemRunInterval(callback, tickCount(interval, 1)),
@@ -320,6 +298,31 @@
       if (!Number.isSafeInteger(id) || id < 0) invalid("Expected a valid run ID");
       return id !== clock && H.systemClear(id);
     },
+  });
+
+  const client = Object.freeze({
+    getLocalPlayer: () => makePlayer(H.worldLocalPlayer()),
+    get currentDimension() { return dimension(H.worldCurrentDimension()); },
+    getDiagnostics() {
+      const id = H.worldLocalPlayer();
+      if (id === undefined) return undefined;
+      const { left, right } = H.playerCps(id);
+      const { available, platform, clientVersion, screenWidth, screenHeight } = H.playerDevice(id);
+      return Object.freeze({
+        fps: H.playerFps(id), ping: H.playerPing(id),
+        cps: Object.freeze({ left, right }),
+        device: Object.freeze({ available: available === true, platform, clientVersion, screenWidth, screenHeight }),
+      });
+    },
+    clearEffects() {
+      const id = H.worldLocalPlayer();
+      if (id === undefined)
+        throw Object.assign(new Error("No local player"), { code: "Unavailable" });
+      H.playerClearEffects(id);
+    },
+    afterEvents: Object.freeze({
+      keybindChanged: new EventSignal(hostOnly, H.keybindSubscribe, H.keybindUnsubscribe),
+    }),
     commands, settings, keybinds,
   });
 
@@ -347,11 +350,10 @@
     module: Object.freeze({ info: H.devModuleInfo }),
   });
 
-  const sdk = Object.freeze({
-    world, system, Entity, Player, Dimension, Block, Effect, ItemStack, EventSignal,
-    EquipmentSlot, TicksPerSecond, Setting, brightness, files, dev,
+  // This record is C++-private, not itself a module or a global variable.
+  return Object.freeze({
+    world, system, Entity, Player, Dimension, Block, Effect, ItemStack,
+    EquipmentSlot, TicksPerSecond, makePlayer, brightness, dev,
+    clientModule: Object.freeze({ client, Setting, brightness, files }),
   });
-  root.__stagebMakePlayer = makePlayer;
-  root.__sdkModule = sdk;
-  if (typeof module !== "undefined") module.exports = sdk;
-})(globalThis, globalThis.__bedrockHost);
+})

@@ -7,7 +7,8 @@
     "noEmit": true,
     "skipLibCheck": false,
     "paths": {
-      "@bedrock/*": ["./node_modules/@bedrock/*"],
+      "@bedrock/client": ["./node_modules/@bedrock/client"],
+      "@bedrock/vanilla-data": ["./node_modules/@bedrock/vanilla-data"],
       "@minecraft/server": ["./node_modules/@minecraft/server"],
       "@minecraft/server-net": ["./node_modules/@minecraft/server-net"]
     }
