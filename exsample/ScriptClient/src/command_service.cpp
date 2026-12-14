@@ -1,9 +1,8 @@
 #include "command_service.hpp"
 
-#include <algorithm>
-#include <filesystem>
+#include <bedrock/sdk/commands.hpp>
+
 #include <unordered_set>
-#include <windows.h>
 
 namespace stageb {
 namespace {
@@ -30,8 +29,7 @@ bedrock::sdk::CommandParameterType toType(const WireParam& param) {
 
 CommandService::CommandService() = default;
 
-CommandService::DefinitionSet CommandService::makeDefinitions(
-    const WireDefinitions& definitions, CommandService* owner) {
+CommandService::DefinitionSet CommandService::makeDefinitions(const WireDefinitions& definitions) {
     DefinitionSet set;
     // Fault isolation: a single malformed definition must not abort the whole
     // load (which would also kill /mods and every other mod). Drop bad enums
@@ -68,14 +66,19 @@ CommandService::DefinitionSet CommandService::makeDefinitions(
         for (const auto& p : c.params)
             params.push_back({p.name, toType(p), p.enumName, p.optional});
         entry.overloads.push_back(std::move(params));
-        if (owner) {
-            const auto name = c.name;
-            entry.handler = [owner, name](const std::string& line) {
-                owner->enqueue(line); // packet thread: copy only
-            };
-        }
+        entry.handler = [this](const std::string& line) { enqueue(line); };
         set.commands.push_back(std::move(entry));
     }
+
+    // Use exactly the same management command on initial load and reload.
+    using bedrock::sdk::CommandBuilder;
+    using bedrock::sdk::CommandParam;
+    set.enums.push_back({"ModsAction", {"list", "reload", "path"}});
+    set.enums.push_back({"ModsModName", modNames_.empty() ? std::vector<std::string>{"none"} : modNames_});
+    set.commands.push_back(CommandBuilder("mods", "Manage JS/TS mods")
+        .overload({CommandParam::choice("action", "ModsAction"),
+                   CommandParam::choice("name", "ModsModName", true)})
+        .executes([this](const std::string& line) { enqueue(line); }));
     return set;
 }
 
@@ -87,29 +90,8 @@ void CommandService::enqueue(const std::string& line) {
 
 bool CommandService::load(const bedrock::sdk::Profile& profile,
                           const WireDefinitions& definitions, std::string& error) {
-    const std::string& profileJson = profile.json();
-    auto set = makeDefinitions(definitions, this);
-
-    // §6.5: /mods is handled by C++ directly and is always present.
-    bedrock::sdk::CommandEnum actions;
-    actions.name = "ModsAction";
-    actions.values = {"list", "reload", "path"};
-    set.enums.push_back(std::move(actions));
-    bedrock::sdk::CommandEnum names;
-    names.name = "ModsModName";
-    names.values = modNames_.empty() ? std::vector<std::string>{"none"} : modNames_;
-    set.enums.push_back(std::move(names));
-
-    bedrock::sdk::CommandDefinition mods;
-    mods.name = "mods";
-    mods.description = "Manage JS/TS mods";
-    bedrock::sdk::CommandParameter action{"action", bedrock::sdk::CommandParameterType::CustomEnum, "ModsAction", false};
-    bedrock::sdk::CommandParameter modName{"name", bedrock::sdk::CommandParameterType::CustomEnum, "ModsModName", true};
-    mods.overloads.push_back({action, modName});
-    mods.handler = [this](const std::string& line) { enqueue(line); };
-    set.commands.push_back(std::move(mods));
+    auto set = makeDefinitions(definitions);
     error.clear();
-    (void)profileJson;
     // ScriptClient commands are client-side by design. Packet
     // injection makes them server commands whose requests the local
     // (integrated-server) path never intercepts — suggestible but
@@ -121,24 +103,7 @@ bool CommandService::load(const bedrock::sdk::Profile& profile,
 
 bool CommandService::replaceDefinitions(const WireDefinitions& definitions,
                                         std::string& error) {
-    auto set = makeDefinitions(definitions, this);
-    bedrock::sdk::CommandEnum actions;
-    actions.name = "ModsAction";
-    actions.values = {"list", "reload", "path"};
-    set.enums.push_back(std::move(actions));
-
-    bedrock::sdk::CommandEnum names;
-    names.name = "ModsModName";
-    names.values = modNames_.empty() ? std::vector<std::string>{"none"} : modNames_;
-    set.enums.push_back(std::move(names));
-
-    bedrock::sdk::CommandDefinition mods;
-    mods.name = "mods";
-    mods.description = "Manage JS/TS mods";
-    mods.overloads.push_back({{"action", bedrock::sdk::CommandParameterType::CustomEnum, "ModsAction", false},
-                              {"name", bedrock::sdk::CommandParameterType::CustomEnum, "ModsModName", true}});
-    mods.handler = [this](const std::string& line) { enqueue(line); };
-    set.commands.push_back(std::move(mods));
+    auto set = makeDefinitions(definitions);
     return commands_.replace(set.enums, set.commands, error);
 }
 

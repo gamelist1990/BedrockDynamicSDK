@@ -45,8 +45,7 @@ private:
         std::vector<bedrock::sdk::CommandEnum> enums;
         std::vector<bedrock::sdk::CommandDefinition> commands;
     };
-    static DefinitionSet makeDefinitions(const WireDefinitions& definitions,
-                                         CommandService* owner);
+    DefinitionSet makeDefinitions(const WireDefinitions& definitions);
     void enqueue(const std::string& line);
 
     bedrock::sdk::Commands commands_;
