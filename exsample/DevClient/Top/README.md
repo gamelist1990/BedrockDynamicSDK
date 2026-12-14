@@ -95,10 +95,10 @@ ctest --test-dir build-top -C Release -R ^top_command_test$ --output-on-failure
 
 SpeedBuilderの内部ヘッダーへの依存を除去しました。SDK共通ブロック読取と
 `native_motion::capture/apply`を使用します。
-[World / Block / Camera API](../../docs/world-block-camera-api.md) を参照してください。
+[World / Block / Camera API](../../../docs/world-block-camera-api.md) を参照してください。
 
 コマンド登録・パケットfallback・二重実行防止はSDKの `bedrock::NativeCommandService` に共通化しました。
-[SDK登録API](../../docs/native-client-commands.md) から他のModでも利用できます。
+[SDK登録API](../../../docs/native-client-commands.md) から他のModでも利用できます。
 
 ### コンパクトな登録
 

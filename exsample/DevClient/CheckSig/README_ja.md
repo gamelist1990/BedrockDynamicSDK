@@ -7,7 +7,7 @@
 同梱の `1.26.60.5-all-mods.json` を `commands/` へ置くと、プロファイルを別途置かずに全Modの不足を調べられます。
 `result/remaining-work.json` と `.txt`、入力別の結果へ残作業を出します。
 段階別Hookとポインタの値読取は `CheckSig-Investigation-1.26.60.5.zip` と同梱の `checksig-126605.md` を参照してください。
-リポジトリでは [調査の手順](../../docs/checksig-126605.md) を開けます。
+リポジトリでは [調査の手順](../../../docs/checksig-126605.md) を開けます。
 
 ## 最短の使い方
 
@@ -53,7 +53,7 @@ UTF-8 BOMに対応します。従来の `command/` の結果は `result/command/
 現在のログを消さずに書き込みエラーを返します。完了は操作の完了を示し、実機検証の自動完了ではありません。
 
 追加する関数の `symbols`、scan、read、旧定義からのportは、同梱の **checksig-jobs.md** を参照してください。
-リポジトリでは [調査JSONの説明](../../docs/checksig-jobs.md) を開けます。
+リポジトリでは [調査JSONの説明](../../../docs/checksig-jobs.md) を開けます。
 
 ## TXTコマンドも使用可能
 

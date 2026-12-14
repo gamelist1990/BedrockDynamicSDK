@@ -74,7 +74,7 @@ Topと同じSyncLocal方式で、SDKのカスタムコマンドfactoryとCommand
 ワールド・ClientInstanceが切り替わった場合は次のtickで保留要求を終了します。
 フック所有者が4.5.0未満の場合はMinecraftを再起動し、現在のDLLを読み込んでください。
 
-SDKの共通APIの使い方は [command-requests.md](../../docs/command-requests.md) を参照してください。
+SDKの共通APIの使い方は [command-requests.md](../../../docs/command-requests.md) を参照してください。
 `Fake_Stop()` で停止、`Fake_GetStatus()` で状態を取得できます
 （0未開始 / 1初期化・登録または送信準備待ち / 2登録と送信準備完了 / 3停止 / 4初期化失敗）。DLLはプロセス終了まで保持します。
 
