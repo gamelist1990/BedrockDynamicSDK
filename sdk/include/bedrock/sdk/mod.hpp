@@ -34,7 +34,9 @@ public:
 
 protected:
     // Register from onEnable or a running Mod. A failed enable and a normal
-    // disable both drain these resources; no subscription members required.
+    // disable both drain these resources. listen() stops delivery before
+    // onDisable; own() retains the original subscription's dispatch semantics.
+    // Both release their resources after onDisable in reverse registration order.
     template<class... Args>
     void listen(EventSignal<Args...>& signal, typename EventSignal<Args...>::Handler callback) {
         registrations().listen(signal, std::move(callback));

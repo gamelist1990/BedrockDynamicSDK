@@ -88,6 +88,12 @@ void testLifecycleRollback() {
         }
         void onDisable() override {
             assert(!enabled());
+            // Owned resources must still be available, but a publication caused
+            // by teardown must never re-enter a scoped listener.
+            assert(canceled == attempts - 1 && cleaned == attempts - 1);
+            const int before = notifications;
+            ticks.publish({100});
+            assert(notifications == before);
             if (attempts == 3) throw std::runtime_error("disable failed");
         }
     } mod;

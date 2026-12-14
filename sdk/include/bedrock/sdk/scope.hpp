@@ -43,7 +43,7 @@ public:
     std::exception_ptr clear() noexcept {
         if (clearing_) return {};
         clearing_ = true;
-        generation_.reset();
+        invalidateListeners();
         std::exception_ptr first;
         while (!resources_.empty()) {
             auto resource = std::move(resources_.back());
@@ -56,6 +56,11 @@ public:
     }
 
 private:
+    friend class Mod;
+
+    // Stop listener delivery without releasing resources needed by onDisable.
+    void invalidateListeners() noexcept { generation_.reset(); }
+
     void requireOpen() const {
         if (clearing_) throw std::logic_error("cannot register while clearing a Scope");
     }

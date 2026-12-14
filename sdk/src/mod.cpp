@@ -60,12 +60,14 @@ Result<void> Mod::disable() {
     if (state_ == State::Disabled) return Result<void>::ok();
     if (state_ != State::Enabled)
         return Result<void>::error(ErrorCode::Invalid, "cannot disable during a Mod callback");
-    state_ = State::Disabling;
-    return finish(invoke([this] { onDisable(); }));
+    return finish(Result<void>::ok());
 }
 
 Result<void> Mod::finish(Result<void> result) {
+    const bool wasEnabled = state_ == State::Enabled;
     state_ = State::Disabling;
+    scope_.invalidateListeners();
+    if (wasEnabled) result = invoke([this] { onDisable(); });
     auto disconnected = keybinds_.disconnect();
     auto failure = scope_.clear();
     system_.clear();
