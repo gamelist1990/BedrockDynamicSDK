@@ -27,16 +27,18 @@ public:
         : Mod("ClientInfoProbe"), evidence_(evidence) {}
 
 private:
+    static constexpr unsigned samplePeriod = 60; // ~3 s at 20 Hz
+
     void onEnable() override {
+        // The Mod owns this interval; disable also resets its tick epoch.
+        system().runInterval([this] { logSample(); }, samplePeriod);
         bedrock::sdk::ContentLog::write(
             bedrock::sdk::LogLevel::Info, "ClientInfoProbe",
             std::string("ClientInfoProbe enabled; sampler ") +
                 (bedrock::sdk::ClientInfo::installed() ? "installed" : "absent"));
     }
 
-    void onUpdate() override {
-        if (++ticks_ < 60) return;  // ~3 s at the client's 20 Hz tick
-        ticks_ = 0;
+    void logSample() {
         const auto player = world().localPlayer();
         if (!player) return;
         const auto device = player->device();
@@ -53,11 +55,10 @@ private:
                       device.screenWidth, device.screenHeight);
         bedrock::sdk::ContentLog::write(bedrock::sdk::LogLevel::Info, "ClientInfoProbe",
                                         line);
-        evidence_ << line << '\n';        evidence_.flush();
+        evidence_ << line << std::endl;
     }
 
     std::ofstream& evidence_;
-    unsigned ticks_{};
 };
 
 DWORD WINAPI run(void* module) {

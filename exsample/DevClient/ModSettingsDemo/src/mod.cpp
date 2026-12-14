@@ -2,38 +2,48 @@
 #define NOMINMAX
 #include <windows.h>
 
-#include <bedrock/detail/oreui_settings_backend.hpp>
-#include <bedrock/logging/logger.hpp>
+#include <bedrock/sdk/logging.hpp>
+#include <bedrock/sdk/settings.hpp>
 #include <filesystem>
 #include <string>
 #include "mod_settings_demo_preview.hpp"
 
 namespace {
-using namespace bedrock::detail::oreui_settings;
-constexpr auto mod_id = "settings-demo";
-constexpr Translation english[] = {
-    {"title", "Settings Demo"}, {"enable", "Enable demo"}, {"safe", "Safe"},
-};
-constexpr Translation japanese[] = {
-    {"title", "設定デモ"}, {"enable", "デモを有効にする"}, {"safe", "安全"},
-};
-constexpr Locale dictionaries[] = {locale("en_US", english), locale("ja_JP", japanese)};
-bedrock::Logger logger("ModSettingsDemo");
-bedrock::FileLogSink log_file;
+using namespace bedrock::sdk;
+// The sample is pinned for the process lifetime. Declare the sink before the
+// logger so it outlives any use by the logger.
+FileLogSink log_file;
+Logger logger("ModSettingsDemo");
 
-void changed(void*, const char* id, const RawValue* value) noexcept {
-    try {
-        std::string message;
-        switch (value->kind) {
-        case Kind::Boolean: message += value->boolean ? "true" : "false"; break;
-        case Kind::Number: message += std::to_string(value->number); break;
-        case Kind::Option:
-        case Kind::String: message += value->text; break;
-        case Kind::Action: message += "invoked"; break;
-        default: return;
-        }
-        logger.info(id, " -> ", message);
-    } catch (...) {}
+void changed(std::string_view id, const SettingValue& value) {
+    if (id == "ping") logger.info(id, " -> invoked");
+    else if (const auto* flag = std::get_if<bool>(&value))
+        logger.info(id, " -> ", *flag ? "true" : "false");
+    else if (const auto* number = std::get_if<double>(&value))
+        logger.info(id, " -> ", std::to_string(*number));
+    else logger.info(id, " -> ", std::get<std::string>(value));
+}
+
+SettingsPage demoPage() {
+    auto enabled = Setting::toggle("enabled", "enable", true);
+    enabled.descriptionKey = "Boolean toggle";
+    auto intensity = Setting::slider("intensity", "Intensity", 50, 0, 100, 5);
+    intensity.descriptionKey = "0 to 100";
+
+    SettingsPage page{"settings-demo", "title"};
+    page.locale("en_US", {{"title", "Settings Demo"}, {"enable", "Enable demo"}, {"safe", "Safe"}})
+        .locale("ja_JP", {{"title", "設定デモ"}, {"enable", "デモを有効にする"}, {"safe", "安全"}})
+        .add(std::move(enabled))
+        .add(std::move(intensity))
+        .add(Setting::choice("mode", "Mode", "safe",
+                              {{"safe", "safe"}, {"fast", "Fast"}, {"precise", "Precise"}}))
+        .add(Setting::input("message", "Message", "Hello OreUI", "Commits when editing ends"))
+        .add(Setting::action("ping", "Log a ping"))
+        .add(Setting::text("about", "SDK Settings Demo", "Changes are stored per Mod."))
+        .add(Setting::image("preview", "Crystal preview", demo_preview_png,
+                            "PNG embedded in the Mod DLL."))
+        .onChange(changed);
+    return page;
 }
 
 DWORD WINAPI start(void* parameter) {
@@ -47,25 +57,13 @@ DWORD WINAPI start(void* parameter) {
         if (!len || len == ARRAYSIZE(file)) return 2;
         const auto directory = std::filesystem::path(file).parent_path();
         if (log_file.open(directory / "ModSettingsDemo.log")) log_file.attach(logger);
-        constexpr Choice choices[] = {{"safe", tr("safe")}, {"fast", "Fast"}, {"precise", "Precise"}};
-        const ControlDescriptor controls[] = {
-            {.id="enabled", .label=tr("enable"), .description="Boolean toggle", .kind=Kind::Boolean,
-             .initial={Kind::Boolean, 1, 0, nullptr}},
-            {.id="intensity", .label="Intensity", .description="0 to 100", .kind=Kind::Number,
-             .initial={Kind::Number, 0, 50, nullptr}, .minimum=0, .maximum=100, .step=5},
-            {.id="mode", .label="Mode", .kind=Kind::Option, .initial={Kind::Option, 0, 0, "safe"},
-             .choices=choices, .choice_count=3},
-            {.id="message", .label="Message", .description="Commits when editing ends", .kind=Kind::String,
-             .initial={Kind::String, 0, 0, "Hello OreUI"}},
-            {.id="ping", .label="Log a ping", .kind=Kind::Action},
-            {.id="about", .label="SDK Settings Demo", .description="Changes are stored per Mod.", .kind=Kind::Text},
-            {.id="preview", .label="Crystal preview", .description="PNG embedded in the Mod DLL.",
-             .kind=Kind::Image, .image_png=demo_preview_png, .image_png_size=sizeof(demo_preview_png)},
-        };
-        auto page = makePage(mod_id, tr("title"), controls, changed);
-        const auto result = registerPage(page.translations(dictionaries));
-        logger.info("Register -> ", static_cast<unsigned>(result));
-        return result == Result::Ok ? 0 : 4;
+        const auto result = demoPage().registerPage();
+        if (!result) {
+            logger.error("startup failed: ", result.error().message);
+            return 4;
+        }
+        logger.info("Register -> 0");
+        return 0;
     } catch (...) {
         OutputDebugStringA("[ModSettingsDemo] Registration threw\n");
         return 5;

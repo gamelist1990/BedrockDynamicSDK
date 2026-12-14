@@ -7,6 +7,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <stdexcept>
 #include <string>
 
 namespace {
@@ -17,6 +18,13 @@ public:
         : Mod("ContentLogProbe"), written_(written), evidence_(evidence) {}
 
 private:
+    // One observation per enable, not per world. A subsequent start must not
+    // inherit either a signaled event or an attempted write from the last run.
+    void onEnable() override {
+        if (!ResetEvent(written_)) throw std::runtime_error("cannot reset probe completion");
+        attempted_ = false;
+    }
+
     void onPlayerSpawn(bedrock::sdk::Player& player) override {
         if (attempted_ || !player.isValid()) return;
         attempted_ = true;

@@ -10,8 +10,8 @@ cmake --build build-linux-DevClient-ContentLogProbe --target ContentLogProbe
 
 Enable the game's Creator Content Log, then load `CheckSig.dll`,
 `BedrockHookRuntime.dll`, and `ContentLogProbe.dll` in that order before
-entering a local world. The probe calls `ContentLog::write` once on local
-player spawn; there is no chat command. `ContentLogProbe.log` alongside the
+entering a local world. The probe calls `ContentLog::write` once per enable,
+on the first valid local player spawn; there is no chat command. `ContentLogProbe.log` alongside the
 DLL records `ContentLog::available()` and the unique `CPP_CONTENT_LOG_PROBE_…`
 marker. Match that marker in the game's Content Log History or in the
 game-generated `ContentLog*.txt` after quitting normally. The probe's own log
