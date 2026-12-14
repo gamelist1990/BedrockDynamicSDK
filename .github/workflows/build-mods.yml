@@ -216,11 +216,13 @@ jobs:
       - name: Package ScriptClient usage and guide
         if: matrix.mod == 'ScriptClient'
         shell: pwsh
+        env:
+          GAME_VERSION: ${{ needs.plan.outputs.version }}
         run: |
           if (!(Test-Path "build-mod/Release/ScriptClient.dll")) { throw "ScriptClient.dll was not produced" }
           Copy-Item exsample/ScriptClient/README.md build-mod/Release/
           Copy-Item docs/scriptclient.md build-mod/Release/
-          python tools/stage_scriptclient.py build-mod/Release/ScriptClientSDK --version "${{ needs.plan.outputs.version }}"
+          python tools/stage_scriptclient.py build-mod/Release/ScriptClientSDK --version "$env:GAME_VERSION"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
