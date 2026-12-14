@@ -3,6 +3,7 @@
 #include "result.hpp"
 #include <functional>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -20,7 +21,7 @@ struct Locale { std::string id; std::vector<Translation> entries; };
 
 class Setting {
 public:
-    enum class Kind { Toggle, Slider, Choice, Text, Key, Action, SessionToggle, DropZone };
+    enum class Kind { Toggle, Slider, Choice, Text, Key, Action, SessionToggle, DropZone, Input, Image };
     static Setting toggle(std::string id, std::string labelKey, bool initial);
     // A toggle whose durable state is managed by the caller, not Mod Settings.
     static Setting sessionToggle(std::string id, std::string labelKey, bool initial);
@@ -30,6 +31,12 @@ public:
     static Setting choice(std::string id, std::string labelKey, std::string initial,
                           std::vector<std::pair<std::string, std::string>> choices);
     static Setting text(std::string id, std::string labelKey, std::string descriptionKey = {});
+    // Unlike text(), input() accepts an editable UTF-8 value (up to 2048 bytes).
+    static Setting input(std::string id, std::string labelKey, std::string initial = {},
+                         std::string descriptionKey = {});
+    // A read-only PNG. The setting owns its bytes, even before registration.
+    static Setting image(std::string id, std::string labelKey, std::span<const unsigned char> png,
+                         std::string descriptionKey = {});
     // One per page; pair with pollWindowFileDropsForZone(page.id()).
     static Setting dropZone(std::string id, std::string labelKey);
 
@@ -40,6 +47,7 @@ public:
     SettingValue initial{false};
     double minimum{}, maximum{}, step{};
     std::vector<std::pair<std::string, std::string>> choices;
+    std::vector<unsigned char> imagePng;
 };
 
 class SettingsPage {

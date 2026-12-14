@@ -9,6 +9,8 @@
 namespace bedrock::sdk {
 namespace {
 namespace Backend = bedrock::detail::oreui_settings;
+constexpr std::size_t maxInputBytes = 2048;
+constexpr std::size_t maxPngBytes = 1024 * 1024;
 
 struct Registered {
     // The OreUI descriptors borrow c_str() addresses while the page is built.
@@ -80,6 +82,17 @@ Setting Setting::choice(std::string id, std::string labelKey, std::string initia
 Setting Setting::text(std::string id, std::string labelKey, std::string descriptionKey) {
     return {std::move(id), std::move(labelKey), std::move(descriptionKey), Kind::Text, false};
 }
+Setting Setting::input(std::string id, std::string labelKey, std::string initial,
+                       std::string descriptionKey) {
+    return {std::move(id), std::move(labelKey), std::move(descriptionKey), Kind::Input,
+            std::move(initial)};
+}
+Setting Setting::image(std::string id, std::string labelKey, std::span<const unsigned char> png,
+                       std::string descriptionKey) {
+    Setting result{std::move(id), std::move(labelKey), std::move(descriptionKey), Kind::Image};
+    result.imagePng.assign(png.begin(), png.end());
+    return result;
+}
 Setting Setting::dropZone(std::string id, std::string labelKey) {
     return {std::move(id), std::move(labelKey), {}, Kind::DropZone, false};
 }
@@ -127,6 +140,22 @@ Result<void> SettingsPage::registerWith(const Profile* profile) const noexcept {
                 for (const auto& [id, label] : setting.choices) state->choices.push_back({keep(*state, id), text(*state, label)});
                 control.choices = state->choices.data() + (state->choices.size() - setting.choices.size()); control.choice_count = static_cast<std::uint32_t>(setting.choices.size()); break;
             case Setting::Kind::Text: control.kind = Backend::Kind::Text; break;
+            case Setting::Kind::Input: {
+                const auto* initial = std::get_if<std::string>(&setting.initial);
+                if (!initial || initial->size() > maxInputBytes || initial->find('\0') != std::string::npos)
+                    return Result<void>::error(ErrorCode::Invalid, "invalid string setting value");
+                control.kind = Backend::Kind::String;
+                control.initial = {control.kind, 0, 0, keep(*state, *initial)};
+                break;
+            }
+            case Setting::Kind::Image:
+                if (setting.imagePng.empty() || setting.imagePng.size() > maxPngBytes)
+                    return Result<void>::error(ErrorCode::Invalid, "expected a PNG of up to 1 MiB");
+                // The backend copies the image synchronously during registration.
+                control.kind = Backend::Kind::Image;
+                control.image_png = setting.imagePng.data();
+                control.image_png_size = static_cast<std::uint32_t>(setting.imagePng.size());
+                break;
             case Setting::Kind::DropZone: control.kind = Backend::Kind::DropZone; break;
             case Setting::Kind::Key:
                 control.kind = Backend::Kind::Key;
@@ -174,7 +203,7 @@ Result<void> SettingsPage::unregisterPage() const noexcept {
 
 Result<SettingValue> SettingsPage::value(std::string_view settingId) const noexcept {
     try {
-        Backend::RawValue raw{}; char text[512]{};
+        Backend::RawValue raw{}; char text[maxInputBytes + 1]{};
         std::string id(settingId);
         const auto result = Backend::readValue(modId_.c_str(), id.c_str(), raw, text, sizeof text);
         if (result != Backend::Result::Ok) {
