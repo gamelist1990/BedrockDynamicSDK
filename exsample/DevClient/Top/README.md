@@ -1,8 +1,8 @@
 # Top — 安全な上方テレポート
 
-Minecraft **1.26.52.3 / Windows x64 / MSVC Release** のSDK example DLLです。
-revision3はSDKのCommandBuilder・NativeCommandService・NativeSafeTeleportを使い、候補表示・Tab補完・安全な移動を接続します。
-新しいネイティブ定義は候補であり、今回のDLLでの実ゲーム確認はこれからです。
+Minecraft **Windows x64 / MSVC Release** の SDK サンプルです。ここではビルド対象を `1.26.70.3` とします。
+入力チェック・設定ファイル・結果表示は [top/command.hpp](include/top/command.hpp) にまとめ、公開 SDK の `Result` で失敗理由を返します。補完と移動には従来の型付きコマンド登録と移動アダプターを使います。
+実ゲームでの補完・移動・ワールド切替は別途確認が必要です。
 
 ## コマンド
 
@@ -43,6 +43,12 @@ X/Zは維持します。引数付きで移動先が安全でなければ、近�
 ```
 
 `max_rise=0` は独自の距離上限なし。正数で上限を設定できます。設定変更は再起動後に反映します。
+
+- `enabled` は真偽値、`max_rise` は 0～65535 の整数です。小数や範囲外の値を 0 に丸めて無制限にはしません。
+- `scan_levels_per_tick` は 1～32、`cooperative_budget_us` は 100～2000 の範囲に収めます。両方とも整数のみ受け付けます。
+- 設定がない場合だけ既定値を書き込みます。壊れている場合は上書きせず、起動を中止して理由をログに残します。
+
+`top_command_test` はゲームを起動せず、入力の境界値、設定の保存と再読込、無効な結果表示を確認します。
 ログは同じ場所の `Top.log`。起動後にEscで一度メニューを開いて戻ると、既存SDKのClientInstance取得が有効になります。
 
 ## コマンド登録の仕組み
@@ -74,8 +80,9 @@ Freecamを停止してから使ってください。DLLのアンロードはサ�
 ## ビルド
 
 ```powershell
-cmake -S exsample/DevClient/Top -B build-top -A x64 "-DFETCHCONTENT_SOURCE_DIR_BEDROCK_SDK=$PWD"
+cmake -S exsample/DevClient/Top -B build-top -A x64 -DBEDROCK_GAME_VERSION=1.26.70.3 "-DFETCHCONTENT_SOURCE_DIR_BEDROCK_SDK=$PWD"
 cmake --build build-top --config Release --parallel 2
+ctest --test-dir build-top -C Release -R ^top_command_test$ --output-on-failure
 ```
 
 `build-top/Release/BedrockTop.dll` を生成します。

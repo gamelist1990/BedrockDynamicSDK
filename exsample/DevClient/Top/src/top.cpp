@@ -2,6 +2,7 @@
 #include <bedrock/runtime/game_hooks.hpp>
 #include <bedrock/native/command_service.hpp>
 #include <bedrock/native/safe_teleport.hpp>
+#include <top/command.hpp>
 #include <knownfolders.h>
 #include <shlobj.h>
 #include <filesystem>
@@ -18,8 +19,8 @@ using namespace std::chrono_literals;
 std::string reason(bedrock::TeleportError error) {
     using enum bedrock::TeleportError;
     switch (error) {
-    case InvalidDistance: return "使い方: /top または /top <正の整数ブロック数>";
-    case DistanceLimit: return "設定された移動距離の上限を超えています";
+    case InvalidDistance: return top_mod::usage;
+    case DistanceLimit: return top_mod::overLimit;
     case UnavailableContext: return "現在のプレイヤー・当たり判定・高さ範囲を取得できません";
     case HeightLimit: return "ディメンションの高さ範囲外です";
     case NoSearchSpace: return "頭上に探索可能な範囲がありません";
@@ -95,19 +96,33 @@ private:
     }
     void fail(const std::string& text) { reply("テレポートできません！ " + text); }
     void loadConfig(const std::filesystem::path& dir) {
-        const auto path = dir / L"config.json";
-        nlohmann::json config;
-        if (std::filesystem::exists(path)) { std::ifstream file(path); file >> config; }
-        else {
-            config = {{"enabled", true}, {"max_rise", 0}, {"scan_levels_per_tick", 8}, {"cooperative_budget_us", 500}};
-            std::ofstream file(path); file << config.dump(2) << '\n';
+        auto config = top_mod::loadSettings(dir / L"config.json");
+        if (!config) throw std::runtime_error(config.error().message);
+        settings_ = config.value();
+        teleport_.configure({settings_.maxRise, settings_.scanLevels, settings_.budget});
+    }
+    bedrock::CommandDecision onTop(std::optional<int> blocks) {
+        const auto check = settings_.check(blocks);
+        if (!check) {
+            // An invalid replacement must also end the previous upward search.
+            if (settings_.enabled) teleport_.cancel();
+            fail(check.error().message);
+            return bedrock::CommandDecision::Rejected;
         }
-        enabled_ = config.value("enabled", true);
-        const auto rise = config.value("max_rise", 0LL);
-        if (rise < 0 || rise > 65535) throw std::runtime_error("max_rise must be 0..65535 (0 means unlimited)");
-        teleport_.configure({static_cast<unsigned>(rise),
-            static_cast<unsigned>(std::clamp(config.value("scan_levels_per_tick", 8), 1, 32)),
-            std::chrono::microseconds{std::clamp(config.value("cooperative_budget_us", 500), 100, 2000)}});
+        return teleport_.request(blocks);
+    }
+    void onTeleport(const bedrock::TeleportResult& result) {
+        using enum bedrock::TeleportPhase;
+        switch (result.phase) {
+        case Searching: note("upward search started"); break;
+        case Failed: fail(reason(result.error)); break;
+        case Moved: {
+            const auto text = top_mod::movedMessage(result.feetY);
+            if (text) reply(text.value());
+            else reply(text.error().message);
+            break;
+        }
+        }
     }
     void initialize() {
         commands_.onDiagnostic([this](const std::string& text) { note(text); });
@@ -115,19 +130,14 @@ private:
             fail(result == bedrock::CommandSubmission::Full ? "コマンドが多すぎます。少し待ってから実行してください"
                                                           : reason(bedrock::TeleportError::InvalidDistance));
         });
-        teleport_.onResult([this](const bedrock::TeleportResult& result) {
-            using enum bedrock::TeleportPhase;
-            if (result.phase == Moved) reply("移動しました。足元 Y=" + std::to_string(*result.feetY));
-            else if (result.phase == Failed) fail(reason(result.error));
-            else note("upward search started");
-        });
-        if (!commands_.add(bedrock::CommandBuilder(bedrock::CommandName{"top"}, bedrock::ArgumentName{"blocks"})
+        teleport_.onResult([this](const bedrock::TeleportResult& result) { onTeleport(result); });
+        // Keep the typed registry: its callback already supplies the parsed
+        // optional integer. No second text parser runs on the tick.
+        auto top = bedrock::CommandBuilder::named(bedrock::CommandName{"top"})
             .description(bedrock::CommandDescription{"安全な上方移動 / safe upward teleport"})
-            .then([this](std::optional<int> blocks) -> bedrock::CommandDecision {
-                if (enabled_) return teleport_.request(blocks);
-                fail("設定で無効になっています");
-                return bedrock::CommandDecision::Rejected;
-            }))) throw std::runtime_error("command definition rejected");
+            .optionalInteger(bedrock::ArgumentName{"blocks"})
+            .then([this](std::optional<int> blocks) { return onTop(blocks); });
+        if (!commands_.add(std::move(top))) throw std::runtime_error("command definition rejected");
 
         bedrock::ProfileManager profiles;
         const bedrock::ProfileRequirements required{
@@ -177,7 +187,7 @@ private:
     std::atomic<void*> client_{};
     std::atomic<std::uint64_t> epoch_{1};
     std::atomic<bool> stopped_{};
-    bool enabled_{true};
+    top_mod::Settings settings_;
     std::mutex logMutex_;
     std::deque<std::string> logs_;
 };
