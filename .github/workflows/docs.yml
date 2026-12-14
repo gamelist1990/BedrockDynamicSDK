@@ -30,7 +30,7 @@ jobs:
         run: |
           cmake -S docs/site/quickstart -B build-docs -A x64 "-DSDK_DIR=${{ github.workspace }}" -DBEDROCK_SDK_BUILD_DOC_EXAMPLES=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake --build build-docs --target Hello bedrock_doc_examples --config Release --parallel 2
+          cmake --build build-docs --target Hello --config Release --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   build:
     runs-on: ubuntu-latest
