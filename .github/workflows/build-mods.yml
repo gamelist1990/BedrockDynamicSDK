@@ -220,6 +220,8 @@ jobs:
           if (!(Test-Path "build-mod/Release/ScriptClient.dll")) { throw "ScriptClient.dll was not produced" }
           Copy-Item exsample/ScriptClient/README.md build-mod/Release/
           Copy-Item docs/scriptclient.md build-mod/Release/
+          python tools/stage_scriptclient.py build-mod/Release/ScriptClientSDK --version "${{ needs.plan.outputs.version }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.mod }}-${{ needs.plan.outputs.version }}-windows-x64
@@ -229,6 +231,7 @@ jobs:
             build-mod/Release/*.md
             build-mod/Release/LICENSE.Zoom.txt
             build-mod/Release/Get-CheckSigProfile.ps1
+            build-mod/Release/ScriptClientSDK/
           if-no-files-found: error
       - name: Package release ZIP
         shell: pwsh
@@ -240,8 +243,16 @@ jobs:
           Copy-Item "data/$env:GAME_VERSION/windows-x64" build-mod/Release/profile -Recurse
           @{ mod = $env:MOD; game_version = $env:GAME_VERSION; source_sha = "${{ github.sha }}"; architecture = "windows-x64" } | ConvertTo-Json | Set-Content -Encoding utf8 build-mod/Release/build-info.json
           $files = Get-ChildItem build-mod/Release -File | Where-Object { $_.Extension -in '.dll', '.exe', '.md', '.ps1', '.json', '.txt' }
-          Compress-Archive -Path ($files.FullName + @((Join-Path $PWD "build-mod/Release/profile"))) -DestinationPath "release/$env:MOD-$env:GAME_VERSION-windows-x64.zip"
+          $inputs = @($files.FullName) + @((Join-Path $PWD "build-mod/Release/profile"))
+          if ($env:MOD -eq 'ScriptClient') {
+            $inputs += Join-Path $PWD 'build-mod/Release/ScriptClientSDK'
+          }
+          Compress-Archive -Path $inputs -DestinationPath "release/$env:MOD-$env:GAME_VERSION-windows-x64.zip"
           $zip = Get-Item "release/$env:MOD-$env:GAME_VERSION-windows-x64.zip"
+          if ($env:MOD -eq 'ScriptClient') {
+            python tools/stage_scriptclient.py build-mod/Release/ScriptClientSDK --verify $zip.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
           $hash = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower()
           "### $env:MOD" >> $env:GITHUB_STEP_SUMMARY
           "$($zip.Name) — $([math]::Round($zip.Length / 1MB, 2)) MB — sha256 $hash" >> $env:GITHUB_STEP_SUMMARY
