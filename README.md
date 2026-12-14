@@ -14,21 +14,63 @@ Minecraft Bedrock（Windows x64）用モッディング SDK。C++ ネイティ�
 - **ScriptClient**: TypeScript Mod を `mods/` フォルダから自動ロード。`/mods list|reload`、Mod Manager、ドラッグ&ドロップ導入対応
 - **クライアント診断 API**: `player.fps / ping / cps / device`（C++ / TS 両対応）
 
+## 最初の Mod
+
+### C++：Mod の有効化とスポーンを受け取る
+
+```cpp
+#include <bedrock/sdk.hpp>
+
+class Hello final : public bedrock::sdk::Mod {
+public:
+    Hello() : Mod("hello") {}
+private:
+    void onEnable() override {
+        system().run([this] { log_.info("First tick"); });
+    }
+    void onPlayerSpawn(bedrock::sdk::Player& player) override {
+        log_.info("Hello, ", player.name().value_or("player"));
+    }
+    bedrock::sdk::Logger log_{"Hello"};
+};
+```
+
+`listen` で登録した購読、`registerSettings` で登録した設定ページ、`system()` の予約は
+Mod の停止や初期化失敗で解除されます。[設定・イベント・コマンドの例と移行手順](docs/client-api-quickstart.md)
+
+### TypeScript：ScriptClient で同じイベントを使う
+
+```ts
+import { system, world } from "@minecraft/server";
+
+world.afterEvents.playerSpawn.subscribe(({ player }) => {
+  system.run(() => {
+    if (player.isValid) player.sendMessage("Welcome!");
+  });
+});
+```
+
+`@minecraft/server` は ScriptClient が提供するクライアント向けのサブセットです。
+サーバー全体を操作する API ではありません。独自の設定やキーバインドには従来どおり
+`@bedrock/sdk` を使えます。[動くサンプル](exsample/ScriptClient/examples/OfficialStyle)
+と [対応範囲](docs/scriptclient.md) を参照してください。
+
 ## ビルド
 
 Linux から Windows x64 DLL をクロスビルドする。成果物は `dist/<version>/` に出る。
 
 ```bash
-./build-linux.sh            # 全 Mod（最新版向け）
+./build-linux.sh            # C++ クライアント Mod 5 種 + 開発用 Mod
 ./build-linux.sh --stage-a  # SDK + DynamicClient + CheckSig のみ
+./build-linux.sh --stage-b  # SDK + ScriptClient + CheckSig、TS 型定義とサンプル
 ```
 
 ## リポジトリ構成
 
 | パス | 内容 |
 |---|---|
-| `sdk/` | 公開 C++ SDK |
-| `include/bedrock/` | 内部基盤（SDK と同梱 Mod 用） |
+| `sdk/` | 公開 C++ SDK と ScriptClient 用の TS 型定義 |
+| `internal/include/bedrock/` | 内部基盤（SDK と同梱 Mod 用） |
 | `exsample/` | 同梱 Mod とサンプル（DynamicClient、ScriptClient など） |
 | `data/` | 版別プロファイル・vanilla データ |
 | `docs/` | 設計メモ・API ガイド |
