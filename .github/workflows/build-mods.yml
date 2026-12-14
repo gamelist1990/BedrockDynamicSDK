@@ -49,11 +49,11 @@ jobs:
           clients = ['HitBox', 'SpeedBuilder']
           tools = ['CheckSig', 'Top']
           if version in ('1.26.65.1', '1.26.70.3'):
-              clients.extend(['AutoMine', 'ScriptClient', 'Diet'])
+              clients.extend(['AutoMine', 'Diet'])
               tools.extend(['BlockProbe', 'CraftProbe', 'InputProbe', 'StackProbe', 'Fake'])
           # These example CMake configurations explicitly require 1.26.70.3.
           if version == '1.26.70.3':
-              clients.append('DynamicClient')
+              clients.extend(['DynamicClient', 'ScriptClient'])
               tools.extend(['GlobalResourcePack', 'ModSettingsDemo', 'ClientInfoProbe', 'ContentLogProbe'])
           available = clients + tools
           selected = available if os.environ['MODS'] == 'all' else list(dict.fromkeys(x.strip() for x in os.environ['MODS'].split(',')))
@@ -217,6 +217,12 @@ jobs:
         run: |
           Copy-Item exsample/DynamicClient/README.md build-mod/Release/
           Copy-Item exsample/DynamicClient/LICENSE.Zoom build-mod/Release/LICENSE.Zoom.txt
+      - name: Package client information and content-log guides
+        if: matrix.mod == 'ClientInfoProbe' || matrix.mod == 'ContentLogProbe'
+        env:
+          MOD: ${{ matrix.mod }}
+        shell: pwsh
+        run: Copy-Item "exsample/DevClient/$env:MOD/README.md" build-mod/Release/
       - name: Package ScriptClient usage and guide
         if: matrix.mod == 'ScriptClient'
         shell: pwsh
