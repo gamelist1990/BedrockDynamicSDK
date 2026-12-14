@@ -36,7 +36,7 @@ private:
 ```
 
 `listen` で登録した購読、`registerSettings` で登録した設定ページ、`system()` の予約は
-Mod の停止や初期化失敗で解除されます。[設定・イベント・コマンドの例と移行手順](docs/client-api-quickstart.md)
+Mod の停止や初期化失敗時に SDK が解除処理を行います。ホストでは停止時の `Result` も確認してください。[設定・イベント・コマンドの例と移行手順](docs/client-api-quickstart.md)
 
 ### TypeScript：ScriptClient で同じイベントを使う
 
@@ -57,7 +57,7 @@ world.afterEvents.playerSpawn.subscribe(({ player }) => {
 
 ## ビルド
 
-Linux から Windows x64 DLL をクロスビルドする。成果物は `dist/<version>/` に出る。
+Linux から Windows x64 DLL をクロスビルドできます。Mod DLL は `dist/<version>/`、共通 SDK と `--stage-b` の型定義は `dist/sdk/` に出力します。
 
 ```bash
 ./build-linux.sh            # C++ クライアント Mod 5 種 + 開発用 Mod
