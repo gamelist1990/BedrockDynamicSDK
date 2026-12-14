@@ -83,6 +83,11 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j2
           ctest --test-dir build --output-on-failure
+      - name: Verify developer Mod application lifecycles without Minecraft
+        run: |
+          cmake -S exsample/DevClient/ProbeSupport/tests -B build-probe-test -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-probe-test --parallel 2
+          ctest --test-dir build-probe-test --output-on-failure
 
   windows:
     runs-on: windows-latest
