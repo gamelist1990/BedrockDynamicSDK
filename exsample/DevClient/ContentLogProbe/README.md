@@ -16,3 +16,14 @@ DLL records `ContentLog::available()` and the unique `CPP_CONTENT_LOG_PROBE_…`
 marker. Match that marker in the game's Content Log History or in the
 game-generated `ContentLog*.txt` after quitting normally. The probe's own log
 does not prove delivery.
+
+## Offline lifecycle test
+
+This checks callback-to-worker signaling, timeout, cancellation, late waits
+and isolation between two enables. It does not require the game or Windows.
+Run from this sample directory:
+
+```sh
+c++ -std=c++20 -pthread tests/write_receipt_test.cpp -o /tmp/write_receipt_test
+/tmp/write_receipt_test
+```
