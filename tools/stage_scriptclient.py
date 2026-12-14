@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from shutil import copyfile
 from zipfile import ZipFile
 
@@ -33,13 +33,27 @@ def stage(bundle: Path, version: str) -> None:
 def verify(bundle: Path, archive: Path) -> None:
     if not (bundle / "sdk/ts/tsconfig.base.json").is_file():
         raise ValueError("ScriptClient SDK was not staged")
+    expected = {
+        path.relative_to(bundle.parent).as_posix(): path
+        for path in bundle.rglob("*") if path.is_file()
+    }
     with ZipFile(archive) as z:
-        entries = {item.filename.replace("\\", "/"): item for item in z.infolist()}
-        for path in bundle.rglob("*"):
-            if path.is_file():
-                key = path.relative_to(bundle.parent).as_posix()
-                if key not in entries or z.read(entries[key]) != path.read_bytes():
-                    raise ValueError(f"Missing or stale ScriptClient archive entry: {key}")
+        # DLLs, the game profile and release notes live beside the SDK. Only
+        # the SDK subtree must exactly match the staged public package.
+        for item in z.infolist():
+            raw = item.filename.replace("\\", "/")
+            key = PurePosixPath(raw).as_posix()
+            if key.partition("/")[0].casefold() != bundle.name.casefold():
+                continue
+            if raw.endswith("/") and not item.file_size:
+                continue  # Compress-Archive may write explicit directory entries.
+            path = expected.pop(key, None)
+            if path is None:
+                raise ValueError(f"Unexpected or duplicate ScriptClient archive entry: {key}")
+            if item.file_size != path.stat().st_size or z.read(item) != path.read_bytes():
+                raise ValueError(f"Stale ScriptClient archive entry: {key}")
+    if expected:
+        raise ValueError(f"Missing ScriptClient archive entry: {min(expected)}")
 
 
 if __name__ == "__main__":
