@@ -1,6 +1,7 @@
 #pragma once
 
 #include "bedrock/sdk/events.hpp"
+#include "bedrock/sdk/scope.hpp"
 #include "bedrock/sdk/mod.hpp"
 #include "bedrock/sdk/result.hpp"
 #include "bedrock/sdk/settings.hpp"

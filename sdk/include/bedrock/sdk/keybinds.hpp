@@ -36,6 +36,7 @@ public:
 
 private:
     friend class Mod;
+    void beginSession();
     Result<void> connect();
     Result<void> disconnect();
 
