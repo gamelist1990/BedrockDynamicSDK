@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 282" fill="none">
+  <defs>
+    <pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 0 64 32M0 32 64 0" stroke="#dcdacf" stroke-width=".9"/>
+    </pattern>
+    <g id="tile" stroke="#0842a0" stroke-linejoin="round" stroke-width="1.6">
+      <path d="m0 0 32 16v29L0 29Z" fill="#e8f0fe"/>
+      <path d="m32 16 32-16v29L32 45Z" fill="#a8c7fa"/>
+      <path d="m0 0 32-16L64 0 32 16Z" fill="#fffcf6"/>
+    </g>
+    <g id="deep" stroke="#0842a0" stroke-linejoin="round" stroke-width="1.6">
+      <path d="m0 0 32 16v29L0 29Z" fill="#0b57d0"/>
+      <path d="m32 16 32-16v29L32 45Z" fill="#0842a0"/>
+      <path d="m0 0 32-16L64 0 32 16Z" fill="#a8c7fa"/>
+    </g>
+    <g id="point">
+      <path d="m0 0 32 16v29L0 29Z" fill="#a7472b"/>
+      <path d="m32 16 32-16v29L32 45Z" fill="#a7472b"/>
+      <path d="m0 0 32-16L64 0 32 16Z" fill="#fffcf6" stroke="#a7472b" stroke-width="1.6"/>
+      <path d="M32 16v29M8 5l16 8" stroke="#fffcf6" stroke-width="1.6"/>
+      <path d="m23 0 9 4.5 9-4.5-9-4.5Z" fill="#a7472b"/>
+    </g>
+  </defs>
+  <path d="M6 161 210 59l204 102-204 102Z" fill="url(#grid)"/>
+  <g transform="translate(18 8)">
+    <path d="m32 166 160-80 160 80-160 80Z" fill="#a8c7fa" opacity=".26"/>
+    <use href="#tile" x="96" y="121"/><use href="#deep" x="64" y="137"/>
+    <use href="#tile" x="128" y="137"/><use href="#tile" x="96" y="153"/>
+    <use href="#tile" x="256" y="105"/><use href="#deep" x="224" y="121"/>
+    <use href="#tile" x="288" y="121"/><use href="#tile" x="256" y="137"/>
+    <use href="#tile" x="160" y="153"/><use href="#tile" x="224" y="153"/>
+    <use href="#deep" x="128" y="169"/><use href="#tile" x="192" y="169"/>
+    <use href="#deep" x="160" y="185"/><use href="#point" x="224" y="185"/>
+    <use href="#deep" x="64" y="108"/><use href="#tile" x="288" y="92"/>
+    <path d="m128 85 64 32v66l-64-32Z" fill="#0b57d0" stroke="#0842a0" stroke-width="2"/>
+    <path d="m192 117 64-32v66l-64 32Z" fill="#0842a0" stroke="#0842a0" stroke-width="2"/>
+    <path d="m128 85 64-32 64 32-64 32Z" fill="#e8f0fe" stroke="#0842a0" stroke-width="2"/>
+    <path d="m143 84 49-24 49 24-49 25Z" stroke="#a8c7fa" stroke-width="1.7"/>
+    <path d="m151 116-12 6 12 18m17-15 12 18-12 6m-6-31-6 29" stroke="#fffcf6" stroke-linejoin="round" stroke-width="4"/>
+    <path d="m207 135 22-11m-22 21 35-17m-35 27 26-13" stroke="#a8c7fa" stroke-width="4"/>
+    <use href="#point" x="160" y="31"/>
+    <path d="M160 32v53m64-53v53m-32-8v24" stroke="#a7472b" stroke-dasharray="3 4"/>
+    <g stroke="#a7472b" stroke-width="1.8">
+      <path d="M65 56v18m-9-9h18M251 32v14m-7-7h14M333 174v20m-10-10h20M98 208v12m-6-6h12"/>
+    </g>
+  </g>
+</svg>

@@ -1,13 +1,18 @@
-"""C++ pages: title, summary, public signatures, example, note."""
+"""C++ pages: task, public signatures, working example and verification note."""
 
 from pathlib import Path
 
-HELLO = Path(__file__).resolve().parents[2] / "docs/site/quickstart/hello.cpp"
+SITE = Path(__file__).resolve().parents[2] / "docs/site"
+
+
+def source(relative):
+    return (SITE / relative).read_text(encoding="utf-8")
+
 
 PAGES = {
     "index": (
         "C++ SDK とホスト",
-        "<code>&lt;bedrock/sdk.hpp&gt;</code> をインクルードし、<a href=\"../index.html#cpp-build\"><code>bedrock::sdk</code> をリンク</a>します。<code>ClientHost</code> で Mod を起動・終了します。",
+        "クライアントの <code>Mod</code> をひとつ定義し、<code>ClientHost</code> に渡します。独自のループは不要です。<a href=\"../index.html#cpp-build\">ビルド方法</a>の例と同じファイルです。",
         """\
 // bedrock::sdk::Mod
 explicit Mod(std::string id);
@@ -25,12 +30,58 @@ Result<void> attach(Mod& mod);
 Result<void> detach(Mod& mod);
 Result<void> synchronize(const std::function<void()>& operation);
 """,
-        HELLO.read_text(encoding="utf-8"),
-        "ローダースレッドから DLL のローダーロック・コールバックの外で起動・終了します。Mod はホストより長く保持します。",
+        source("quickstart/hello.cpp"),
+        "Mod を先に作り、ホストより長く保持します。開始・停止はホスト側で直列に実行し、Mod のコールバックから直接呼び出しません。どちらも <code>Result&lt;void&gt;</code> を確認します。",
+    ),
+    "events": (
+        "イベントの登録と解除",
+        "<code>onEnable</code> で <code>listen</code> にハンドラーを渡すと、Mod が購読を保持します。ここでは独自のカウンターを 1 回通知します。",
+        """\
+// Mod · protected
+template<class... Args>
+void listen(EventSignal<Args...>& signal, typename EventSignal<Args...>::Handler callback);
+void own(Subscription subscription);
+void onCleanup(std::function<void()> callback);
+
+// EventSignal<Args...>
+using Handler = std::function<void(Args...)>;
+Subscription operator+=(Handler handler);
+Subscription subscribe(Handler handler);
+void publish(Args... args);
+
+template<class Event>
+using Events = EventSignal<const Event&>;
+
+// Subscription
+Subscription() = default;
+Subscription(Subscription&& other) noexcept;
+Subscription& operator=(Subscription&& other) noexcept;
+void reset() noexcept;
+""",
+        source("examples/events.cpp"),
+        "<code>listen</code> の通知は <code>onDisable</code> の前に止まります。既存の購読を渡す <code>own</code> は元の配信規則を維持します。終了処理は <code>onCleanup</code> に登録し、登録と逆順で解放します。",
+    ),
+    "system": (
+        "ティックで処理を予約する",
+        "有効化から 20 ティック後に一度だけログを出します。反復する場合は <code>runInterval</code> が返す ID を保持して、必要な時点で <code>clearRun</code> に渡します。",
+        """\
+// Mod
+System& system() noexcept;
+
+// System
+using Task = std::function<void()>;
+using TaskId = std::uint64_t;
+TaskId run(Task task);
+TaskId runTimeout(Task task, unsigned ticks);
+TaskId runInterval(Task task, unsigned ticks);
+bool clearRun(TaskId id);
+""",
+        source("examples/scheduler.cpp"),
+        "数えるのは Mod が受け取ったティックです。描画フレーム数や実時間ではありません。無効化した Mod のタイマーを次の有効化に使い回さないでください。",
     ),
     "world": (
         "ワールドとディメンション",
-        "<code>Mod::world()</code> から、クライアントが読み込んだプレイヤー・ディメンション・ブロックにアクセスします。",
+        "スポーンのタイミングで、クライアントに読み込まれたプレイヤーの人数をログに残します。ブロックを読む場合は、現在の <code>Dimension</code> の有無を先に確認します。",
         """\
 // Mod
 World& world() noexcept;
@@ -61,11 +112,11 @@ void onPlayerSpawn(bedrock::sdk::Player&) override {
     log.info("Players: ", world().getAllPlayers().size());
 }
 """,
-        "ワールドの読み取りはゲームの所有ティック内で行います。動的プロパティはセッション限りで、<code>std::nullopt</code> で削除できます。",
+        "ワールドはゲームのコールバック内で読みます。動的プロパティを削除するには <code>std::nullopt</code> を渡します。ワールドを越えて残したい値には設定ページを使います。",
     ),
     "entity": (
         "プレイヤーとエンティティ",
-        "エンティティの状態を読み取り、ローカルプレイヤーにメッセージを表示します。",
+        "スポーンしたプレイヤーに短い挨拶を表示し、送れなかった場合は理由を記録します。<code>Player</code> は位置や体力を扱う <code>Entity</code> を継承しています。",
         """\
 // Entity
 bool isValid() const;
@@ -108,77 +159,79 @@ explicit ItemStack(std::string typeId, unsigned amount = 1);
 const std::string& typeId() const noexcept;
 unsigned amount() const noexcept;
 """,
+        source("examples/welcome.cpp"),
+        "取得できなかった位置や最大体力は <code>std::nullopt</code> です。通知などの操作が返す <a href=\"result.html\">Result</a> とは区別します。",
+    ),
+    "result": (
+        "エラーを処理する",
+        "<code>Result&lt;T&gt;</code> は、操作が成功したかどうかと、成功時の値または失敗理由を返します。まず真偽を確かめてから対応する側だけを読みます。",
+        """\
+// Result<T>
+bool hasValue() const noexcept;
+explicit operator bool() const noexcept;
+const T& value() const&;
+const Error& error() const;
+
+enum class ErrorCode { Invalid, AlreadyRegistered, NotFound, WrongType,
+                       Storage, Unavailable, BufferTooSmall, Internal };
+struct Error { ErrorCode code; std::string message; };
+""",
         """\
 // Mod のメンバーとして追加
 void onPlayerSpawn(bedrock::sdk::Player& player) override {
-    if (const auto position = player.location()) {
-        const auto sent = player.sendMessage("Y: " + std::to_string(position->y));
-        if (!sent) bedrock::sdk::Logger("Hello").warn(sent.error().message);
+    const auto effects = player.getEffects();
+    bedrock::sdk::Logger log("Effects");
+    if (!effects) {
+        log.warn(effects.error().message);
+        return;
     }
+    log.info("Effects: ", effects.value().size());
 }
 """,
-        "取得できない値は <code>std::nullopt</code>。<code>health()</code> は全エンティティで使え、<code>maxValue()</code> は最大値が観測できるまで空です。効果操作はローカルの所有ティック内のみで、時間はティックです。",
+        "<code>Result&lt;void&gt;</code> に <code>value()</code> はありません。失敗理由には <code>error().code</code> と <code>error().message</code> を使えます。",
     ),
-    "events": (
-        "イベント購読",
-        "イベントにコールバックを登録し、<code>Subscription</code> で購読を管理します。",
-        """\
-// EventSignal<Args...>
-using Handler = std::function<void(Args...)>;
-Subscription operator+=(Handler handler);
-Subscription subscribe(Handler handler);
-void publish(Args... args);
-
-template<class Event>
-using Events = EventSignal<const Event&>;
-
-// Subscription
-Subscription() = default;
-Subscription(Subscription&& other) noexcept;
-Subscription& operator=(Subscription&& other) noexcept;
-void reset() noexcept;
-""",
-        """\
-#include <bedrock/sdk.hpp>
-
-void greet() {
-    bedrock::sdk::EventSignal<int> event;
-    auto sub = event.subscribe([](int count) {
-        bedrock::sdk::Logger("Event").info("Count: ", count);
-    });
-    event.publish(1);
-}
-""",
-        "<code>Subscription</code> はコピーできません。破棄または <code>reset()</code> で次回の通知から解除されます。",
-    ),
-    "system": (
-        "ティックスケジューラー",
-        "Mod の処理をゲームティックに合わせて予約・反復します。",
+    "settings": (
+        "設定を登録する",
+        "<code>settings</code> でページを定義し、<code>registerSettings</code> に渡します。表示名には翻訳キーを使い、コードと日本語を分離します。",
         """\
 // Mod
-System& system() noexcept;
+SettingsPage settings(std::string titleKey) const;
+Result<void> registerSettings(const SettingsPage& page);
 
-// System
-using Task = std::function<void()>;
-using TaskId = std::uint64_t;
-TaskId run(Task task);
-TaskId runTimeout(Task task, unsigned ticks);
-TaskId runInterval(Task task, unsigned ticks);
-bool clearRun(TaskId id);
+// Setting
+static Setting toggle(std::string id, std::string labelKey, bool initial);
+static Setting sessionToggle(std::string id, std::string labelKey, bool initial);
+static Setting action(std::string id, std::string labelKey, std::string descriptionKey = {});
+static Setting slider(std::string id, std::string labelKey, double initial,
+                      double minimum, double maximum, double step);
+static Setting choice(std::string id, std::string labelKey, std::string initial,
+                      std::vector<std::pair<std::string, std::string>> choices);
+static Setting text(std::string id, std::string labelKey, std::string descriptionKey = {});
+
+static Setting input(std::string id, std::string labelKey, std::string initial = {},
+                     std::string descriptionKey = {});
+static Setting image(std::string id, std::string labelKey, std::span<const unsigned char> png,
+                     std::string descriptionKey = {});
+
+// SettingsPage
+SettingsPage& add(Setting setting);
+SettingsPage& locale(std::string id, std::vector<Translation> entries);
+SettingsPage& onChange(SettingChanged callback);
+SettingsPage& modName(std::string key);
+Result<Subscription> registerScoped() const noexcept;
+Result<void> registerPage(const Profile& profile) const noexcept;
+Result<void> unregisterPage() const noexcept;
+Result<SettingValue> value(std::string_view settingId) const noexcept;
+using SettingValue = std::variant<bool, double, std::string>;
+using SettingChanged = std::function<void(std::string_view, const SettingValue&)>;
+struct Translation { std::string key; std::string value; };
 """,
-        """\
-// Mod のメンバーとして追加
-void onEnable() override {
-    system().runTimeout([] {
-        bedrock::sdk::Logger("Task").info("20 ticks elapsed");
-    }, 20);
-}
-""",
-        "遅延は実時間ではなく、Mod に配信されたゲームティックで数えます。",
+        source("examples/settings.cpp"),
+        "設定画面が有効なビルドが必要です。無効化時に SDK がこの登録だけを解除します。自分でライフタイムを管理する場合は <code>registerScoped</code> の購読を保持します。",
     ),
     "keybinds": (
-        "キー割り当て",
-        "操作 ID にキーを割り当て、押下・解放を受け取ります。",
+        "キーを割り当てる",
+        "<code>keybinds()</code> で操作 ID と既定キーを登録します。キーが変更されても、ハンドラーは同じ操作 ID を受け取れます。",
         """\
 // Mod
 KeyBindings& keybinds() noexcept;
@@ -205,180 +258,23 @@ void onKeybind(std::string_view id, bool pressed) override {
     if (id == "greet" && pressed) bedrock::sdk::Logger("Hello").info("Hello!");
 }
 """,
-        "キーは英字・数字・Tab・Space・F1〜F12。イベントの <code>id</code> はコールバック内だけ有効です。",
-    ),
-    "settings": (
-        "設定ページ",
-        "Mod Menu に設定項目を登録し、その値を読み取ります。",
-        """\
-// Mod
-SettingsPage settings(std::string titleKey) const;
-
-// Setting
-static Setting toggle(std::string id, std::string labelKey, bool initial);
-static Setting sessionToggle(std::string id, std::string labelKey, bool initial);
-static Setting action(std::string id, std::string labelKey, std::string descriptionKey = {});
-static Setting slider(std::string id, std::string labelKey, double initial,
-                      double minimum, double maximum, double step);
-static Setting choice(std::string id, std::string labelKey, std::string initial,
-                      std::vector<std::pair<std::string, std::string>> choices);
-static Setting text(std::string id, std::string labelKey, std::string descriptionKey = {});
-
-// SettingsPage
-SettingsPage& add(Setting setting);
-SettingsPage& locale(std::string id, std::vector<Translation> entries);
-SettingsPage& onChange(SettingChanged callback);
-SettingsPage& modName(std::string key);
-Result<void> registerPage() const noexcept;
-Result<void> registerPage(const Profile& profile) const noexcept;
-Result<void> unregisterPage() const noexcept;
-Result<SettingValue> value(std::string_view settingId) const noexcept;
-using SettingValue = std::variant<bool, double, std::string>;
-using SettingChanged = std::function<void(std::string_view, const SettingValue&)>;
-struct Translation { std::string key; std::string value; };
-""",
-        """\
-// Mod のメンバーとして追加（<stdexcept> もインクルード）
-void onEnable() override {
-    const auto result = settings("demo.title")
-        .add(bedrock::sdk::Setting::toggle("enabled", "demo.enabled", true))
-        .locale("ja_JP", {{"demo.title", "デモ"}, {"demo.enabled", "有効"}})
-        .registerPage();
-    if (!result) throw std::runtime_error(result.error().message);
-}
-
-void onDisable() override {
-    const auto result = settings("demo.title").unregisterPage();
-    if (!result) throw std::runtime_error(result.error().message);
-}
-""",
-        "<code>BEDROCK_SDK_ENABLE_MOD_SETTINGS</code> を有効にし、<code>BEDROCK_GAME_VERSION</code> に対象ビルドを指定します。<code>sessionToggle</code> の永続化は呼び出し側が管理します。",
-    ),
-    "packets": (
-        "パケット受信",
-        "受信したタイトルパケットを購読したり、プレイヤー一覧をスナップショットとして取得したりします。",
-        """\
-enum class TitleType { Clear, Reset, SetTitle, SetSubtitle, ActionBar, Times,
-                       SetTitleJson, SetSubtitleJson, Unknown };
-struct TitleEvent { TitleType type{TitleType::Unknown}; std::string text; };
-
-// TitleObserver
-using Handler = std::function<void(const TitleEvent&)>;
-bool install(std::string_view selectedProfileJson, std::string_view embeddedProfileJson,
-             Handler handler, std::string& error);
-void stop() noexcept;
-
-// PacketRoster
-bool install(std::string_view selectedProfileJson, std::string_view embeddedProfileJson,
-             std::string& error);
-bool install(const bedrock::sdk::SymbolResolver& resolver, std::string_view profileJson,
-             std::string& error);
-std::shared_ptr<const std::vector<RosterPlayerEntry>> snapshotShared() const noexcept;
-void stop() noexcept;
-
-struct RosterPlayerEntry {
-    std::string name;
-    std::array<std::byte, 16> uuid{};
-    std::int64_t uniqueId{};
-    std::array<std::uint32_t, 64> face{};
-    bool hasFace{};
-};
-""",
-        """\
-#include <bedrock/sdk.hpp>
-
-namespace sdk = bedrock::sdk;
-sdk::TitleObserver titles;
-
-bool start(const sdk::Profile& profile, std::string& error) {
-    return titles.install(profile.json(), profile.json(), [](const sdk::TitleEvent& e) {
-        if (e.type == sdk::TitleType::SetTitle) sdk::Logger("Title").info(e.text);
-    }, error);
-}
-
-void stop() { titles.stop(); }
-""",
-        "<a href=\"profiles.html\">ビルドに合うプロファイル</a>が必要です。終了時は <code>stop()</code> を呼びます。",
-    ),
-    "world-render": (
-        "ワールド描画",
-        "ワールド描画の後に、線や四角形を描画します。",
-        """\
-// WorldRender
-bool install(const SymbolResolver& resolver, std::string_view profileJson, std::string& error);
-bool install(const Profile& profile, std::string& error);
-bool install(std::string_view selectedProfileJson, std::string_view embeddedProfileJson,
-             std::string& error);
-WorldRenderSubscription onPostRender(std::function<void(WorldRenderer&)> callback);
-
-// WorldRenderer
-Vector3 origin() const noexcept;
-bool drawLines(std::span<const WorldLineSegment> segments,
-               std::array<float, 4> rgba, float thickness = 1.0f) noexcept;
-bool drawNameQuad(std::array<WorldNameVertex, 4> vertices,
-                  std::array<float, 4> rgba = {1.0f, 1.0f, 1.0f, 1.0f}) noexcept;
-
-struct WorldLineSegment { Vector3 from{}; Vector3 to{}; };
-struct WorldNameVertex { Vector3 position{}; };
-""",
-        """\
-#include <bedrock/sdk.hpp>
-namespace sdk = bedrock::sdk;
-sdk::WorldRender render;
-sdk::WorldRenderSubscription subscription;
-bool start(const sdk::Profile& profile, std::string& error) {
-    if (!render.install(profile, error)) return false;
-    subscription = render.onPostRender([](sdk::WorldRenderer& renderer) {
-        const auto o = renderer.origin();
-        const sdk::WorldLineSegment line{{-o.x, 64.f - o.y, -o.z},
-                                         {1.f - o.x, 64.f - o.y, -o.z}};
-        renderer.drawLines(std::span{&line, 1}, {1.f, 0.f, 0.f, 1.f});
-    });
-    return true;
-}
-void stop() { subscription = {}; }
-""",
-        "描画はコールバック内でのみ行い、座標は <code>origin()</code> からの相対値で渡します。",
-    ),
-    "overlay": (
-        "オーバーレイ",
-        "ゲーム画面に Dear ImGui でオーバーレイを描画します。",
-        """\
-struct OverlayOptions {
-    unsigned toggleVirtualKey = 0x79;
-    bool initiallyVisible = true;
-    bool captureInput = true;
-    bool nativeCursor = true;
-};
-
-// Overlay
-bool install(void (*drawCallback)(void* userdata), void* userdata,
-             const OverlayOptions& options, std::string& error);
-void uninstall() noexcept;
-""",
-        """\
-#include <bedrock/sdk.hpp>
-#include <imgui.h>
-
-bedrock::sdk::Overlay overlay;
-
-bool start(std::string& error) {
-    bedrock::sdk::OverlayOptions options;
-    options.captureInput = false;
-    return overlay.install([](void*) {
-        if (ImGui::Begin("Hello")) ImGui::TextUnformatted("Hello!");
-        ImGui::End();
-    }, nullptr, options, error);
-}
-
-void stop() { overlay.uninstall(); }
-""",
-        "<code>BEDROCK_SDK_ENABLE_GUI</code> を有効にし、<code>bedrock::gui_overlay</code> もリンクします。破棄前に <code>uninstall()</code> を呼びます（既定の表示切替は F10）。",
+        "英字、数字、Tab、Space、F1〜F12 が使えます。コールバックを抜けた後も <code>id</code> が必要なら <code>std::string</code> にコピーします。",
     ),
     "commands": (
-        "クライアントコマンド",
-        "コマンド名・引数・ハンドラーを登録し、コマンド行を受け取ります。",
+        "コマンドを定義する",
+        "<code>CommandBuilder</code> に名前と説明を渡し、引数の並びとハンドラーを設定します。下の関数は定義を返すだけで、登録や実行は行いません。",
         """\
+// CommandBuilder
+explicit CommandBuilder(std::string name, std::string description = {});
+CommandBuilder& overload(std::vector<CommandParameter> parameters);
+CommandDefinition executes(std::function<void(const std::string&)> handler) const;
+
+// CommandParam
+static CommandParameter string(std::string name, bool optional = false);
+static CommandParameter integer(std::string name, bool optional = false);
+static CommandParameter message(std::string name, bool optional = false);
+static CommandParameter choice(std::string name, std::string enumName, bool optional = false);
+
 enum class CommandParameterType { Integer, Message, CustomEnum, PacketEnum, String };
 struct CommandParameter {
     std::string name;
@@ -398,123 +294,123 @@ struct CommandEnum {
     std::string mergedFrom;
     bool merged{};
 };
+""",
+        """\
+#include <bedrock/sdk.hpp>
+namespace sdk = bedrock::sdk;
 
-// Commands
-bool load(const std::string& profileJson, const std::vector<CommandEnum>& enums,
-          const std::vector<CommandDefinition>& commands, std::string& error);
-bool load(const Profile& profile, const std::vector<CommandEnum>& enums,
-          const std::vector<CommandDefinition>& commands, std::string& error);
-bool replace(const std::vector<CommandEnum>& enums,
-             const std::vector<CommandDefinition>& commands, std::string& error);
-bool isLoaded() const noexcept;
+sdk::CommandDefinition hello() {
+    return sdk::CommandBuilder("hello", "Say hello")
+        .overload({sdk::CommandParam::string("name", true)})
+        .executes([](const std::string&) {
+            sdk::Logger("Hello").info("Hello!");
+        });
+}
+""",
+        "コマンド名にはスラッシュを付けません。省略可能な引数は必須引数の後、残りの文章を受け取る <code>message</code> は最後に置きます。不正な定義は <code>std::invalid_argument</code> になります。",
+    ),
+    "packets": (
+        "タイトルの通知を読む",
+        "ホストから受け取った <code>TitleEvent</code> の種類を見て、通常のタイトルだけを表示用の文字列に変換します。サブタイトルや JSON 形式には別の処理が必要です。",
+        """\
+enum class TitleType { Clear, Reset, SetTitle, SetSubtitle, ActionBar, Times,
+                       SetTitleJson, SetSubtitleJson, Unknown };
+struct TitleEvent { TitleType type{TitleType::Unknown}; std::string text; };
+""",
+        """\
+#include <bedrock/sdk.hpp>
+namespace sdk = bedrock::sdk;
+
+std::string titleText(const sdk::TitleEvent& event) {
+    if (event.type != sdk::TitleType::SetTitle) return {};
+    return event.text;
+}
+""",
+        "ここで扱うのは通知後の値です。参照をコールバックの外に持ち出す代わりに、必要な文字列だけをコピーします。",
+    ),
+    "world-render": (
+        "ワールドに線を描く",
+        "描画コールバックで受け取った <code>WorldRenderer</code> に線分を渡します。下の例では描画原点から見て、X 軸方向に 1 ブロックの線を描きます。",
+        """\
+// WorldRenderer
+Vector3 origin() const noexcept;
+bool drawLines(std::span<const WorldLineSegment> segments,
+               std::array<float, 4> rgba, float thickness = 1.0f) noexcept;
+bool drawNameQuad(std::array<WorldNameVertex, 4> vertices,
+                  std::array<float, 4> rgba = {1.0f, 1.0f, 1.0f, 1.0f}) noexcept;
+
+struct WorldLineSegment { Vector3 from{}; Vector3 to{}; };
+struct WorldNameVertex { Vector3 position{}; };
+""",
+        """\
+#include <bedrock/sdk.hpp>
+namespace sdk = bedrock::sdk;
+
+bool drawAxis(sdk::WorldRenderer& renderer) {
+    const sdk::WorldLineSegment axis{{0.f, 0.f, 0.f}, {1.f, 0.f, 0.f}};
+    return renderer.drawLines(std::span{&axis, 1}, {0.f, 0.f, 1.f, 1.f});
+}
+""",
+        "描画はコールバック内に限ります。絶対座標から描くときは、各頂点から <code>origin()</code> を引いてください。",
+    ),
+    "overlay": (
+        "オーバーレイの表示設定",
+        "表示専用の画面を用意するときは、最初から表示するか、キー入力を受け付けるかを分けて決めます。例は入力を受け取らない設定です。",
+        """\
+struct OverlayOptions {
+    unsigned toggleVirtualKey = 0x79;
+    bool initiallyVisible = true;
+    bool captureInput = true;
+    bool nativeCursor = true;
+};
 """,
         """\
 #include <bedrock/sdk.hpp>
 
-namespace sdk = bedrock::sdk;
-sdk::Commands commands;
-
-bool start(const sdk::Profile& profile, std::string& error) {
-    return commands.load(profile, {}, {{"hello", "Say hello", {{}},
-        [](const std::string&) { sdk::Logger("Hello").info("Hello!"); }}}, error);
+bedrock::sdk::OverlayOptions readOnlyPanel() {
+    bedrock::sdk::OverlayOptions options;
+    options.initiallyVisible = true;
+    options.captureInput = false;
+    return options;
 }
-// 接続前に start を呼び、接続後に /hello を実行
 """,
-        "この例はサーバーのコマンド一覧を受信する接続向けです。コマンド名に <code>/</code> を付けず、利用中は <code>Commands</code> を保持します。",
+        "既定の表示切替は F10 です。設定を作るだけでは画面は表示されません。オーバーレイ対応のクライアントが必要です。",
     ),
     "profiles": (
-        "ゲームプロファイル",
-        "実行中のゲームに一致するプロファイルを開き、対応する公開 API に渡します。",
+        "ビルドの一致を確認する",
+        "ホストから受け取ったプロファイルのバージョンを、対象にしたゲームのビルド番号と比較します。異なる場合は処理を続けません。",
         """\
-enum class ProfileUpdatePolicy { EmbeddedOnly, RefreshIfNeeded, ForceRemote };
-enum class ProfileCandidatePolicy { VerifiedOnly, AllowCandidates };
-
-// Profiles
-bool open(ProfileUpdatePolicy updatePolicy, ProfileCandidatePolicy candidatePolicy, std::string& error);
-bool open(ProfileUpdatePolicy updatePolicy, std::string& error);
-Profile snapshot() const;
-
 // Profile
-const std::string& json() const noexcept;
 std::string version() const noexcept;
 """,
         """\
 #include <bedrock/sdk.hpp>
 
-namespace sdk = bedrock::sdk;
-
-bool showVersion(std::string& error) {
-    sdk::Profiles profiles;
-    if (!profiles.open(sdk::ProfileUpdatePolicy::EmbeddedOnly, error)) return false;
-    sdk::Logger("Profile").info(profiles.snapshot().version());
-    return true;
+bool matchesBuild(const bedrock::sdk::Profile& profile) {
+    return profile.version() == "1.26.70.3";
 }
 """,
-        "プロファイルはゲームのビルドと一致するものが必要です。必要な API を導入する前に取得します。",
+        "同じゲーム名でもビルド番号が違えば互換とは限りません。配布物と対象バージョンが一致するか <a href=\"../migration.html#verify\">移行チェック</a> で確認してください。",
     ),
     "client-info": (
-        "クライアント診断",
-        "FPS、ping（ミリ秒）、左右 CPS、デバイス情報を読み取ります。",
+        "フレームレートを読む",
+        "ローカルのフレームレートを、値が得られたときだけ記録します。全フレームにログを出す代わりに、必要なタイミングで読みます。",
         """\
 // Player
 double fps() const;
-PingSnapshot ping() const;
-CpsSnapshot cps() const;
-DeviceInfo device() const;
-
-// ClientInfo
-static bool install(std::string_view selectedProfileJson, std::string_view embeddedProfileJson,
-                    std::string& error);
-static void stop() noexcept;
-static bool installed() noexcept;
-static ClientMetricsSnapshot snapshot() noexcept;
-static double fps() noexcept;
-static PingSnapshot ping() noexcept;
-static CpsSnapshot cps() noexcept;
-static DeviceInfo device() noexcept;
-
-struct PingSnapshot {
-    unsigned lastMs{};
-    unsigned medianMs{};
-    unsigned samples{};
-    bool connected{};
-};
-struct CpsSnapshot { unsigned left{}; unsigned right{}; };
-struct DeviceInfo {
-    bool available{};
-    std::string platform;
-    std::string clientVersion;
-    unsigned screenWidth{};
-    unsigned screenHeight{};
-};
-struct ClientMetricsSnapshot {
-    bool fpsAvailable{};
-    double fps{};
-    double frameTimeMs{};
-    PingSnapshot ping{};
-    CpsSnapshot cps{};
-    DeviceInfo device{};
-};
 """,
         """\
 // Mod のメンバーとして追加
-void onEnable() override {
-    system().runInterval([this] {
-        if (const auto player = world().localPlayer()) {
-            const auto ping = player->ping();
-            const auto cps = player->cps();
-            bedrock::sdk::Logger("Client").info(
-                player->fps(), " FPS, ", ping.medianMs, " ms, ",
-                cps.left, "/", cps.right, " CPS, ", player->device().platform);
-        }
-    }, 20);
+void onPlayerSpawn(bedrock::sdk::Player& player) override {
+    const auto fps = player.fps();
+    if (fps > 0) bedrock::sdk::Logger("Display").info("FPS: ", fps);
 }
 """,
-        "<code>ClientHost</code> 使用時は手動導入不要です。FPS/CPS は直近 1 秒。ローカル以外・取得不可の値は 0 または空です。",
+        "FPS は直近 1 秒の値です。取得できないときの 0 は実際のフレームレートを表しません。",
     ),
     "content_log": (
-        "Creator Content Log",
-        "ゲーム標準の Creator Content Log にだけメッセージを出力します。",
+        "Creator Content Log に出力する",
+        "有効化されたことをゲーム内の Creator Content Log に残します。ファイルにも記録したい場合は <a href=\"logging.html\">Logger</a> を使います。",
         """\
 enum class LogLevel : unsigned char { Debug=0, Info=1, Warn=2, Error=3, Off=4 };
 
@@ -528,11 +424,11 @@ void onEnable() override {
     bedrock::sdk::ContentLog::write(bedrock::sdk::LogLevel::Info, "Hello", "Ready");
 }
 """,
-        "<code>available()</code> は SDK 側の出力先の有無だけを示します。ゲーム側の Content Log 設定や実際の表示は保証しません。",
+        "<code>available()</code> は SDK 側の出力先の有無を示します。メッセージが見えなければゲーム側の Creator Content Log の表示設定を確認してください。",
     ),
     "logging": (
-        "ロガー",
-        "レベル付きログを SDK の出力先に書き込みます。",
+        "ログをファイルに残す",
+        "Mod 名をタグにして、レベル付きのログを記録します。ファイルを開けた場合だけ <code>FileLogSink</code> を接続します。",
         """\
 enum class LogLevel : unsigned char { Debug=0, Info=1, Warn=2, Error=3, Off=4 };
 
@@ -566,6 +462,6 @@ void writeLog() {
     log.info("Ready");
 }
 """,
-        "<code>FileLogSink</code> は使用中の <code>Logger</code> より長く保持します。ゲーム内だけに出す場合は <a href=\"content_log.html\">Creator Content Log</a> を使います。",
+        "出力先を先に作り、<code>Logger</code> より長く保持します。連続する通知は条件や頻度を絞ってください。",
     ),
 }

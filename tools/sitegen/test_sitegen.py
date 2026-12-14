@@ -1,6 +1,8 @@
+import json
 import re
 import tempfile
 import unittest
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -27,8 +29,9 @@ class Page(HTMLParser):
         self.elements.append((tag, attrs))
         if "id" in attrs:
             self.ids.append(attrs["id"])
-        if "href" in attrs:
-            self.links.append(attrs["href"])
+        for attr in ("href", "src"):
+            if attr in attrs:
+                self.links.append(attrs[attr])
         if attrs.get("aria-current") == "page":
             self.current.append(attrs["href"])
         if tag == "main":
@@ -59,7 +62,7 @@ class SiteTest(unittest.TestCase):
 
     def test_every_api_is_linked_and_has_only_the_required_sections(self):
         home = self.out / "index.html"
-        expected = {home}
+        expected = {home, self.out / "migration.html"}
         for label, folder, pages in sitegen.GROUPS:
             section = self.out / folder / "index.html"
             expected.add(section)
@@ -87,7 +90,8 @@ class SiteTest(unittest.TestCase):
                         wanted["next"] = f"{slugs[index+1]}.html"
                     self.assertEqual(neighbors, wanted)
                     headings = (["ページ一覧", "C++ SDK とホスト"] if slug == "index"
-                                else ["概要", "シグネチャ", "最小例"] + (["注意"] if note else []))
+                                else ["最小例", "確認ポイント", "型とメソッド"])
+                    self.assertTrue(note)
                     self.assertEqual(page.headings, headings)
         self.assertEqual(set(self.pages), expected)
 
@@ -109,7 +113,14 @@ class SiteTest(unittest.TestCase):
 
     def test_output_is_static_and_safe_html(self):
         for path, page in self.pages.items():
-            self.assertNotIn("script", page.tags, path)
+            scripts = [attrs for tag, attrs in page.elements if tag == "script"]
+            prefix = "" if path.parent == self.out else "../"
+            self.assertEqual(scripts, [{"defer": None, "src": prefix + "assets/docs.js"}], path)
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?i)\son\w+\s*=\s*[\"']")
+            self.assertEqual(page.tags.count("dialog"), 1, path)
+            links = [attrs for tag, attrs in page.elements if tag == "a" and "data-terms" in attrs]
+            self.assertEqual(len(links), len(sitegen.TS) + len(sitegen.CPP))
+            self.assertTrue(all(link["data-terms"] for link in links))
             self.assertEqual(page.tags.count("h1"), 1, path)
             self.assertEqual(page.tags.count("header"), 1, path)
             self.assertEqual(page.tags.count("footer"), 1, path)
@@ -139,6 +150,62 @@ class SiteTest(unittest.TestCase):
             for block in re.findall(r'<pre[^>]+aria-label="(?:最小例|hello.cpp|CMakeLists.txt|index.ts)"[^>]*>(.*?)</pre>',
                                     source, re.S):
                 self.assertLessEqual(len(block.splitlines()), 15, page)
+
+    def test_quickstart_and_migration_use_the_shipped_modules(self):
+        home = self.out / "index.html"
+        migration = self.out / "migration.html"
+        for anchor in ("page-title", "quickstart", "ts-build", "cpp-build", "apis"):
+            self.assertIn(anchor, self.pages[home].ids)
+        for anchor in ("scriptclient", "cpp", "verify"):
+            self.assertIn(anchor, self.pages[migration].ids)
+        self.assertEqual(sitegen.module_for("World"), "@minecraft/server")
+        self.assertEqual(sitegen.module_for("Client"), "@bedrock/client")
+        self.assertEqual(sitegen.module_for("Setting"), "@bedrock/client")
+        self.assertIn("clearRun(id: TaskId): void;", sitegen.ts_signatures("System:clearRun"))
+        self.assertIn("registerSettings", sitegen.CPP["settings"][2])
+        self.assertIn("listen(changed,", sitegen.CPP["events"][3])
+        self.assertIn("CommandBuilder", sitegen.CPP["commands"][3])
+        source = home.read_text(encoding="utf-8")
+
+        def read_snippet(label):
+            block = re.search(r'<pre[^>]*aria-label="' + re.escape(label) + r'"[^>]*>(.*?)</pre>', source, re.S)
+            self.assertIsNotNone(block, label)
+            return unescape(re.sub(r"<[^>]*>", "", block[1]))
+
+        manifest = json.loads(read_snippet("manifest.json"))
+        self.assertEqual(manifest["entry"], "index.ts")
+        self.assertEqual(manifest["name"], "Hello")
+        self.assertEqual(manifest["apiVersion"], "1.0.0")
+        self.assertEqual(manifest["gameVersions"], ["1.26.70.3"])
+        self.assertIn(manifest["gameVersions"][0], read_snippet("CMakeLists.txt"))
+        self.assertEqual(read_snippet("index.ts"), sitegen.TS_FIRST.strip())
+        self.assertEqual(json.loads(read_snippet("scriptclient-package.json")),
+                         {"format": "scriptclient-mod", "version": 1})
+        for file in ("hello.cpp", "CMakeLists.txt"):
+            self.assertEqual(read_snippet(file), (sitegen.SITE / "quickstart" / file).read_text().strip())
+        for source in [sitegen.TS_FIRST, *(page[3] for page in sitegen.TS.values())]:
+            imports = re.findall(r'from "([^"]+)"', source)
+            self.assertTrue(imports)
+            self.assertTrue(set(imports).issubset(sitegen.TYPES), imports)
+        for page in self.pages:
+            html = page.read_text(encoding="utf-8")
+            self.assertNotIn("<!--", html, page)
+            self.assertEqual(html.count('class="copy"'), html.count("<pre "), page)
+
+    def test_theme_and_mobile_style_are_preserved(self):
+        style = (self.out / "assets/style.css").read_text(encoding="utf-8")
+        expected = {
+            "bg": "#f6f3ea", "panel": "#fffcf6", "glass": "#faf6ed", "ink": "#25282e",
+            "muted": "#68676a", "accent": "#a7472b", "link": "#0b57d0", "link-hover": "#0842a0",
+            "link-soft": "#e8f0fe", "outline": "#a8c7fa", "line": "#dcdacf",
+        }
+        for token, value in expected.items():
+            self.assertIn(f"--{token}: {value};", style)
+        for family in ("Space Grotesk", "Plus Jakarta Sans"):
+            self.assertIn(family, style)
+        self.assertNotIn("fit-long", style)
+        self.assertIn("white-space: pre-wrap", style)
+        self.assertIn("https://pexserver.com/", self.pages[self.out / "index.html"].links)
 
     def test_cpp_declarations_match_public_headers(self):
         # Compare the displayed declaration to its original declaration or
