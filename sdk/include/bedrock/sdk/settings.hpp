@@ -76,7 +76,11 @@ public:
     [[nodiscard]] const std::string& id() const noexcept { return modId_; }
 
 private:
-    Result<void> registerWith(const Profile* profile, std::function<void()>* cleanup = nullptr) const noexcept;
+    friend class KeyBindings;
+    // Key binding teardown must preserve the backend's typed error for retry.
+    Result<void> registerOwned(std::function<Result<void>()>& release) const noexcept;
+    Result<void> registerWith(const Profile* profile, std::function<void()>* cleanup = nullptr,
+                              std::function<Result<void>()>* release = nullptr) const noexcept;
     std::string modId_, titleKey_, modNameKey_;
     std::vector<Setting> settings_;
     std::vector<Locale> locales_;

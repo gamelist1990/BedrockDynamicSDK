@@ -153,7 +153,16 @@ Result<void> SettingsPage::registerPage(const Profile& profile) const noexcept {
     return registerWith(&profile);
 }
 
-Result<void> SettingsPage::registerWith(const Profile* profile, std::function<void()>* cleanup) const noexcept {
+Result<void> SettingsPage::registerOwned(std::function<Result<void>()>& release) const noexcept {
+    if (release) return Result<void>::error(ErrorCode::AlreadyRegistered, "page already owned");
+    std::function<Result<void>()> pending;
+    auto result = registerWith(nullptr, nullptr, &pending);
+    if (result) release = std::move(pending);
+    return result;
+}
+
+Result<void> SettingsPage::registerWith(const Profile* profile, std::function<void()>* cleanup,
+                                        std::function<Result<void>()>* release) const noexcept {
     try {
         auto state = std::make_shared<Registered>();
         state->controls.reserve(settings_.size());
@@ -221,12 +230,15 @@ Result<void> SettingsPage::registerWith(const Profile* profile, std::function<vo
         const auto snapshot = profile ? ProfileRuntimeAccess::runtime(*profile) : nullptr;
         // Allocate the cleanup and registry entry first: once the backend
         // publishes the callback, its context must remain alive.
-        if (cleanup) {
-            *cleanup = [id = modId_, weak = std::weak_ptr<Registered>(state)] {
-                if (const auto owner = weak.lock()) {
-                    if (auto removed = removeRegistration(id, owner.get()); !removed)
-                        throw std::runtime_error(removed.error().message);
-                }
+        if (cleanup || release) {
+            auto remove = [id = modId_, weak = std::weak_ptr<Registered>(state)] {
+                if (const auto owner = weak.lock()) return removeRegistration(id, owner.get());
+                return Result<void>::ok();
+            };
+            if (release) *release = std::move(remove);
+            else *cleanup = [remove = std::move(remove)] {
+                if (auto removed = remove(); !removed)
+                    throw std::runtime_error(removed.error().message);
             };
         }
         {
