@@ -9,7 +9,8 @@
 #include <filesystem>
 
 namespace dynamic_client {
-void registerSettings(const bedrock::sdk::Mod& mod, bedrock::sdk::Logger& logger);
+bedrock::sdk::SettingsPage makeSettings(const bedrock::sdk::Mod& mod);
+void restoreSettings(const bedrock::sdk::SettingsPage& page, bedrock::sdk::Logger& logger);
 void registerKeybinds(bedrock::sdk::Mod& mod);
 unsigned boundKey(std::string_view action, bedrock::sdk::Key defaultKey);
 void startZoom(const bedrock::sdk::Profile& profile, const bedrock::sdk::SymbolResolver& resolver, bedrock::sdk::Logger& logger);

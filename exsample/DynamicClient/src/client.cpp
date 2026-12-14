@@ -23,13 +23,13 @@ public:
 private:
     void onEnable() override {
         logger.info("[ContentLogSmoke] DynamicClient onEnable: SDK logger -> vanilla Content Log");
-        dynamic_client::registerSettings(*this, logger);
+        const auto page = dynamic_client::makeSettings(*this);
+        if (const auto registered = registerSettings(page); registered)
+            dynamic_client::restoreSettings(page, logger);
+        else
+            logger.error("Stage A settings registration failed: ", registered.error().message);
         dynamic_client::registerKeybinds(*this);
-    }
-
-    void onDisable() override {
-        const auto removed = settings("title").unregisterPage();
-        if (!removed) throw std::runtime_error(removed.error().message);
+        system().run([] { logger.info("SDK native tick active"); });
     }
 
     void onPlayerSpawn(bedrock::sdk::Player& player) override {
@@ -43,15 +43,6 @@ private:
         else if (action == "tablist") dynamic_client::onTabListKeybind(pressed);
         else if (action == "freecam") dynamic_client::onFreecamKeybind(pressed);
     }
-
-    void onUpdate() override {
-        if (!firstTick_) {
-            firstTick_ = true;
-            logger.info("SDK native tick active");
-        }
-    }
-
-    bool firstTick_{};
 };
 
 DynamicClientMod& clientMod() {

@@ -3,7 +3,8 @@
 #include <bedrock/sdk/profiles.hpp>
 #include <bedrock/sdk/title_packets.hpp>
 #include <bedrock/sdk/world_access.hpp>
-#include "speed_builder/config.hpp"
+#include <bedrock/sdk/scope.hpp>
+#include "speed_builder/config_updates.hpp"
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -17,6 +18,7 @@
 #include <iterator>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <thread>
 #if !defined(_MSC_VER) || _ITERATOR_DEBUG_LEVEL != 0
 #error SpeedBuilder requires MSVC Release STL ABI.
@@ -430,7 +432,18 @@ std::filesystem::path directory(){PWSTR path{};if(FAILED(SHGetKnownFolderPath(FO
     auto dir=std::filesystem::path(path)/L"PEXData"/L"SpeedBuilder";CoTaskMemFree(path);return dir;}
 void worker(const std::filesystem::path& dir){
     std::ofstream file(dir/L"SpeedBuilder.log",std::ios::trunc);file<<"SpeedBuilder "<<gameVersion<<"; mode="<<(titleOnlyMode?"title observer; automatic placement unavailable":"native builder")<<"\n";
-    const auto path=dir/L"config.json";auto modified=std::filesystem::last_write_time(path);auto nextReload=Clock::now();auto nextDiagnostics=Clock::now();
+    const auto path = dir / L"config.json";
+    std::optional<std::filesystem::file_time_type> modified;
+    auto nextReload = Clock::now();
+    auto nextDiagnostics = Clock::now();
+
+    sb::ConfigUpdates updates(*config.load());
+    bedrock::sdk::Scope lifetime;
+    lifetime.listen(updates.changed, [&file](const sb::ConfigUpdates::Snapshot& snapshot) {
+        config.store(snapshot);
+        ++configRevision;
+        file << "config changed; apply on client tick\n";
+    });
     while(!stopped.load()){
         if(titleOnlyMode){
             std::deque<TitleCopy> updates;{std::lock_guard lock(titleMutex);updates.swap(titles);titleQueued.fetch_sub(static_cast<unsigned>(updates.size()));}
@@ -448,8 +461,25 @@ void worker(const std::filesystem::path& dir){
         for(const auto& line:batch)file<<line<<'\n';if(!batch.empty())file.flush();
         if(auto lost=lostTitles.exchange(0))file<<"title mailbox dropped="<<lost<<"; cancel current round if title was missed\n";
         if(auto lost=lostLogs.exchange(0))file<<"log queue dropped="<<lost<<'\n';
-        if(Clock::now()>=nextReload){nextReload=Clock::now()+std::chrono::milliseconds(500);std::error_code ec;const auto current=std::filesystem::last_write_time(path,ec);
-            if(!ec&&current!=modified){modified=current;try{std::ifstream in(path);std::string text((std::istreambuf_iterator<char>(in)),{});auto next=std::make_shared<const sb::Config>(sb::parseConfig(text));if(sb::configJson(*next)!=sb::configJson(*config.load())){config.store(std::move(next));++configRevision;file<<"config changed; apply on client tick\n";}}catch(const std::exception& e){file<<"config rejected: "<<e.what()<<'\n';}}}
+        if (Clock::now() >= nextReload) {
+            nextReload = Clock::now() + std::chrono::milliseconds(500);
+            std::error_code ec;
+            const auto current = std::filesystem::last_write_time(path, ec);
+            if (!ec && modified != current) {
+                // Read once on startup as well: a user may have saved while
+                // the client was starting. Retry transient file-open errors.
+                try {
+                    std::ifstream in(path);
+                    if (in) {
+                        std::string text((std::istreambuf_iterator<char>(in)), {});
+                        modified = current;
+                        updates.update(text);
+                    }
+                } catch (const std::exception& error) {
+                    file << "config rejected: " << error.what() << '\n';
+                }
+            }
+        }
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
 }

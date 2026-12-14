@@ -10,7 +10,6 @@ int main() {
             transitions.push_back(down);
             return true;
         });
-        // No listeners() in sdk::Events - drop this assertion
         InputFrameEvent frame{true,true,true,false,false};
         events.publish(frame);
         assert((transitions == std::vector<bool>{true}));
@@ -61,8 +60,23 @@ int main() {
     // Destructor releases, so last transition should be false (release)
     assert(!transitions.back());
 
-    // No listeners() in sdk::Events - drop this assertion
-    // assert(events.listeners<InputFrameEvent>() == 0);
+    // A new frame after destruction must not reach the previous feature.
+    const auto released = transitions.size();
+    events.publish(InputFrameEvent{true, true, true, false, false});
+    assert(transitions.size() == released);
+
+    // Even if releasing the key publishes synchronously, the listener is gone.
+    unsigned sends{};
+    {
+        AutoSprintFeature reentrant(events, [&](bool down) {
+            ++sends;
+            if (!down) events.publish(InputFrameEvent{true, true, true, false, false});
+            return true;
+        });
+        events.publish(InputFrameEvent{true, true, true, false, false});
+        assert(reentrant.ownsSprint());
+    }
+    assert(sends == 2);
 
     AutoSprintFeature failed(events, [](bool down) { return !down; });
     events.publish(InputFrameEvent{true,true,true,false,false});
