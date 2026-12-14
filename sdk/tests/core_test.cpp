@@ -31,7 +31,9 @@ using namespace bedrock::sdk;
 
 void testScope() {
     int canceled = 0;
-    Subscription once([&] {
+    // Separate initialization from capture for MSVC.
+    Subscription once;
+    once = Subscription([&] {
         ++canceled;
         once.reset();
         throw std::runtime_error("failed cancellation");
