@@ -138,6 +138,23 @@ if [ "$STAGE_B" = 1 ]; then
       exit 1
     fi
   done
+  # Keep local customizations intact, but don't publish them as the SDK sample.
+  staged="dist/$LATEST/mods/EffectFake"
+  if [[ -L $staged || ( -e $staged && ! -d $staged ) ]]; then
+    echo "Unexpected sample destination: $staged" >&2
+    exit 1
+  fi
+  if [ -d "$staged" ]; then
+    while IFS= read -r -d '' path; do
+      case "${path#"$staged"/}" in
+        src) [[ -d $path && ! -L $path ]] && continue ;;
+        manifest.json|README.md|tsconfig.json|src/index.ts)
+          [[ -f $path && ! -L $path ]] && continue ;;
+      esac
+      echo "Unexpected file in staged EffectFake example; move $staged aside before rebuilding: $path" >&2
+      exit 1
+    done < <(find "$staged" -mindepth 1 -print0)
+  fi
   cmake -E rm -rf dist/sdk/ts
   for path in "${ts_files[@]}"; do
     mkdir -p "dist/sdk/ts/$(dirname "$path")"
@@ -148,7 +165,6 @@ if [ "$STAGE_B" = 1 ]; then
   # The golden fixture deliberately targets an old game version. Ship the
   # maintained sample instead, without any local node_modules or build files.
   sample=exsample/ScriptClient/examples/EffectFake
-  staged="dist/$LATEST/mods/EffectFake"
   mkdir -p "$staged/src"
   cp "$sample/manifest.json" "$sample/README.md" "$staged/"
   cp "$sample/src/index.ts" "$staged/src/"
