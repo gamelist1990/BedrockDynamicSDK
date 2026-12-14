@@ -48,7 +48,9 @@ UTF-8 BOMに対応します。従来の `command/` の結果は `result/command/
 
 `result/commands/keyboard.result.json` に処理結果とHookの観測値を記録します。
 実際にゲームが対象処理を呼ぶと観測数が増えます。直近128イベントを保持し、
-それ以前も `events.jsonl` に残します。完了は操作の完了を示し、実機検証の自動完了ではありません。
+イベントは別途 `events.jsonl` に追記し、64 MiB に達した後の次の追記で
+`events.jsonl.1` に退避します。保持するのは直前の1世代だけです。退避できない場合は
+現在のログを消さずに書き込みエラーを返します。完了は操作の完了を示し、実機検証の自動完了ではありません。
 
 追加する関数の `symbols`、scan、read、旧定義からのportは、同梱の **checksig-jobs.md** を参照してください。
 リポジトリでは [調査JSONの説明](../../docs/checksig-jobs.md) を開けます。

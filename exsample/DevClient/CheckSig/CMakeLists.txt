@@ -31,6 +31,7 @@ if(WIN32)
     configure_file(src/checksig_catalog.hpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/checksig_catalog.hpp" @ONLY)
     add_library(CheckSig SHARED src/check_sig.cpp)
     target_include_directories(CheckSig PRIVATE
+        "${CHECKSIG_SDK_ROOT}/sdk/include"
         "${CMAKE_CURRENT_BINARY_DIR}/generated"
         "${CHECKSIG_SDK_ROOT}/third_party/minhook-vendor/src/hde")
     target_link_libraries(CheckSig PRIVATE
@@ -46,9 +47,13 @@ else()
     message(STATUS "CheckSig is an in-process Windows x64 diagnostic mod; no target on this platform")
 endif()
 
-option(CHECKSIG_BUILD_TESTS "Build CheckSig input and DLL smoke tests" OFF)
+option(CHECKSIG_BUILD_TESTS "Build CheckSig reporting, input and DLL smoke tests" OFF)
 if(CHECKSIG_BUILD_TESTS)
     enable_testing()
+    add_executable(CheckSigReportingTest tests/reporting_test.cpp)
+    target_include_directories(CheckSigReportingTest PRIVATE
+        src "${CHECKSIG_SDK_ROOT}/sdk/include" "${CHECKSIG_SDK_ROOT}/third_party")
+    add_test(NAME CheckSigReporting COMMAND CheckSigReportingTest)
     add_executable(CheckSigCoreTest tests/core_test.cpp)
     target_include_directories(CheckSigCoreTest PRIVATE src "${CHECKSIG_SDK_ROOT}/third_party" "${CHECKSIG_SDK_ROOT}/internal/include")
     add_test(NAME CheckSigCore COMMAND CheckSigCoreTest "${CHECKSIG_SDK_ROOT}")

@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 #include <hde64.h>
 #include "check_sig_core.hpp"
+#include "reporting.hpp"
 #include "checksig_support.hpp"
 #include "checksig_catalog.hpp"
 #include <functional>
@@ -987,45 +988,25 @@ private:
 
     void writeEvent(const std::string& type, json data) {
         std::lock_guard lock(fileMutex_);
-        fs::create_directories(output_);
         data["time_utc"] = timestampUtc();
         data["type"] = type;
-        // Cap events.jsonl: a long-running session once grew it to 25 GB
-        // (repeated candidate-list events at ~0.6 MB/s). Rotate at 64 MiB,
-        // keeping one previous generation.
-        {
-            const fs::path eventsPath = output_ / L"events.jsonl";
-            std::error_code ec;
-            if (fs::file_size(eventsPath, ec) >= 64u * 1024u * 1024u) {
-                fs::rename(eventsPath, output_ / L"events.jsonl.1", ec);
-                if (ec) fs::resize_file(eventsPath, 0, ec);
-            }
-        }
-        std::ofstream out(output_ / L"events.jsonl", std::ios::binary | std::ios::app);
-        out << data.dump() << '\n';
-        if (!out) throw std::runtime_error("could not append events.jsonl");
+        const auto result = checksig::reporting::appendEvent(output_, data);
+        if (!result) throw std::runtime_error(result.error().message);
+
         std::string job = currentJob_;
         if (job.empty() && data.contains("symbol")) {
             const auto owner = hookJobs_.find(data.at("symbol").get<std::string>());
             if (owner != hookJobs_.end()) job = owner->second;
         }
         if (!job.empty() && jobResults_.contains(job)) {
-            auto& report = jobResults_.at(job);
-            auto& events = report["events"];
-            if (events.size() >= 128) { events.erase(events.begin()); report["older_events_in_events_jsonl"] = true; }
-            events.push_back(data);
-            report["updated_utc"] = data["time_utc"];
+            checksig::reporting::retainEvent(jobResults_.at(job), std::move(data));
             if (currentJob_.empty()) saveJob(job);
         }
     }
 
     void writeStatus(std::string_view state, std::string_view error = {}) {
-        json status = {
-            {"schema", 1}, {"tool", "CheckSig"}, {"checksig_features_revision",5}, {"state", state},
-            {"pid", GetCurrentProcessId()}, {"time_utc", timestampUtc()}
-        };
+        auto status = checksig::reporting::statusHeader(state, GetCurrentProcessId(), timestampUtc(), error);
         if (image_) status["identity"] = moduleIdentityJson(*image_, identity_);
-        if (!error.empty()) status["error"] = error;
         status["input_directories"] = {pathUtf8(command_), pathUtf8(commands_)};
         status["remaining_work_report"]=pathUtf8(output_/L"result"/L"remaining-work.json");
         status["detect_report"] = pathUtf8(output_ / L"detect" / L"result.txt");
