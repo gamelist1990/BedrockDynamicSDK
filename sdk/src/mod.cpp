@@ -28,15 +28,11 @@ Scope& Mod::registrations() {
 Result<void> Mod::registerSettings(const SettingsPage& page) {
     if (state_ != State::Enabling && !enabled())
         return Result<void>::error(ErrorCode::Invalid, "Mod is not enabling or enabled");
-    // Allocate before registration. Once registered, even a vector allocation
-    // failure will destroy the owning Subscription and unregister this page.
-    std::function<void()> unregister = [page] {
-        if (auto removed = page.unregisterPage(); !removed)
-            throw std::runtime_error(removed.error().message);
-    };
-    auto result = page.registerPage();
-    if (result) own(Subscription{std::move(unregister)});
-    return result;
+    auto registration = page.registerScoped();
+    if (!registration)
+        return Result<void>::error(registration.error().code, registration.error().message);
+    own(std::move(registration).value());
+    return Result<void>::ok();
 }
 
 Result<void> Mod::enable() {

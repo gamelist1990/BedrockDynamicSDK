@@ -22,6 +22,9 @@ struct KeyBindings::State {
     std::mutex mutex;
     Bindings bindings;
     std::optional<Declarations> beforeEnable;
+    // Release this registration only, never a newer page reusing the same id.
+    // Retain the retryable handle until the backend confirms removal.
+    std::function<Result<void>()> releasePage;
     std::uint64_t generation{};
 };
 
@@ -29,11 +32,11 @@ KeyBindings::KeyBindings(std::string modId)
     : state_(std::make_shared<State>()), page_(modId + "-keybinds", modId) {}
 
 KeyBindings::~KeyBindings() {
-    if (connected_) (void)disconnect();
+    if (state_->releasePage) (void)disconnect();
 }
 
 Result<void> KeyBindings::add(std::string id, std::string labelKey, Key defaultKey) {
-    if (connected_) return Result<void>::error(ErrorCode::Invalid, "declare keybinds before enabling");
+    if (state_->releasePage) return Result<void>::error(ErrorCode::Invalid, "declare keybinds before enabling");
     if (!bedrock::detail::oreui_settings::impl::validModKey(static_cast<unsigned>(defaultKey)) ||
         id.empty() || labelKey.empty())
         return Result<void>::error(ErrorCode::Invalid, "invalid keybind definition");
@@ -47,7 +50,7 @@ Result<void> KeyBindings::add(std::string id, std::string labelKey, Key defaultK
 }
 
 void KeyBindings::locale(std::string id, std::vector<Translation> entries) {
-    if (!connected_) page_.locale(std::move(id), std::move(entries));
+    if (!state_->releasePage) page_.locale(std::move(id), std::move(entries));
 }
 
 std::optional<Key> KeyBindings::key(std::string_view id) const {
@@ -59,7 +62,7 @@ std::optional<Key> KeyBindings::key(std::string_view id) const {
 
 void KeyBindings::beginSession() {
     // Never duplicate an old page if the backend previously failed to detach.
-    if (connected_) {
+    if (state_->releasePage) {
         if (auto result = disconnect(); !result)
             throw std::runtime_error(result.error().message);
     }
@@ -70,7 +73,7 @@ void KeyBindings::beginSession() {
 }
 
 Result<void> KeyBindings::connect() {
-    if (state_->bindings.empty() || connected_) return Result<void>::ok();
+    if (state_->bindings.empty() || state_->releasePage) return Result<void>::ok();
     page_.onChange([weak = std::weak_ptr<State>(state_), generation = state_->generation](
                        std::string_view id, const SettingValue& value) {
         if (const auto state = weak.lock()) {
@@ -81,9 +84,8 @@ Result<void> KeyBindings::connect() {
             binding->second = {static_cast<Key>(static_cast<unsigned>(std::get<double>(value))), false, true};
         }
     });
-    auto result = page_.registerPage();
+    auto result = page_.registerOwned(state_->releasePage);
     if (!result) return result;
-    connected_ = true;
     for (auto& [id, binding] : state_->bindings) {
         const auto value = page_.value(id);
         if (!value) {
@@ -97,10 +99,10 @@ Result<void> KeyBindings::connect() {
 }
 
 Result<void> KeyBindings::disconnect() {
-    if (connected_) {
-        auto result = page_.unregisterPage();
+    if (state_->releasePage) {
+        auto result = state_->releasePage();
         if (!result) return result;
-        connected_ = false;
+        state_->releasePage = {};
     }
     std::lock_guard lock(state_->mutex);
     if (auto& original = state_->beforeEnable) {
