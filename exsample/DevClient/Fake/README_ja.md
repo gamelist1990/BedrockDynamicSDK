@@ -4,6 +4,13 @@
 `/me メッセージ`、`CommandOriginData.type` を **AutomationPlayer = 5** として送ります。
 通常のコマンドはそのままゲームへ渡します。
 
+## メッセージ検証とログ
+
+通常メッセージの長さ・改行・NUL の検査は [fake_message.hpp](include/fake_message.hpp) の `sdk::Result` に集約しています。
+[diagnostics.hpp](include/diagnostics.hpp) はワーカーが `sdk::Scope` を閉じるときにも残った行を保存します。
+待ち行列は 256 件で、あふれた分は `diagnostics dropped=N` として次の書き込みに残ります。
+`fake_application_test` は検証とログだけを対象にし、ゲームや通信処理を起動しません。
+
 ## 入手・起動
 
 1. バージョン別リリースから **Fake-1.26.60.5-windows-x64.zip** を取得します。個別ビルドはCIの **Build DLLs and releases** でversionとmods=Fakeを指定します。
