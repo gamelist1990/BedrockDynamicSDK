@@ -12,19 +12,15 @@
 #include <bedrock/native/packet_sender.hpp>
 #include <bedrock/detail/native_profile_functions.hpp>
 #include <bedrock/runtime/hook_runtime.h>
-#include <knownfolders.h>
-#include <shlobj.h>
+#include <ProbeSupport/windows_host.hpp>
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <cstring>
-#include <deque>
-#include <filesystem>
-#include <fstream>
 #include <mutex>
 #include <set>
 #include <string>
-#include <thread>
 
 namespace {
 constexpr std::uint32_t kItemStackRequestId = 147;
@@ -63,57 +59,18 @@ std::string hexDump(const std::byte* data, std::size_t size, std::uintptr_t base
     return out;
 }
 
-class StackProbeMod {
-  public:
-    std::atomic<unsigned> status{};
-    void signalStop() noexcept { stopped_ = true; }
+class StackProbeMod : public probe::Session {
+public:
+    StackProbeMod() : probe::Session(probe::stack) {}
+
     void run() noexcept {
-        status = 1;
-        try {
-            PWSTR path{};
-            if (FAILED(SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &path)))
-                throw std::runtime_error("Documents directory unavailable");
-            const auto directory = std::filesystem::path(path) / L"PEXData" / L"StackProbe";
-            CoTaskMemFree(path);
-            std::filesystem::create_directories(directory);
-            std::ofstream log(directory / L"StackProbe.log", std::ios::trunc);
-            if (!log) throw std::runtime_error("could not open StackProbe.log");
-            initialize();
-            while (!stopped_) {
-                flush(log);
-                std::this_thread::sleep_for(std::chrono::milliseconds{100});
-            }
+        runSession([this](const auto&) { initialize(); }, [this] {
             if (sendToken_) { BDS_HookUnsubscribe(sendToken_); sendToken_ = nullptr; }
             hooks_.reset();
-            flush(log);
-            status = 3;
-        } catch (const std::exception& error) {
-            note(std::string("startup failed: ") + error.what());
-            status = 4;
-            try {
-                const auto* home = _wgetenv(L"USERPROFILE");
-                if (home) {
-                    auto directory = std::filesystem::path(home) / L"Documents" / L"PEXData" / L"StackProbe";
-                    std::filesystem::create_directories(directory);
-                    std::ofstream log(directory / L"StackProbe.log", std::ios::app);
-                    flush(log);
-                }
-            } catch (...) {}
-        } catch (...) { status = 4; }
+        });
     }
 
-  private:
-    void note(std::string value) {
-        OutputDebugStringA(("[StackProbe] " + value + "\n").c_str());
-        std::lock_guard lock(logMutex_);
-        if (logs_.size() < 512) logs_.push_back(std::move(value));
-    }
-    void flush(std::ostream& log) {
-        std::deque<std::string> batch;
-        { std::lock_guard lock(logMutex_); batch.swap(logs_); }
-        for (const auto& value : batch) log << value << '\n';
-        if (!batch.empty()) log.flush();
-    }
+private:
     void initialize() {
         bedrock::ProfileManager profiles;
         std::string error;
@@ -256,7 +213,6 @@ class StackProbeMod {
     bedrock::NativePacketSender senderLayout_;
     std::unique_ptr<bedrock::GameHooks> hooks_;
     std::atomic<void*> client_{}, level_{}, sender_{};
-    std::atomic<bool> stopped_{};
     std::atomic<unsigned> dumpCount_{};
     std::uintptr_t base_{};
     void* sendTarget_{};
@@ -264,8 +220,6 @@ class StackProbeMod {
     bool resolveNote_{};
     std::mutex seenMutex_;
     std::set<int> seenIds_;
-    std::mutex logMutex_;
-    std::deque<std::string> logs_;
 };
 std::atomic<StackProbeMod*> mod{};
 std::atomic<unsigned> initialStatus{};
@@ -288,7 +242,7 @@ DWORD WINAPI start(void*) {
 } // namespace
 extern "C" __declspec(dllexport) unsigned StackProbe_GetStatus() {
     auto* instance = mod.load();
-    return instance ? instance->status.load() : initialStatus.load();
+    return instance ? instance->status() : initialStatus.load();
 }
 extern "C" __declspec(dllexport) void StackProbe_Stop() {
     stopRequested = true;

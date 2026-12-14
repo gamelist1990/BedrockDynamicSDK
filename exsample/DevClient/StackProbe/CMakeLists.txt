@@ -12,7 +12,8 @@ FetchContent_Declare(bedrock_sdk GIT_REPOSITORY https://github.com/gamelist1990/
     GIT_TAG ${BEDROCK_SDK_REF} GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(bedrock_sdk)
 add_library(BedrockStackProbe SHARED src/stack_probe.cpp)
-target_include_directories(BedrockStackProbe PRIVATE include)
+target_include_directories(BedrockStackProbe PRIVATE include
+    "${CMAKE_CURRENT_SOURCE_DIR}/.." "${bedrock_sdk_SOURCE_DIR}/exsample/DevClient")
 target_link_libraries(BedrockStackProbe PRIVATE bedrock::sdk bedrock::game_hooks shell32 ole32 bcrypt)
 bedrock_enable_hook_runtime(BedrockStackProbe)
 target_compile_definitions(BedrockStackProbe PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)

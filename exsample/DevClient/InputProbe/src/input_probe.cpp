@@ -18,20 +18,13 @@
 #include <bedrock/profiles/profile_manager.hpp>
 #include <bedrock/profiles/profile_json.hpp>
 #include <bedrock/runtime/hook_runtime.h>
-#include <knownfolders.h>
-#include <shlobj.h>
+#include <ProbeSupport/windows_host.hpp>
 
 #include <array>
 #include <atomic>
-#include <chrono>
 #include <cmath>
 #include <cstdio>
-#include <deque>
-#include <filesystem>
-#include <fstream>
-#include <mutex>
 #include <string>
-#include <thread>
 
 namespace {
 
@@ -42,56 +35,17 @@ bool readRaw(void* p, std::size_t at, void* dst, std::size_t size) noexcept {
     } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
 
-class InputProbeMod {
+class InputProbeMod : public probe::Session {
 public:
-    std::atomic<unsigned> status{0};
-    void stop() { stopped_ = true; }
-    void run() {
-        status = 1;
-        try {
-            const auto dir = directory();
-            std::filesystem::create_directories(dir);
-            initialize();
-            status = 2;
-            std::ofstream out(dir / L"InputProbe.log", std::ios::trunc);
-            while (!stopped_.load()) {
-                flush(out);
-                std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            }
-            flush(out);
-            status = 3;
-        } catch (const std::exception& error) {
-            status = 4;
-            try {
-                const auto dir = directory();
-                std::filesystem::create_directories(dir);
-                std::ofstream out(dir / L"InputProbe.log", std::ios::app);
-                flush(out);
-                out << "startup failed: " << error.what() << '\n';
-            } catch (...) {
-            }
-        }
+    InputProbeMod() : probe::Session(probe::input) {}
+
+    void run() noexcept {
+        runSession(
+            [this](const auto&) { initialize(); },
+            [] {});
     }
 
 private:
-    static std::filesystem::path directory() {
-        PWSTR path{};
-        if (FAILED(SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &path)))
-            throw std::runtime_error("Documents unavailable");
-        const auto documents = std::filesystem::path(path);
-        CoTaskMemFree(path);
-        return documents / L"PEXData" / L"InputProbe";
-    }
-    void note(std::string text) {
-        std::lock_guard lock(logMutex_);
-        if (logs_.size() < 512) logs_.push_back(std::move(text));
-    }
-    void flush(std::ostream& out) {
-        std::deque<std::string> batch;
-        { std::lock_guard lock(logMutex_); batch.swap(logs_); }
-        for (const auto& line : batch) out << line << '\n';
-        if (!batch.empty()) out.flush();
-    }
     void initialize() {
         bedrock::ProfileManager profiles;
         const bedrock::ProfileRequirements required{
@@ -242,15 +196,12 @@ private:
     std::unique_ptr<bedrock::GameHooks> hooks_;
     std::atomic<void*> client_{};
     std::atomic<std::uint64_t> epoch_{1};
-    std::atomic<bool> stopped_{};
     std::uint32_t hash_{};
     std::size_t size_{100};
     std::uint64_t ticks_{};
     std::uint32_t lastFlags_{0xFFFFFFFF};
     float lastLeft_{1e9f}, lastForward_{1e9f};
     std::array<unsigned char, 100> lastRaw_{};
-    std::mutex logMutex_;
-    std::deque<std::string> logs_;
 };
 
 InputProbeMod mod;
@@ -264,8 +215,8 @@ DWORD WINAPI start(void*) {
 }
 } // namespace
 
-extern "C" __declspec(dllexport) unsigned InputProbe_GetStatus() { return mod.status.load(); }
-extern "C" __declspec(dllexport) void InputProbe_Stop() { mod.stop(); }
+extern "C" __declspec(dllexport) unsigned InputProbe_GetStatus() { return mod.status(); }
+extern "C" __declspec(dllexport) void InputProbe_Stop() { mod.signalStop(); }
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(instance);

@@ -11,18 +11,12 @@
 #include <bedrock/profiles/profile_json.hpp>
 #include <bedrock/detail/native_world_access.hpp>
 #include <bedrock/runtime/hook_runtime.h>
-#include <knownfolders.h>
-#include <shlobj.h>
+#include <ProbeSupport/windows_host.hpp>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <deque>
-#include <filesystem>
-#include <fstream>
-#include <mutex>
 #include <string>
-#include <thread>
 
 namespace {
 using bedrock::world_native::Bindings;
@@ -46,56 +40,17 @@ bool looksIdentifier(const std::string& s) {
     return true;
 }
 
-class BlockProbeMod {
-  public:
-    std::atomic<unsigned> status{};
-    void signalStop() noexcept { stopped_ = true; }
+class BlockProbeMod : public probe::Session {
+public:
+    BlockProbeMod() : probe::Session(probe::block) {}
+
     void run() noexcept {
-        status = 1;
-        try {
-            PWSTR path{};
-            if (FAILED(SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &path)))
-                throw std::runtime_error("Documents directory unavailable");
-            const auto directory = std::filesystem::path(path) / L"PEXData" / L"BlockProbe";
-            CoTaskMemFree(path);
-            std::filesystem::create_directories(directory);
-            std::ofstream log(directory / L"BlockProbe.log", std::ios::trunc);
-            if (!log) throw std::runtime_error("could not open BlockProbe.log");
-            initialize();
-            while (!stopped_) {
-                flush(log);
-                std::this_thread::sleep_for(std::chrono::milliseconds{100});
-            }
+        runSession([this](const auto&) { initialize(); }, [this] {
             hooks_.reset();
-            flush(log);
-            status = 3;
-        } catch (const std::exception& error) {
-            note(std::string("startup failed: ") + error.what());
-            status = 4;
-            try {
-                const auto* home = _wgetenv(L"USERPROFILE");
-                if (home) {
-                    auto directory = std::filesystem::path(home) / L"Documents" / L"PEXData" / L"BlockProbe";
-                    std::filesystem::create_directories(directory);
-                    std::ofstream log(directory / L"BlockProbe.log", std::ios::app);
-                    flush(log);
-                }
-            } catch (...) {}
-        } catch (...) { status = 4; }
+        });
     }
 
-  private:
-    void note(std::string value) {
-        OutputDebugStringA(("[BlockProbe] " + value + "\n").c_str());
-        std::lock_guard lock(logMutex_);
-        if (logs_.size() < 1024) logs_.push_back(std::move(value));
-    }
-    void flush(std::ostream& log) {
-        std::deque<std::string> batch;
-        { std::lock_guard lock(logMutex_); batch.swap(logs_); }
-        for (const auto& value : batch) log << value << '\n';
-        if (!batch.empty()) log.flush();
-    }
+private:
     void initialize() {
         bedrock::ProfileManager profiles;
         std::string error;
@@ -200,10 +155,7 @@ class BlockProbeMod {
     bedrock::detail::HookDispatch game_;
     std::unique_ptr<bedrock::GameHooks> hooks_;
     std::atomic<void*> client_{};
-    std::atomic<bool> stopped_{};
     bool probed_{};
-    std::mutex logMutex_;
-    std::deque<std::string> logs_;
 };
 std::atomic<BlockProbeMod*> mod{};
 std::atomic<unsigned> initialStatus{};
@@ -226,7 +178,7 @@ DWORD WINAPI start(void*) {
 } // namespace
 extern "C" __declspec(dllexport) unsigned BlockProbe_GetStatus() {
     auto* instance = mod.load();
-    return instance ? instance->status.load() : initialStatus.load();
+    return instance ? instance->status() : initialStatus.load();
 }
 extern "C" __declspec(dllexport) void BlockProbe_Stop() {
     stopRequested = true;
