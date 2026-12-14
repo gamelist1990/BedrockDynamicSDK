@@ -25,7 +25,7 @@ else()
 endif()
 set(vanilla_generator "${CMAKE_CURRENT_SOURCE_DIR}/../tools/vanilla_data.py")
 set(ts_sdk_generator "${CMAKE_CURRENT_SOURCE_DIR}/../tools/generate_ts_sdk.py")
-set(ts_sdk_runtime "${CMAKE_CURRENT_SOURCE_DIR}/ts/node_modules/@bedrock/sdk/index.js")
+set(ts_sdk_runtime "${CMAKE_CURRENT_SOURCE_DIR}/../exsample/ScriptClient/core/bindings.js")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     ${BEDROCK_DATA_INPUTS} "${vanilla_generator}" "${ts_sdk_generator}" "${ts_sdk_runtime}")
 execute_process(

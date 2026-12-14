@@ -126,15 +126,23 @@ if [ "$STAGE_B" = 1 ]; then
   echo "=== ScriptClient (Stage B plugin host) ==="
   build_one ScriptClient exsample/ScriptClient "$LATEST"
 
-  # Stage B requires the generated API packages, including the Script API aliases.
-  for package in @bedrock/sdk @bedrock/vanilla-data @minecraft/server @minecraft/server-net; do
-    if [ ! -f "sdk/ts/node_modules/$package/index.d.ts" ]; then
-      echo "Missing generated TypeScript package: $package" >&2
+  # Ship only the supported public types, not stale modules from a local checkout.
+  ts_files=(tsconfig.base.json)
+  for package in @bedrock/client @bedrock/vanilla-data @minecraft/server @minecraft/server-net; do
+    ts_files+=("node_modules/$package/index.d.ts" "node_modules/$package/package.json")
+  done
+  ts_files+=("node_modules/@bedrock/vanilla-data/index.js")
+  for path in "${ts_files[@]}"; do
+    if [ ! -f "sdk/ts/$path" ]; then
+      echo "Missing generated TypeScript file: $path" >&2
       exit 1
     fi
   done
   cmake -E rm -rf dist/sdk/ts
-  cp -R sdk/ts dist/sdk/
+  for path in "${ts_files[@]}"; do
+    mkdir -p "dist/sdk/ts/$(dirname "$path")"
+    cp -- "sdk/ts/$path" "dist/sdk/ts/$path"
+  done
   echo "staged TypeScript SDK packages: dist/sdk/ts/node_modules/{@bedrock,@minecraft}"
 
   # The golden fixture deliberately targets an old game version. Ship the

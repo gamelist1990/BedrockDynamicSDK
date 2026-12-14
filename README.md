@@ -51,9 +51,9 @@ world.afterEvents.playerSpawn.subscribe(({ player }) => {
 ```
 
 `@minecraft/server` は ScriptClient が提供するクライアント向けのサブセットです。
-サーバー全体を操作する API ではありません。独自の設定やキーバインドには従来どおり
-`@bedrock/sdk` を使えます。[動くサンプル](exsample/ScriptClient/examples/OfficialStyle)
-と [対応範囲](docs/scriptclient.md) を参照してください。
+サーバー全体を操作する API ではありません。独自の設定やキーバインドには
+`@bedrock/client` を使います。旧 `@bedrock/sdk` を直接 import するスクリプトは移行が必要です。
+[動くサンプル](exsample/ScriptClient/examples/OfficialStyle) と [対応範囲・移行方法](docs/scriptclient.md) を参照してください。
 
 ## ビルド
 

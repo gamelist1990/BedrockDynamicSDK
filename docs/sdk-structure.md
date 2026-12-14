@@ -20,8 +20,9 @@
 
 [ScriptClient](scriptclient.md) は Mod 内の import を解決する。
 `sdk/ts/tsconfig.base.json` から参照する型定義と、実行時の実装は別のもの。
-`@minecraft/server` はクライアントから扱える共通 API のみ、`@bedrock/sdk` は
-クライアント固有の機能を含む。型定義を追加するだけでは実行時 API は増えない。
+`@minecraft/server` はクライアントから扱える共通 API のみ、`@bedrock/client` は
+クライアント固有の機能を含む。内部のバインディングは公開 import ではない。
+型定義を追加するだけでは実行時 API は増えない。
 
 ## SDK と第一者 Mod の内部ヘッダー（`internal/include/bedrock/`）
 

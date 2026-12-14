@@ -130,12 +130,12 @@ void onUpdate() override {
 }
 ```
 
-| C++（`bedrock::sdk::Player`） | TypeScript（`@bedrock/sdk`） | 値の出所 |
+| C++（`bedrock::sdk::Player`） | TypeScript（`@bedrock/client`） | 値の出所 |
 | --- | --- | --- |
-| `fps() -> double` | `player.fps: number` | `LevelRenderer::render_level` を共有 render-level フックで毎フレーム計数 |
-| `ping() -> PingSnapshot` | `player.ping: number`（中央値） | `NetworkStackLatencyPacket`（id 115）の送信timestampと応答の照合 |
-| `cps() -> CpsSnapshot` | `player.cps: { left, right }` | `MouseDevice::feed` の非合成 左(action 1)/右(action 2) 押下 |
-| `device() -> DeviceInfo` | `player.device: DeviceInfo` | 選択プロファイルの版、プラットフォーム、ゲームウィンドウのクライアント領域 |
+| `fps() -> double` | `client.getDiagnostics()?.fps` | `LevelRenderer::render_level` を共有 render-level フックで毎フレーム計数 |
+| `ping() -> PingSnapshot` | `client.getDiagnostics()?.ping`（中央値） | `NetworkStackLatencyPacket`（id 115）の送信timestampと応答の照合 |
+| `cps() -> CpsSnapshot` | `client.getDiagnostics()?.cps` | `MouseDevice::feed` の非合成 左(action 1)/右(action 2) 押下 |
+| `device() -> DeviceInfo` | `client.getDiagnostics()?.device` | 選択プロファイルの版、プラットフォーム、ゲームウィンドウのクライアント領域 |
 
 `ClientInfo::snapshot()` は同じ値をまとめて返す。`ClientInfo::install()` / `stop()` は参照カウントで、
 `ClientHost` を使わないホストでも明示的に導入できる。
