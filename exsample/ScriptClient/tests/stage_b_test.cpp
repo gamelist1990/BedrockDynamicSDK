@@ -1798,6 +1798,18 @@ system.runInterval(() => ++ticks);
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--public-api") {
+        // Real QuickJS, but no Minecraft process: the examples use a mock world.
+        try {
+            testPublicModules();
+            testScriptStyleSdk();
+        } catch (const std::exception& e) {
+            std::cerr << "public API test stopped: " << e.what() << '\n';
+            return 1;
+        }
+        std::cout << "public API checks=" << checks << " failures=" << failures << "\n";
+        return checks > 0 && failures == 0 ? 0 : 1;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--manager") {
         try {
             testManagerPackages(argv[2]);

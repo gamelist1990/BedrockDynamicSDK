@@ -175,6 +175,9 @@ jobs:
       - name: Test ScriptClient package intake and enable state
         if: matrix.mod == 'ScriptClient'
         run: ctest --test-dir build-mod -C Release --output-on-failure -R '^scriptclient_mod_manager$'
+      - name: Test ScriptClient public modules and examples in QuickJS (mock world)
+        if: matrix.mod == 'ScriptClient'
+        run: ctest --test-dir build-mod -C Release --output-on-failure --no-tests=error -R '^scriptclient_public_api$'
       - name: CheckSig profile installer tests (Windows PowerShell 5.1)
         if: matrix.mod == 'CheckSig'
         env:
