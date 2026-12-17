@@ -129,9 +129,10 @@ def make_bundle(out):
  out.mkdir(parents=True,exist_ok=True)
  profile=load_profile(ROOT/f'data/{VERSION}/windows-x64/manifest.json')
  catalog=json.loads((ROOT/f'exsample/DevClient/CheckSig/investigation/requirements-{VERSION}.json').read_text(encoding='utf-8'))
- output=profile['layouts']['CommandRequestPacket']['output_read'].copy()
- output.update(signature='',cross_version_signature_available=False)
- profile['symbols']['CommandOutputPacket::read']=output
+ if 'CommandRequestPacket' in profile['layouts']:
+  output=profile['layouts']['CommandRequestPacket']['output_read'].copy()
+  output.update(signature='',cross_version_signature_available=False)
+  profile['symbols']['CommandOutputPacket::read']=output
  def job(name,actions,watches=None):
   doc={'schema':1,'kind':'checksig-job','arch':'x64','minimum_checksig_features':3,'profile':profile,'requirements':catalog,'actions':actions}
   if watches:doc['watches']=watches
@@ -163,13 +164,17 @@ def make_bundle(out):
    # Context offsets come from the new profile, never from the old reference.
    watch('Actor header candidate','ClientInstance::getLocalPlayer','return_actor',[0],'bytes:64')
   if name=='60-world-render':
-   symbol='native_world_render.functions.render_level';offsets=profile['layouts']['LevelRenderer']['offsets']
-   watch('LevelRendererPlayer','native_world_render.functions.render_level','renderer',[offsets['level_renderer_player']],'ptr')
-   for axis in range(3):watch('render origin '+str(axis),symbol,'renderer',[offsets['level_renderer_player'],offsets['render_origin']+axis*4],'f32')
-   watch('ScreenContext Tessellator',symbol,'screen',[offsets['screen_tessellator']],'ptr')
-   watch('ScreenContext shader color',symbol,'screen',[offsets['screen_shader_color']],'ptr')
-   watch('Tessellator building',symbol,'screen',[offsets['screen_tessellator'],offsets['tess_building']],'u8')
-   watch('Tessellator special mode',symbol,'screen',[offsets['screen_tessellator'],offsets['tess_special_mode']],'u8')
+   symbol='native_world_render.functions.render_level'
+   offsets=profile['layouts'].get('LevelRenderer',{}).get('offsets')
+   if offsets is None:
+    watches.append({'label':'LevelRenderer layout dropped for ' + VERSION, 'kind':'layout','note':'レイアウト未復済みのため描画watchはスキップ'})
+   if offsets:
+      watch('LevelRendererPlayer','native_world_render.functions.render_level','renderer',[offsets['level_renderer_player']],'ptr')
+      for axis in range(3):watch('render origin '+str(axis),symbol,'renderer',[offsets['level_renderer_player'],offsets['render_origin']+axis*4],'f32')
+      watch('ScreenContext Tessellator',symbol,'screen',[offsets['screen_tessellator']],'ptr')
+      watch('ScreenContext shader color',symbol,'screen',[offsets['screen_shader_color']],'ptr')
+      watch('Tessellator building',symbol,'screen',[offsets['screen_tessellator'],offsets['tess_building']],'u8')
+      watch('Tessellator special mode',symbol,'screen',[offsets['screen_tessellator'],offsets['tess_special_mode']],'u8')
   job('optional/'+name+'.json',[{'op':'observe','symbols':symbols},{'op':'audit'}],watches)
  source=out/'reference'/f'windows-x64-{OLD}.json';source.parent.mkdir(parents=True,exist_ok=True);source.write_text(json.dumps(load_profile(ROOT/f'data/{OLD}/windows-x64/manifest.json'),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  port=job('optional/90-port-old.json',[{'op':'port'},{'op':'audit'}]);doc=json.loads(port.read_text(encoding='utf-8'));doc['source']=json.loads(source.read_text(encoding='utf-8'));port.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
