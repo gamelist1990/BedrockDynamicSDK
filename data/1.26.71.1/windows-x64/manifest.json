@@ -33,7 +33,11 @@
     },
     {
       "path": "analysis/layouts_dropped.json",
-      "sha256": "23afb1e407957af166e7132a0a976d5d7569d85cd4d2e77a191c70c1ad41d097"
+      "sha256": "f18c68784b27c3f8a42542f2c3fd5b55ad8f610b58dbf3e6fb4e886fea7c4975"
+    },
+    {
+      "path": "analysis/layouts_restored.json",
+      "sha256": "4997a45a3c27f36111b22838260cf5d616f1dc03af652db9f5f62bac8ef8001c"
     },
     {
       "path": "analysis/status.json",
@@ -54,6 +58,10 @@
     {
       "path": "classes/AutomationControls.json",
       "sha256": "d8b784aa1c212a5ac7927b18cd2bba199e1aec4409cc5d3764f52f54a09c19c6"
+    },
+    {
+      "path": "classes/BackgroundContainers.json",
+      "sha256": "72dede2f57a184dad1245eefcef7234f1c82141638720a6045c1a8ee448ff9c9"
     },
     {
       "path": "classes/Bedrock.json",
@@ -88,6 +96,10 @@
       "sha256": "f9e0d1c50e9277f1fc61b6a5bec311a13c6c670722a086a47a8e80778a531314"
     },
     {
+      "path": "classes/CommandRequestPacket.json",
+      "sha256": "6f60a61b7f7973539bd2b9b16f21255d8aa8f9bdd53a89a643f3e2f9a3af9540"
+    },
+    {
       "path": "classes/ContainerCloseDispatcher.json",
       "sha256": "cc2e7fc3fd6905126c255eca0c0376cc1f978bb625713431c3c22735a39330b3"
     },
@@ -117,7 +129,7 @@
     },
     {
       "path": "classes/GuiData.json",
-      "sha256": "ad95e625a45270aee9ca375a50b046c8dfb3a4406a5cdc71c741e4191e15ab02"
+      "sha256": "ac7a507cd2d1f7177b90f06c5373f22db589d04307f6b997c8218e16368e1417"
     },
     {
       "path": "classes/InteractPacket.json",
@@ -194,6 +206,18 @@
     {
       "path": "classes/Packet.json",
       "sha256": "517d190552e0566b97b2250ebae1452ce1036b8377a8a2784b3d24858812eefb"
+    },
+    {
+      "path": "classes/PacketRead.json",
+      "sha256": "ad46e2dfb4b2636e6d0e1c8ff2b2375f89ab4bea27642c66be3635617a975b31"
+    },
+    {
+      "path": "classes/PacketSender.json",
+      "sha256": "7c6041f97864c04fe3a5eaa85989220ff32d634bc1b31ed194948bc516e689c7"
+    },
+    {
+      "path": "classes/PacketWire.json",
+      "sha256": "db06d5fc836f94abbaa135e12330be4144c942484352747f67a71e21b1ceecdb"
     },
     {
       "path": "classes/Player.json",

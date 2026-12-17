@@ -1,0 +1,51 @@
+{
+  "layouts": {
+    "CommandRequestPacket": {
+      "schema": 1,
+      "layout_revision": 1,
+      "pointer_size": 8,
+      "runtime_verified": false,
+      "module_sha256": "3c3ccf16e2b170511f01d88a4d06f69caed861619a7466f63a4f50bf15556b56",
+      "request_vtable_rva": "0x103cbb30",
+      "output_vtable_rva": "0x103cbaa0",
+      "request_constructor": {
+        "rva": "0x89b2790",
+        "entry_check": "55 41 57 41 56 56 57 53 48 83 EC 48 48 8D 6C 24 40 48 C7 45 00 FE FF FF FF 49 89 D7 48 89 CE 48",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "2 eligible entry hits; unique top normalized comparison 1.000, shift 0x25a30; RIP-relative vtable reference at 0x89b27d1",
+        "abi": "CommandRequestPacket* __fastcall(CommandRequestPacket*, Payload*)",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "request_get_id": {
+        "symbol": "CommandRequestPacket::getId"
+      },
+      "output_get_id": {
+        "rva": "0x89b0150",
+        "entry_check": "B8 4F 00 00 00 C3 CC CC",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "Packet ID 0x4f, shared read slot 8, 17/17 matching slot prefixes, shift 0x28240",
+        "abi": "unsigned __fastcall(Packet const*)",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "output_read": {
+        "rva": "0x89b10f0",
+        "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC 58 04 00 00 48 8D AC 24 80 00 00 00 48 C7 85 D0 03",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "Packet ID 0x4f, shared read slot 8, 17/17 matching slot prefixes, shift 0x28240; slot 16 normalized body 1.000",
+        "abi": "Result<void>* __fastcall(CommandOutputPacket*, Result<void>*, ReadOnlyBinaryStream*, Context*)",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "status": "candidate",
+      "abi_verified": false,
+      "layout_note": "1.26.70.3 offsets and ABI declarations are carried as candidates unless explicitly re-derived.",
+      "restoration_status": "static-candidate; evidence re-derived for 1.26.71.1, not runtime-verified",
+      "restored_from": "1.26.70.3 layout"
+    }
+  }
+}

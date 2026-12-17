@@ -1,0 +1,54 @@
+{
+  "layouts": {
+    "BackgroundContainers": {
+      "schema": 1,
+      "revision": 1,
+      "pointer_size": 8,
+      "runtime_verified": false,
+      "open_dispatch": {
+        "symbol": "ContainerOpenDispatcher::handle"
+      },
+      "close_dispatch": {
+        "symbol": "ContainerCloseDispatcher::handle"
+      },
+      "interact_id_guard": {
+        "symbol": "InteractPacket::getId"
+      },
+      "interact_write_guard": {
+        "symbol": "InteractPacket::write"
+      },
+      "close_id_guard": {
+        "symbol": "ContainerClosePacket::getId"
+      },
+      "close_write_guard": {
+        "symbol": "ContainerClosePacket::write"
+      },
+      "interact_vtable_rva": "0x10494d30",
+      "close_vtable_rva": "0x10622d00",
+      "open_vtable_rva": "0x10485560",
+      "packet_connection_offset": 16,
+      "packet_priority_offset": 8,
+      "packet_priority": 4294967298,
+      "interact_size": 88,
+      "interact_action_offset": 48,
+      "interact_runtime_offset": 56,
+      "interact_has_position_offset": 76,
+      "interact_version_offset": 80,
+      "interact_version": 5,
+      "close_size": 56,
+      "close_id_offset": 48,
+      "close_type_offset": 49,
+      "close_server_offset": 50,
+      "close_version_offset": 52,
+      "close_version": 1,
+      "open_id_offset": 48,
+      "open_type_offset": 49,
+      "open_position_offset": 52,
+      "status": "candidate",
+      "abi_verified": false,
+      "layout_note": "1.26.70.3 offsets and ABI declarations are carried as candidates unless explicitly re-derived.",
+      "restoration_status": "static-candidate; evidence re-derived for 1.26.71.1, not runtime-verified",
+      "restored_from": "1.26.70.3 layout"
+    }
+  }
+}

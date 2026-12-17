@@ -4570,28 +4570,131 @@
       "next_action": "現在のオブジェクトの型・オフセット・値・寿命を検証。旧版の値をそのまま新定義へ転記しない。"
     },
     {
-      "id": "layout:PacketRead",
+      "id": "/layouts/PacketRead/stream_view_offset",
       "group": "roster_packets",
       "kind": "layout",
-      "path": "/layouts/PacketRead",
-      "status": "layout-dropped",
-      "next_action": "レイアウトPacketReadは1.26.71.1プロファイルから削除済み。新EXEのEvidence（ガード・参照・近隣Rva）から再導出すること。"
+      "path": "/layouts/PacketRead/stream_view_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
     },
     {
-      "id": "layout:PacketSender",
+      "id": "/layouts/PacketRead/stream_size_offset",
+      "group": "roster_packets",
+      "kind": "layout",
+      "path": "/layouts/PacketRead/stream_size_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/PacketRead/stream_cursor_offset",
+      "group": "roster_packets",
+      "kind": "layout",
+      "path": "/layouts/PacketRead/stream_cursor_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/PacketRead/result_success_offset",
+      "group": "roster_packets",
+      "kind": "layout",
+      "path": "/layouts/PacketRead/result_success_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/PacketRead/read",
+      "group": "roster_packets",
+      "kind": "function",
+      "path": "/layouts/PacketRead/read",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/PacketRead/vtable_anchor_slot",
+      "group": "roster_packets",
+      "kind": "layout",
+      "path": "/layouts/PacketRead/vtable_anchor_slot",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/PacketSender/sender/sender/sender_send_to_server_slot",
       "group": "request_sender",
       "kind": "layout",
-      "path": "/layouts/PacketSender/sender",
-      "status": "layout-dropped",
-      "next_action": "レイアウトPacketSenderは1.26.71.1プロファイルから削除済み。新EXEのEvidence（ガード・参照・近隣Rva）から再導出すること。"
+      "path": "/layouts/PacketSender/sender/sender/sender_send_to_server_slot",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
     },
     {
-      "id": "layout:CommandRequestPacket",
+      "id": "/layouts/PacketSender/sender/sender/packet_id_slot",
+      "group": "request_sender",
+      "kind": "layout",
+      "path": "/layouts/PacketSender/sender/sender/packet_id_slot",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/PacketSender/sender/sender/command_request_path",
+      "group": "request_sender",
+      "kind": "function",
+      "path": "/layouts/PacketSender/sender/sender/command_request_path",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/PacketSender/sender/sender/client_minecraft_offset",
+      "group": "request_sender",
+      "kind": "layout",
+      "path": "/layouts/PacketSender/sender/sender/client_minecraft_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/PacketSender/sender/sender/minecraft_commands_offset",
+      "group": "request_sender",
+      "kind": "layout",
+      "path": "/layouts/PacketSender/sender/sender/minecraft_commands_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/PacketSender/sender/command_request/vtable_rva",
+      "group": "request_sender",
+      "kind": "layout",
+      "path": "/layouts/PacketSender/sender/command_request/vtable_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/PacketSender/sender/command_request/command_offset",
+      "group": "request_sender",
+      "kind": "layout",
+      "path": "/layouts/PacketSender/sender/command_request/command_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRequestPacket/request_vtable_rva",
       "group": "command_packets",
       "kind": "layout",
-      "path": "/layouts/CommandRequestPacket",
-      "status": "layout-dropped",
-      "next_action": "レイアウトCommandRequestPacketは1.26.71.1プロファイルから削除済み。新EXEのEvidence（ガード・参照・近隣Rva）から再導出すること。"
+      "path": "/layouts/CommandRequestPacket/request_vtable_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRequestPacket/output_vtable_rva",
+      "group": "command_packets",
+      "kind": "layout",
+      "path": "/layouts/CommandRequestPacket/output_vtable_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRequestPacket/request_constructor",
+      "group": "command_packets",
+      "kind": "function",
+      "path": "/layouts/CommandRequestPacket/request_constructor",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRequestPacket/output_get_id",
+      "group": "command_packets",
+      "kind": "function",
+      "path": "/layouts/CommandRequestPacket/output_get_id",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRequestPacket/output_read",
+      "group": "command_packets",
+      "kind": "function",
+      "path": "/layouts/CommandRequestPacket/output_read",
+      "symbol": "CommandOutputPacket::read",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
     },
     {
       "id": "layout:Camera",

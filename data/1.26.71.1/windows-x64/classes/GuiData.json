@@ -1,4 +1,30 @@
 {
+  "layouts": {
+    "GuiData": {
+      "schema": 1,
+      "pointer_size": 8,
+      "runtime_verified": false,
+      "client_gui_offset": "0x678",
+      "get_gui": {
+        "rva": "0x798edb0",
+        "entry_check": "56 57 53 48 83 EC 20 48 8B B9 78 06 00 00 48 85 FF 0F 84 90 00 00 00 0F 57 C0 0F 11 02 48 C7 42",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "1 eligible entry hits; unique top normalized comparison 1.000, shift 0x25a30",
+        "abi": "NotNullNonOwnerPtr<GuiData>* __fastcall(ClientInstance*, hidden_result*)",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "display_message": {
+        "symbol": "GuiData::displayClientMessage"
+      },
+      "status": "candidate",
+      "abi_verified": false,
+      "layout_note": "1.26.70.3 offsets and ABI declarations are carried as candidates unless explicitly re-derived.",
+      "restoration_status": "static-candidate; evidence re-derived for 1.26.71.1, not runtime-verified",
+      "restored_from": "1.26.70.3 layout"
+    }
+  },
   "symbols": {
     "GuiData::displayClientMessage": {
       "rva": "0x1c39a20",

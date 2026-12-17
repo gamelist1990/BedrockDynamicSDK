@@ -1,0 +1,37 @@
+{
+  "layouts": {
+    "PacketRead": {
+      "schema": 1,
+      "pointer_size": 8,
+      "runtime_verified": false,
+      "abi": "Result*(Packet*, Result*, ReadOnlyBinaryStream*, context*)",
+      "stream_view_offset": 40,
+      "stream_size_offset": 48,
+      "stream_cursor_offset": 56,
+      "result_success_offset": 64,
+      "read": {
+        "rva": "0x2ba8c60",
+        "entry_check": "55 41 56 56 57 53 48 81 EC B0 01 00 00 48 8D AC 24 80 00 00 00 48 C7 85 28 01 00 00 FE FF FF FF",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "23 eligible entry hits; unique top normalized comparison 1.000, shift 0x25030; corroborated by packet vtable slot 8",
+        "abi": "Result*(Packet*, Result*, ReadOnlyBinaryStream*, context*)",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "revision": 2,
+      "vtable_anchor_slot": 8,
+      "decode_slots": [
+        15,
+        16
+      ],
+      "receive_strategy": "packet_id_vtable_decoder_routes",
+      "minimum_runtime": "4.8.0",
+      "status": "candidate",
+      "abi_verified": false,
+      "layout_note": "1.26.70.3 offsets and ABI declarations are carried as candidates unless explicitly re-derived.",
+      "restoration_status": "static-candidate; evidence re-derived for 1.26.71.1, not runtime-verified",
+      "restored_from": "1.26.70.3 layout"
+    }
+  }
+}

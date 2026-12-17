@@ -1,0 +1,36 @@
+{
+  "analysis": {
+    "layouts_restored": [
+      {
+        "path": "BackgroundContainers",
+        "status": "static-candidate",
+        "runtime_verified": false
+      },
+      {
+        "path": "CommandRequestPacket",
+        "status": "static-candidate",
+        "runtime_verified": false
+      },
+      {
+        "path": "GuiData",
+        "status": "static-candidate",
+        "runtime_verified": false
+      },
+      {
+        "path": "PacketRead",
+        "status": "static-candidate",
+        "runtime_verified": false
+      },
+      {
+        "path": "PacketSender",
+        "status": "static-candidate",
+        "runtime_verified": false
+      },
+      {
+        "path": "PacketWire",
+        "status": "static-candidate",
+        "runtime_verified": false
+      }
+    ]
+  }
+}

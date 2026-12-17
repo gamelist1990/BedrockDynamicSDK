@@ -1,0 +1,40 @@
+{
+  "layouts": {
+    "PacketSender": {
+      "schema": 1,
+      "pointer_size": 8,
+      "runtime_verified": false,
+      "sender": {
+        "sender_send_to_server_slot": 2,
+        "packet_id_slot": 1,
+        "path": "MinecraftCommands::client->getPacketSender",
+        "command_request_path": {
+          "rva": "0x27062d0",
+          "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC 90 01 00 00 48 8D AC 24 80 00 00 00 48 C7 85 08 01 00 00",
+          "status": "candidate",
+          "abi_verified": false,
+          "runtime_verified": false,
+          "source": "12 eligible entry hits; unique top normalized comparison 1.000, shift 0x25020; direct calls at 0x2706429 to request constructor and 0x2706350 to findCommand",
+          "abi": "void __fastcall(ClientInstance*)",
+          "abi_carried_from": "1.26.70.3"
+        },
+        "runtime_verified": false,
+        "module_sha256": "3c3ccf16e2b170511f01d88a4d06f69caed861619a7466f63a4f50bf15556b56",
+        "client_minecraft_offset": "0x1E0",
+        "minecraft_commands_offset": "0xD8"
+      },
+      "command_request": {
+        "vtable_rva": "0x103cbb30",
+        "command_offset": "0x30",
+        "get_id": {
+          "symbol": "CommandRequestPacket::getId"
+        }
+      },
+      "status": "candidate",
+      "abi_verified": false,
+      "layout_note": "1.26.70.3 offsets and ABI declarations are carried as candidates unless explicitly re-derived.",
+      "restoration_status": "static-candidate; evidence re-derived for 1.26.71.1, not runtime-verified",
+      "restored_from": "1.26.70.3 layout"
+    }
+  }
+}
