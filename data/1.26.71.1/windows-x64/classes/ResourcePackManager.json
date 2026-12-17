@@ -1,0 +1,387 @@
+{
+  "layouts": {
+    "ResourcePackManager": {
+      "schema": 1,
+      "pointer_size": 8,
+      "status": "candidate",
+      "runtime_verified": false,
+      "adapter": "windows-live-reload-v21-pending-apply",
+      "reload_on_exit_offset": 4234,
+      "string_abi": {
+        "object_bytes": 32,
+        "size_offset": 16,
+        "capacity_offset": 24,
+        "inline_bytes": 16,
+        "maximum_bytes": 512,
+        "large_allocation_threshold": 4096,
+        "alignment_overhead": 39
+      },
+      "functions": {
+        "initialize_settings": {
+          "symbol": "SettingsScreenController::_init"
+        },
+        "construct_general_settings": {
+          "symbol": "GeneralSettingsScreenController::GeneralSettingsScreenController"
+        },
+        "is_pre_game": {
+          "symbol": "ClientInstance::isPreGame"
+        },
+        "top_screen_name": {
+          "symbol": "ClientInstance::getTopScreenName"
+        },
+        "local_player": {
+          "symbol": "ClientInstance::getLocalPlayer"
+        },
+        "deallocate": {
+          "symbol": "Bedrock::Memory::deallocate"
+        },
+        "exit_settings": {
+          "symbol": "SettingsScreenController::_handleMenuExitButtonEvent"
+        },
+        "apply_stack_event": {
+          "symbol": "GeneralSettingsScreenController::_applyResourcePackStackEvent"
+        },
+        "compose_full_stack": {
+          "symbol": "ResourcePackManager::composeFullStack"
+        },
+        "navigate_apply_packs": {
+          "symbol": "MainMenuScreenModel::navigateToApplyResourcePacksScreen"
+        },
+        "client_game": {
+          "symbol": "ClientInstance::getMinecraftGame"
+        },
+        "game_is_in_game": {
+          "symbol": "MinecraftGame::isInGame"
+        },
+        "on_full_stack_invalid": {
+          "symbol": "MinecraftGame::onFullPackStackInvalid"
+        },
+        "client_level": {
+          "symbol": "ClientInstance::getLevel"
+        },
+        "level_data": {
+          "symbol": "Level::getLevelData"
+        },
+        "game_packs": {
+          "symbol": "MinecraftGame::getResourcePackManager"
+        },
+        "update_atlas_pbr": {
+          "symbol": "MinecraftGame::_updateTextureAtlasPBRData"
+        },
+        "start_frame": {
+          "symbol": "MinecraftGame::startFrame"
+        },
+        "client_renderer": {
+          "symbol": "ClientInstance::getLevelRenderer"
+        },
+        "drain_renderer_tasks": {
+          "symbol": "TaskGroup::flush"
+        },
+        "camera_frame": {
+          "symbol": "LevelRendererPlayer::frameUpdate"
+        },
+        "camera_rebind": {
+          "symbol": "LevelRendererCamera::preDimensionChanged"
+        },
+        "get_block_graphics": {
+          "symbol": "BlockGraphics::getForBlock"
+        },
+        "read_cached_graphics": {
+          "symbol": "BlockGraphics::_readCachedClientGraphics"
+        },
+        "initialize_block_graphics": {
+          "symbol": "BlockGraphics::initBlocks"
+        },
+        "remote_client": {
+          "symbol": "ClientInstance::isMultiPlayerClient"
+        },
+        "block_materials": {
+          "symbol": "Block::getMaterialInstancesCandidate"
+        },
+        "block_baked_materials": {
+          "symbol": "Block::getBakedMaterialMapCandidate"
+        },
+        "atlas_texture_item": {
+          "symbol": "AtlasItemManager::getTextureItemCandidate"
+        },
+        "reload_progress_tick": {
+          "symbol": "ResourcePackProgressScreenController::tickCandidate"
+        },
+        "selection_changed": {
+          "symbol": "GeneralSettingsScreenController::onPackSelectionChangedCandidate"
+        },
+        "prepare_selection_apply": {
+          "symbol": "GeneralSettingsScreenController::preparePackSelectionApplyCandidate"
+        },
+        "invalidate_actor_bindings": {
+          "symbol": "ClientInstance::invalidateActorRenderBindingsCandidate"
+        },
+        "apply_pending_stack": {
+          "symbol": "ResourcePackManager::applyPendingStack"
+        }
+      },
+      "evidence": "1.26.70.3 exe sha256 e99c0e8dbc6b0993b8f12f2a47fafaa55f9129be36a55297c1b956968b9b6981: every entry of functions.* is the ported symbol (ABI strings match the adapter's expectations). The site guards and material-UV guards were not re-derived and are marked unresolved. Offsets are field offsets are carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run.",
+      "exit_closure_owner_offset": 8,
+      "settings_model_offset": 3400,
+      "model_client_offset": 88,
+      "include_global_stack_offset": 378,
+      "game_in_game_caller": {
+        "status": "unresolved",
+        "reason": "signature/site guard not re-derived for 1.26.70.3"
+      },
+      "level_data_experiments_offset": 352,
+      "terrain_atlas_offset": 5264,
+      "terrain_completion_caller": {
+        "status": "unresolved",
+        "reason": "signature/site guard not re-derived for 1.26.70.3"
+      },
+      "primary_clients": {
+        "map_offset": 2512,
+        "left_offset": 0,
+        "nil_offset": 25,
+        "key_offset": 32,
+        "client_offset": 56,
+        "evidence": "Native App::getPrimaryClientInstance at RVA8BCFC0 receives Game+30; reads App+9A0 (=Game+9D0), traverses leftmost tree entry, requires key byte+20 ==0 and reads owned client at+38. SDK borrows it at startFrame on original apply thread only; validates Game and Level identity before refresh."
+      },
+      "primary_client_lookup_entry": {
+        "status": "unresolved",
+        "reason": "signature/site guard not re-derived for 1.26.70.3"
+      },
+      "resource_loader": {
+        "game_offset": 1696,
+        "ready_offset": 72,
+        "outstanding_offset": 64,
+        "evidence": "Exact Game::onFullPackStackInvalid reads ResourceLoadManager+48==1. Native geometry reload completion routine RVA88F410 first requires Game+6A0 nonnull and loader+40==0 before rebinding live clients/LevelRenderer. The adapter requires both in addition to terrain completion."
+      },
+      "level_renderer": {
+        "task_group_offset": 1000,
+        "player_camera_offset": 1152,
+        "evidence": "OnAppResumed task group at primary renderer+3E8; LevelRenderer::frameUpdate 5355F00 loads player camera at renderer+480 and calls frameUpdate at 5355F0A."
+      },
+      "optimization": {
+        "hooks": 16,
+        "removed": [
+          "AppPlatform suspend/resume broadcasts and session gate",
+          "full geometry reload and client-wide resource notification",
+          "custom block reconstruction and block-registry ready flag writes",
+          "unused callback construction ABI and platform globals"
+        ],
+        "preserved": [
+          "native owned selection/progress callback",
+          "atlas and loader completion plus completed-frame barrier",
+          "targeted block graphics and in-place custom material UV repair",
+          "per-entity render binding invalidation and deferred camera update"
+        ]
+      },
+      "player_camera": {
+        "renderer_offset": 2456,
+        "dimension_offset": 2440,
+        "player_dimension_offset": 496,
+        "player_dimension_control_offset": 504,
+        "frame_slot_offset": 56,
+        "evidence": "Primary camera [5372310,5372769), secondary listener call sites at 53721A0 / 538F890; validated owner and current camera against client renderer before call; never call secondary listener directly."
+      },
+      "block_client_graphics_offset": 48,
+      "custom_material_uvs": {
+        "status": "verified",
+        "runtime_verified": true,
+        "evidence": "Exact PE SHA256 988f6a61403b4381aa41e6c66d64cce441b14e561a9b10f647c2758ef3f2672a. material-uv-constructor-evidence.json ev_072e26a21e0488685153f5195e0eadea792f831d71897d1a48674723b0129321: native6AD7D70 initializes vector+18 and copies source96 weight+0,UV+4,PBR+5C into target24 UV+0,weight+10,PBR+14. Native6AD8B70 iterates component map head+8,node texture+40,shared Material+68. Native31F4630 reads registry tree value+50 and permutations+228. Native6AD9920 stores shared material pointers in baked map vector+0. In-place UV repair in v21 is user-verified within the adapter scope; no ready-bit reset, ownership replacement, or allocations in game memory. User confirmed v21 operation on 2026-10-31; see layout runtime_validation for scope and limitations.",
+        "registry_rva": 311845976,
+        "registry_displacement_offset": 3,
+        "registry_instruction_bytes": 7,
+        "atlas_manager_offset": 24,
+        "registry_count_offset": 8,
+        "tree_parent_offset": 8,
+        "tree_right_offset": 16,
+        "tree_nil_offset": 25,
+        "tree_value_offset": 80,
+        "type_permutations_offset": 552,
+        "block_flags_offset": 204,
+        "block_ready_mask": 2,
+        "component_head_offset": 8,
+        "node_texture_offset": 64,
+        "node_material_offset": 104,
+        "node_render_layer_offset": 100,
+        "unsupported_layer_first": 17,
+        "unsupported_layer_last": 21,
+        "baked_materials_offset": 0,
+        "shared_pointer_bytes": 16,
+        "material_uvs_offset": 24,
+        "item_textures_offset": 40,
+        "string_size_offset": 16,
+        "string_capacity_offset": 24,
+        "string_inline_bytes": 16,
+        "source_stride": 96,
+        "source_coordinates_offset": 4,
+        "source_weight_offset": 0,
+        "source_pbr_offset": 92,
+        "target_stride": 24,
+        "target_coordinates_offset": 0,
+        "target_weight_offset": 16,
+        "target_pbr_offset": 20,
+        "write_bytes": 22,
+        "maximum_types": 65536,
+        "maximum_blocks": 1048576,
+        "maximum_materials": 65536,
+        "maximum_materials_per_block": 4096,
+        "maximum_variants": 4096,
+        "maximum_name_bytes": 512,
+        "maximum_uv_sets": 262144,
+        "maximum_vector_capacity": 1048576,
+        "item_name_offset": 0,
+        "maximum_material_links": 1048576,
+        "verification_scope": "user-reported-mod-operation",
+        "unresolved": [
+          "registry_guard",
+          "layout_guards"
+        ]
+      },
+      "reload_progress_policy": {
+        "status": "candidate",
+        "runtime_verified": false,
+        "evidence": "v19-native-reload-screen-evidence.json ev_2828eeb20789757ea3750d605de206949a8f0a541f0007b3c697f308dc2df2f8; native navigate4D27230 clones apply functor, factory546A60 constructs progress controller50B27A0, tick50B2DE0 skips first tick then invokes owned callback and polls model4D6F870 before screen navigation. v19 preserves native callback ownership/progress path. v18 user observes immediate settings exit crashes, waiting in settings avoids it. Timing mitigation remains candidate, not proven crash diagnosis."
+      },
+      "reload_progress_gate": {
+        "model_offset": 3056,
+        "callback_owner_offset": 3512,
+        "callback_invoke_slot_offset": 16,
+        "evidence": "v19-progress-tick-evidence.json ev_01cc4b62cb32c0f3e0c5565aca787cdf2c7a3e2bedafabf2d553b948b8c71ca2; native x64 50B2DFB reads owner+DB8, 50B2E07 model+BF0, indirect invoke slot+10. Original tick always returns0. Before forwarding only an expected pending world-pack apply callback, v19 waits for previous Game resource loader ready/outstanding0; leaves callback owned by native controller."
+      },
+      "refresh_scope": {
+        "status": "verified",
+        "runtime_verified": true,
+        "mode": "block_material_and_actor_bindings",
+        "evidence": "v20-fault-render-function-evidence.json ev_d7235c159c207a6764707d3448e870ed0801b329cd304d0ad98c58923aacd36c. User v19 exception RVA6EC9DB2: MOV RAX,[RAX+10], RAX=0 after MOV RAX,[R15]. Render path6EBA910 called by LevelRendererCamera render command53E0DF0. Crash after additional geometry/notify/platform updates and camera refresh; causal ownership error is unproven. v20 removes adapter-owned AppPlatform broadcasts, suspend-session override hook, geometry reload and per-client resource reset; retains native loader/progress completion, BlockGraphics init, same-count Material UV repair and camera refresh. Retired lifecycle and full actor resource-reset definitions have been removed from the active profile. v21 adds only native ClientInstance actor render binding invalidation, not full geometry reload or client-resource reset. Completion is gated by atlas/loader identity and a completed frame, independent of current UI screen.",
+        "verification_scope": "user-reported-mod-operation"
+      },
+      "immediate_selection": {
+        "auto_apply_offset": 3425,
+        "apply_include_flag": true,
+        "apply_save_flag": true,
+        "evidence": "Native51EFC90 checks controller+D61==1 before native immediate apply. Hook enables flag only during same-controller global selection callback, restores it on return. Prepared native callbacks own pack-vector/model lifetimes; adapter never invents or retains captures. User confirmed v21 operation on 2026-10-31; see layout runtime_validation for scope and limitations.",
+        "status": "verified",
+        "runtime_verified": true,
+        "verification_scope": "user-reported-mod-operation"
+      },
+      "verification_scope": "user-reported-mod-operation",
+      "runtime_validation": {
+        "ref": "analysis.mod_runtime_validation.BetterResourcePackManager"
+      },
+      "load_completion": {
+        "revision": 3,
+        "runtime_verified": false,
+        "status": "awaiting-runtime-confirmation",
+        "policy": "Serialize native apply callbacks after previous loader/refresh completion. Match atlas completion to request generation. Retain claimed request across renewed loader work and retry only after a completed idle frame. Revalidate loader/atlas identity after renderer task drains. No fixed time delay. Retain native pending-stack request across listener deferral and permit scoped in-world composition in the owning game frame."
+      },
+      "pending_apply": {
+        "dirty_offset": 377,
+        "runtime_verified": false,
+        "status": "awaiting-runtime-confirmation",
+        "evidence": "Exact set-stack17CB081 ORs byte+179 with changed result; native event52374F0 tests+179 before5237507 call17CC040; applyPendingStack clears word+178 only after listener acceptance. Retain game/level/manager/thread identity through deferred composition; retry only while native dirty bit is set and loader is idle."
+      },
+      "layout_note": "field offsets are carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run"
+    }
+  },
+  "symbols": {
+    "ResourcePackManager::composeFullStack": {
+      "rva": "0x1a08c40",
+      "signature": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC ?? 4D 89 CC 4D 89 C6 48 89 D6",
+      "entry_check": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC 28 4D 89 CC 4D 89 C6",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 497->497",
+      "function_boundary": true,
+      "signature_length": 25,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC ?? 4D 89 CC 4D 89 C6 48 89 D6 48 89 CB 48 8D 7A ??",
+          "bytes": 32,
+          "fixed_bytes": 30,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 103,
+          "pattern": "F0 41 FF 4D ?? 75 ?? 49 8B 45 ?? 48 8B 40 ?? 4C 89 E9 FF 15 ?? ?? ?? ?? EB ?? 4C 8B 7E ?? 4C 89 7E ??",
+          "bytes": 34,
+          "fixed_bytes": 23,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 299,
+          "pattern": "4C 2B 76 ?? 49 C1 FE 05 4D 0F AF F4 45 85 F6 0F 8E ?? ?? ?? ?? 41 81 E6 FF FF FF 7F 44 89 F5 F7 DD",
+          "bytes": 33,
+          "fixed_bytes": 28,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 401,
+          "pattern": "4F 8D 04 F6 49 C1 E0 05 49 01 C0 01 EA 48 63 D2 48 C1 E2 05 48 8D 14 D2 48 F7 DA 48 01 D1 48 81 C1 B8 FE FF FF",
+          "bytes": 37,
+          "fixed_bytes": 37,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "uint64_t __fastcall(ResourcePackManager*, void*, void*, void*)",
+      "abi_carried_from": "1.26.70.3"
+    },
+    "ResourcePackManager::applyPendingStack": {
+      "rva": "0x1a08aa0",
+      "signature": "55 41 57 41 56 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 48 89 CE 48 8B B9 F8 00 00 00",
+      "entry_check": "55 41 57 41 56 56 57 53 48 83 EC 38 48 8D 6C 24 30",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 362->362",
+      "function_boundary": true,
+      "signature_length": 35,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 74,
+          "pattern": "75 ?? 45 84 F6 0F 84 ?? ?? ?? ?? 48 8D 8E ?? ?? ?? ?? 48 89 4D ?? E8 ?? ?? ?? ?? 48 8B 56 ?? 4C 8B 8E ?? ?? ?? ??",
+          "bytes": 38,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 144,
+          "pattern": "E8 ?? ?? ?? ?? 48 8B 46 ?? 48 8B 78 ?? 48 8B 58 ?? 48 39 DF 74 ?? 66 2E 0F 1F 84 00 ?? ?? 00 00",
+          "bytes": 32,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 218,
+          "pattern": "4C 8D 75 ?? EB ?? 48 81 C7 20 01 00 00 49 3B 7F ?? 74 ?? 48 8B 8F ?? ?? ?? ?? E8 ?? ?? ?? ?? 84 C0",
+          "bytes": 33,
+          "fixed_bytes": 21,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 293,
+          "pattern": "48 8B 1F 48 39 FB 74 ?? 0F 1F 00 48 8B 4B ?? 48 8B 01 48 8B 40 ?? 48 89 F2 FF 15 ?? ?? ?? ?? 48 8B 1B",
+          "bytes": 34,
+          "fixed_bytes": 27,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(ResourcePackManager*)",
+      "abi_carried_from": "1.26.70.3"
+    }
+  }
+}

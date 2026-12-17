@@ -1,0 +1,44 @@
+{
+  "layouts": {
+    "AutomationControls": {
+      "schema": 1,
+      "pointer_size": 8,
+      "status": "candidate",
+      "runtime_verified": false,
+      "component_hash": "0x018B1887",
+      "component_size": 100,
+      "fields": {
+        "input_flags": 0,
+        "move_left": 36,
+        "move_forward": 40,
+        "held_flags": 16
+      },
+      "flag_masks": {
+        "forward": "0x2000",
+        "backward": "0x4000",
+        "left": "0x8000",
+        "right": "0x10000",
+        "jump": "0x4000080",
+        "sneak": "0x200001",
+        "sprint": "0x100",
+        "forward_left": "0x200",
+        "forward_right": "0x400",
+        "backward_left": "0x800",
+        "backward_right": "0x1000",
+        "jump_pressed": "0x2000000",
+        "jump_released": "0x1000000",
+        "sneak_pressed": "0x800000",
+        "sneak_released": "0x400000"
+      },
+      "consumer_guard": {
+        "symbol": "MoveInputComponent::directionConsumer"
+      },
+      "evidence": "Exact source .pdata getter/consumer: hash 0x018B1887, stride 0x64, uint32 native MoveInputState flags at +0 and analog left/forward at +4/+8. Native direction masks correlate with LeviLamina MoveInputState::Flag (reference and SHA retained in native-flag-correlation.json). This is NOT the protocol InputData enum. Runtime hook timing and transitions remain unverified.",
+      "evidence_ids": [
+        "ev_3baf4f92df78fa26d931c6fc1abdee84152eb3e61ec36328e2f7c6e3b41f7bcf"
+      ],
+      "revision": 2,
+      "layout_note": "field offsets carried from 1.26.65.1 as candidates; not re-verified against 1.26.70.3 in this run"
+    }
+  }
+}

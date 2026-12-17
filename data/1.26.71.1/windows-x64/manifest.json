@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "target": {
+    "product": "minecraft-bedrock",
+    "kind": "client",
+    "platform": "windows",
+    "arch": "x64",
+    "version": "1.26.71.1",
+    "sha256": "3c3ccf16e2b170511f01d88a4d06f69caed861619a7466f63a4f50bf15556b56",
+    "text_sha256": "48ae466e18e27403ee7992b212630aeffc1bc703ccc5c5999cd1a9b5eb690116",
+    "image_base": "0x140000000",
+    "size_of_image": 345956352,
+    "text_rva": "0x1000",
+    "text_size": 269424128,
+    "file_version": "1.26.71.1"
+  },
+  "protocol": {
+    "path": "data/protocols/1.26.60/protocol.json",
+    "version_path": "data/protocols/1.26.60/version.json",
+    "sha256": "9a044ddbeb0614521afe7a956cdf383007bb8f71682a76605e7a6cf2012ac0d3",
+    "source_commit": "9c97fe50a82feb2c0f2be1cff35ce19c891bfb35",
+    "wire_roster_available": true
+  },
+  "format": "bedrock-profile-parts",
+  "parts": [
+    {
+      "path": "analysis/entry_verification_policy.json",
+      "sha256": "5ffc0e2bd543e1612c8f305fb0cfc8abb0a65532f03b89c7c9d2bf6636249a10"
+    },
+    {
+      "path": "analysis/historical_entry_definition_count.json",
+      "sha256": "98945ee1318d62aa0fab25e361cea3912b0081ee0de7cdd46204db84740cde8e"
+    },
+    {
+      "path": "analysis/layouts_dropped.json",
+      "sha256": "23afb1e407957af166e7132a0a976d5d7569d85cd4d2e77a191c70c1ad41d097"
+    },
+    {
+      "path": "analysis/status.json",
+      "sha256": "8dd010ae450941dd9cf0d11f7aefa2f67cc95d6077a40d5d62b688f78840c556"
+    },
+    {
+      "path": "analysis/symbols_dropped.json",
+      "sha256": "d851fca123d55e45d85b8aa576ebc976b8192983a9b56725c8f9244ee0a0b085"
+    },
+    {
+      "path": "classes/Actor.json",
+      "sha256": "70d657bd4c9858c5774fbf7dca22932a4edc41899062693ebca03ff25a066a28"
+    },
+    {
+      "path": "classes/AtlasItemManager.json",
+      "sha256": "4e6ceba6d6aadee48d469f1d9ec55e77e953d0f47d61a5370edd2fe6925d8d9e"
+    },
+    {
+      "path": "classes/AutomationControls.json",
+      "sha256": "d8b784aa1c212a5ac7927b18cd2bba199e1aec4409cc5d3764f52f54a09c19c6"
+    },
+    {
+      "path": "classes/Bedrock.json",
+      "sha256": "90d6805ee2532f45e85f3128ed2def1c1bfe4211514c3e1d389ce910c84b01c2"
+    },
+    {
+      "path": "classes/Block.json",
+      "sha256": "add620392e263c878918c6ea6fdf6961ea87c5c03273fed8821cbf346795c057"
+    },
+    {
+      "path": "classes/BlockActions.json",
+      "sha256": "166e13220ff19ac0b6e05ae0223a646c6d4d08b8d9399d7ec2b2f611760e010f"
+    },
+    {
+      "path": "classes/BlockGraphics.json",
+      "sha256": "241363d607d2ccddf6726ec28500dea02990b515b4173897c58ecef598650e78"
+    },
+    {
+      "path": "classes/BlockSource.json",
+      "sha256": "158333bff02c29331d84b056c16a3d978aeb3b82ff55029c3e1c16441b9bd2ad"
+    },
+    {
+      "path": "classes/Camera.json",
+      "sha256": "a1a635bd08ef706f8e4ce9d8c574accc58ed42b8f502c63a05eece159a42856d"
+    },
+    {
+      "path": "classes/ClientInstance.json",
+      "sha256": "ad480f6d4180bd152bba6f5718e80a85801900634cbf7bfd58b143b7a5f30cda"
+    },
+    {
+      "path": "classes/CommandRegistry.json",
+      "sha256": "f9e0d1c50e9277f1fc61b6a5bec311a13c6c670722a086a47a8e80778a531314"
+    },
+    {
+      "path": "classes/ContainerCloseDispatcher.json",
+      "sha256": "cc2e7fc3fd6905126c255eca0c0376cc1f978bb625713431c3c22735a39330b3"
+    },
+    {
+      "path": "classes/ContainerClosePacket.json",
+      "sha256": "502a1b750ee93a0df349fbd6a91338da5d9c0e897f3727de0942944b13fb34a8"
+    },
+    {
+      "path": "classes/ContainerOpenDispatcher.json",
+      "sha256": "51954956726efb40e89d0cb7cb613f88d9b3e0a774780b1921837ff641733255"
+    },
+    {
+      "path": "classes/ContentLog.json",
+      "sha256": "f79e27902ce9f82202024fd1c15bdcdc77430cda45c865975fc049220e5226d7"
+    },
+    {
+      "path": "classes/GameCore.json",
+      "sha256": "d7aaabb7c5507fe182c10522eccc88cf73039119c38d71b65edaf6c6be7f6e03"
+    },
+    {
+      "path": "classes/GameMode.json",
+      "sha256": "c98d0af68960fe759bc4cc229a8f631f9633dceef331431925e6110d6a7ff34e"
+    },
+    {
+      "path": "classes/GeneralSettingsScreenController.json",
+      "sha256": "a02790731422d84321fcadd70cfb9c97cc441df1ce73a59559cd393908563804"
+    },
+    {
+      "path": "classes/GuiData.json",
+      "sha256": "ad95e625a45270aee9ca375a50b046c8dfb3a4406a5cdc71c741e4191e15ab02"
+    },
+    {
+      "path": "classes/InteractPacket.json",
+      "sha256": "f8b695e7707eaae1b78a0920191a9cc3d67b10545fc7f18191d78f2f2d99201c"
+    },
+    {
+      "path": "classes/Internal.json",
+      "sha256": "f53a066b82df7bd0d0158788c0c70d87cffae66bc36a2f2d2c85142a3384052c"
+    },
+    {
+      "path": "classes/ItemStack.json",
+      "sha256": "67468ec3a1d277b4f6ad2026ff1cbe29f790a200f370c7e86a31ec53af11c86e"
+    },
+    {
+      "path": "classes/ItemStackBase.json",
+      "sha256": "a910e1bcc3cd787886b0f09785a69ec7f3aaf4b4867907ff93905dd8cec4aaa2"
+    },
+    {
+      "path": "classes/Keyboard.json",
+      "sha256": "3b1237d2563b244f45803ab833299a53d0834b8257ae2c2fb5fa73635fa6cdd5"
+    },
+    {
+      "path": "classes/Level.json",
+      "sha256": "a0ce4d1e8cd791fbe066dec686c77a74a2c74b44927ed5cd08cafa60203cf82d"
+    },
+    {
+      "path": "classes/LevelRendererCamera.json",
+      "sha256": "f01cdd55a3cd75dc972c1dfb5fb76ffe50d65dfd14c2698c8824a69a36df8e7f"
+    },
+    {
+      "path": "classes/LevelRendererPlayer.json",
+      "sha256": "fa650988420c5b3634fd38c5d86711e37567836e0be6c60f9dc57a26e7ca8849"
+    },
+    {
+      "path": "classes/LocalPlayer.json",
+      "sha256": "a7e6eec00293a9db0b3b1db944d64dbf674172b17646a1ee4ab87c0078a466db"
+    },
+    {
+      "path": "classes/MainMenuScreenModel.json",
+      "sha256": "ff286c6c95e9d36f66cd41d1066e8ee7ebc47964d0b99ba87702a9711ab5ff39"
+    },
+    {
+      "path": "classes/MinecraftGame.json",
+      "sha256": "9c66d7ffaae9fe548094f513f89a87146c6b777a299fafc31ae3fae154e93f8e"
+    },
+    {
+      "path": "classes/MobEffect.json",
+      "sha256": "69abfcb7501cccbe9f244b750031698d30f8de612750a5f8041a84a778d21ea1"
+    },
+    {
+      "path": "classes/MouseDevice.json",
+      "sha256": "120fa8a12359ee6de24c8c699f6c8d5952c0a36e117899558f36b1389f591e48"
+    },
+    {
+      "path": "classes/MoveInputComponent.json",
+      "sha256": "495a49d964845261e5bec9d6d6d5ba4f4cf9225878d3e9a2efceaec9af8a1ac8"
+    },
+    {
+      "path": "classes/MovePlayerPacket.json",
+      "sha256": "461b90b46d8afe68a38a16cc18af04e796ddab725c7c20e26283e560b72a523b"
+    },
+    {
+      "path": "classes/MultiPlayerLevel.json",
+      "sha256": "ece10e79a58ff170f05fa4ab8db9d78ccdb07446879d1bf86cb3c4d12230716c"
+    },
+    {
+      "path": "classes/Network.json",
+      "sha256": "24a6609141441b8c23bb44959057d7c5fb3aa4920a9dc256bbbae91ca5a20380"
+    },
+    {
+      "path": "classes/OreUI.json",
+      "sha256": "9ab59d4c366b995ecd94199625e93b5fe5bc682675a0b48ff1a48593917a3e11"
+    },
+    {
+      "path": "classes/Packet.json",
+      "sha256": "517d190552e0566b97b2250ebae1452ce1036b8377a8a2784b3d24858812eefb"
+    },
+    {
+      "path": "classes/Player.json",
+      "sha256": "cb2a260f25edf5be16075ee004c5cbe38fd6fa2e5f2389632870257c7fd4065b"
+    },
+    {
+      "path": "classes/PlayerAuthInputPacket.json",
+      "sha256": "e1960e29d9302265b35793d8150b3f631a693c721aaf4896ea1502b3299b0dd3"
+    },
+    {
+      "path": "classes/ResourcePackManager.json",
+      "sha256": "68caf22387c768e9b9080d3ed074d93b1bf7b4bc4b5da67b905e1f59fa38a1d9"
+    },
+    {
+      "path": "classes/ResourcePackProgressScreenController.json",
+      "sha256": "5085454a0779e67190a139cc479efcac80b3e411fca800831ae7e1d30408e505"
+    },
+    {
+      "path": "classes/RuntimeActorList.json",
+      "sha256": "b43cf7124d056c392bf90472949a50ae7d1200cf8950b7325411254aca780735"
+    },
+    {
+      "path": "classes/SettingsScreenController.json",
+      "sha256": "7bdbcb5cd07e62fcffcc391b72670fb544b2f9a42936595a64233b193b176b74"
+    },
+    {
+      "path": "classes/StateVectorComponent.json",
+      "sha256": "7fb251ec1ce9bf09e8c4684cc0388d2b9c9f6b29d055422282a7379abefacfc6"
+    },
+    {
+      "path": "classes/TaskGroup.json",
+      "sha256": "ade5cffba32c049afae3299f719f3bcf17d10b42f34e51d158364644e4178cdc"
+    },
+    {
+      "path": "classes/Tessellator.json",
+      "sha256": "3c092f90b59a187feb8a2219facbb0415e94e16a2922f7788c19dc68b7a71ed5"
+    },
+    {
+      "path": "metadata/maintenance.json",
+      "sha256": "c0506e800ac150771a47556236c4f83da7732d21be5f8918925b2bf145bd2e09"
+    }
+  ]
+}

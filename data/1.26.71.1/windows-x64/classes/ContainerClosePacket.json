@@ -1,0 +1,46 @@
+{
+  "symbols": {
+    "ContainerClosePacket::getId": {
+      "rva": "0x89b8cc0",
+      "signature": "B8 2F 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "entry_check": "B8 2F 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "delta-port: prev-neighbour RVA shift measured for 1.26.70.3->1.26.71.1; body similarity 1.000, size 48->48",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "delta",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "B8 2F 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC 48 89 D0 48 8D 0D ?? ?? ?? ?? 48 89 0A 48 C7 42 ?? 14 00 00 00",
+          "bytes": 37,
+          "fixed_bytes": 32,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "int __fastcall(Packet*)",
+      "abi_carried_from": "1.26.70.3"
+    },
+    "ContainerClosePacket::write": {
+      "rva": "0x89b8cf0",
+      "signature": "",
+      "entry_check": "41 57 41 56 56 57 53 48 83 EC 20 4D 89 CE",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "delta-port: prev-neighbour RVA shift measured for 1.26.70.3->1.26.71.1; body similarity 1.000, size 217->217",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "delta",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(Packet*, Writer*, Context*, version)",
+      "abi_carried_from": "1.26.70.3"
+    }
+  }
+}

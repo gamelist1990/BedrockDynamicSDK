@@ -422,7 +422,7 @@ void install(const RuntimeProfile* snapshot) noexcept {
         // Only enable builds with an explicitly ported OreUI layout.
         // The resolver and Cohtml guards below still enforce exact binary identity.
         const auto version = target.at("version").get<std::string>();
-        if (version != "1.26.65.1" && version != "1.26.70.3") {
+        if (version != "1.26.65.1" && version != "1.26.70.3" && version != "1.26.71.1") {
             logDiagnostic("OreUI unsupported game version: " + version);
             return;
         }

@@ -1,0 +1,20 @@
+{
+  "symbols": {
+    "MoveInputComponent::directionConsumer": {
+      "rva": "0x1422850",
+      "signature": "",
+      "entry_check": "56 57 55 53 48 83 EC 28 48 8B 71 08 48 8B 7E 78",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "delta-port: prev-neighbour RVA shift measured for 1.26.70.3->1.26.71.1; body similarity 1.000, size 771->771",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "delta",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "bool __fastcall(input rule context*)",
+      "abi_carried_from": "1.26.70.3"
+    }
+  }
+}

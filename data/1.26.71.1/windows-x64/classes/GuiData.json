@@ -1,0 +1,36 @@
+{
+  "symbols": {
+    "GuiData::displayClientMessage": {
+      "rva": "0x1c39a20",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 85 60 01 00 00 FE FF FF FF 4C 89 CF 4C 89 C3 49 89 D6 48 89 CE C7 85 80 00 00 00 04 00 00 00",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 905->905",
+      "function_boundary": true,
+      "signature_length": 60,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 363,
+          "pattern": "72 ?? 4C 8B 37 48 85 DB 0F 88 ?? ?? ?? ?? 48 8D 85 ?? ?? ?? ?? 48 83 FB 0F 77 ?? 48 89 9D ?? ?? ?? ??",
+          "bytes": 34,
+          "fixed_bytes": 20,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 547,
+          "pattern": "4C 89 AD ?? ?? ?? ?? 48 FF C3 4C 89 F9 4C 89 F2 49 89 D8 E8 ?? ?? ?? ?? 48 8B 8E ?? ?? ?? ?? 48 8B 01",
+          "bytes": 34,
+          "fixed_bytes": 22,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ]
+    }
+  }
+}

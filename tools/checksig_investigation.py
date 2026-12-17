@@ -3,8 +3,8 @@ from bedrock_symbols.profile_parts import load_profile
 from pathlib import Path
 import argparse,json,re,shutil,zipfile
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='1.26.70.3'
-OLD='1.26.65.1'
+VERSION='1.26.71.1'
+OLD='1.26.70.3'
 
 def generate_catalog():
  old=load_profile(ROOT/f'data/{OLD}/windows-x64/manifest.json')
@@ -77,18 +77,23 @@ def generate_catalog():
   if 'rva' in value and 'entry_check' in value:
    requirements.append({'id':path,'group':group_id,'kind':'function','path':path,**({'symbol':'CommandOutputPacket::read'} if path.endswith('/output_read') else {}),'next_action':'入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。'});return
   for k,v in value.items():append_new(v,path+'/'+k,group_id)
- append_new(new['layouts']['PacketRead'],'/layouts/PacketRead','roster_packets')
+ def append_layout(name,path,group_id):
+  layout=new['layouts'].get(name)
+  if layout is None:
+   requirements.append({'id':'layout:'+name,'group':group_id,'kind':'layout','path':path,'status':'layout-dropped','next_action':f'レイアウト{name}は1.26.71.1プロファイルから削除済み。新EXEのEvidence（ガード・参照・近隣Rva）から再導出すること。'});return
+  append_new(layout,path,group_id)
+ append_layout('PacketRead','/layouts/PacketRead','roster_packets')
  group('request_sender','MinecraftCommandsからのCommandRequest送信経路')
- append_new(new['layouts']['PacketSender']['sender'],'/layouts/PacketSender/sender','request_sender')
- append_new(new['layouts']['CommandRequestPacket'],'/layouts/CommandRequestPacket','command_packets')
+ append_layout('PacketSender','/layouts/PacketSender/sender','request_sender')
+ append_layout('CommandRequestPacket','/layouts/CommandRequestPacket','command_packets')
  group('freecam_boundaries','Freecamの退出・ディメンション境界',symbols=['ClientInstance::onLevelExit','ClientInstance::onDimensionChangedEvent'])
  group('freecam_camera','FreecamのLocalPlayer・ダメージ検知')
  for key in ['local_player','hurt_time_component_hash','hurt_time_value_offset','hurt_time_value_size']:
-  append_new(new['layouts']['Camera'][key],'/layouts/Camera/'+key,'freecam_camera')
+  append_layout('Camera','/layouts/Camera/'+key,'freecam_camera')
   if key in ['hurt_time_component_hash','hurt_time_value_size']:
    path='/layouts/Camera/'+key;requirements.append({'id':path,'group':'freecam_camera','kind':'layout','path':path,'next_action':'Freecamの読取専用snapshotとダメージ値を確認。'})
  group('message_commands','CommandRegistryのメッセージコマンド')
- append_new(new['layouts']['CommandRegistry']['message_forwarding'],'/layouts/CommandRegistry/message_forwarding','message_commands')
+ append_layout('CommandRegistry','/layouts/CommandRegistry/message_forwarding','message_commands')
  requirements.append({'id':'/layouts/BlockSource/subchunk_scan/enabled','group':'subchunks','kind':'gate','path':'/layouts/BlockSource/subchunk_scan/enabled','expected':True,'next_action':'BlockStorage getterの実体・ABI・値を確認してから走査を有効化。現時点ではenabled=false。'})
  required={
   'AutoSprint':['keyboard','gameplay'],

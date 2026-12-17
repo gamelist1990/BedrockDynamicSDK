@@ -1,0 +1,20 @@
+{
+  "symbols": {
+    "ContainerOpenDispatcher::handle": {
+      "rva": "0x2bbbd10",
+      "signature": "4C 89 C1 4D 8B 01 48 8B 01 48 8B 80 48 06 00 00",
+      "entry_check": "4C 89 C1 4D 8B 01 48 8B 01 48 8B 80 48 06 00 00",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "delta-port: prev-neighbour RVA shift measured for 1.26.70.3->1.26.71.1; body similarity 1.000, size 160->160",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "delta",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(Dispatcher*, NetworkIdentifier*, NetEventCallback*, const shared_ptr<Packet>*)",
+      "abi_carried_from": "1.26.70.3"
+    }
+  }
+}

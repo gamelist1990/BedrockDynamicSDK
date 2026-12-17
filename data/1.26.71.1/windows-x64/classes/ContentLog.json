@@ -1,0 +1,38 @@
+{
+  "symbols": {
+    "ContentLog::emitCreator": {
+      "rva": "0x6588370",
+      "signature": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 00 FE FF FF FF 4D 89 CE 44 89 C7",
+      "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC 68",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 414->414",
+      "function_boundary": true,
+      "signature_length": 35,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 165,
+          "pattern": "41 5C 41 5D 41 5E 41 5F 5D E9 ?? ?? ?? ?? 48 83 C4 ?? 5B 5F 5E 41 5C 41 5D 41 5E 41 5F 5D C3 31 F6",
+          "bytes": 33,
+          "fixed_bytes": 28,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 252,
+          "pattern": "4C 89 6C 24 ?? 4C 89 74 24 ?? 44 89 FA 41 89 D8 41 89 F9 41 FF D2 90 48 8D 45 ?? 0F 57 C0 0F 11 00",
+          "bytes": 33,
+          "fixed_bytes": 30,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(uint32_t flags, uint32_t severityOrdinal, uint32_t area, const char* format, const char* const* arg1, const char* const* arg2); printf-style front end of the Creator listener service; severity ordinal 0=verbose 1=inform 2=warning 3=error; arg1/arg2 point to caller-owned NUL-terminated const char* cells that must outlive the call; no game container or allocator ownership crosses the call",
+      "abi_carried_from": "1.26.70.3"
+    }
+  }
+}

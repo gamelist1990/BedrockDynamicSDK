@@ -1,0 +1,38 @@
+{
+  "symbols": {
+    "Keyboard::feed": {
+      "rva": "0xb4d110",
+      "signature": "55 41 56 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 F8 FE FF FF FF 89 D3 89 CE",
+      "entry_check": "55 41 56 56 57 53 48 83 EC 50 48 8D 6C 24 50 48 C7 45 F8 FE FF FF FF",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 395->395",
+      "function_boundary": true,
+      "signature_length": 27,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "55 41 56 56 57 53 48 83 EC ?? 48 8D 6C 24 ?? 48 C7 45 ?? FE FF FF FF 89 D3 89 CE 4C 8D 35 ?? ?? ?? ??",
+          "bytes": 34,
+          "fixed_bytes": 27,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        },
+        {
+          "offset": 237,
+          "pattern": "41 89 D8 4C 89 C8 FF 15 ?? ?? ?? ?? 90 89 C6 EB ?? 31 F6 48 8D 45 ?? 0F 57 C0 0F 11 00 48 85 FF",
+          "bytes": 32,
+          "fixed_bytes": 26,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "bool __fastcall(int inputKey, bool down)",
+      "abi_carried_from": "1.26.70.3"
+    }
+  }
+}

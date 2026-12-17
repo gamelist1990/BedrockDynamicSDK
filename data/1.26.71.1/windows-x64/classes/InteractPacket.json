@@ -1,0 +1,56 @@
+{
+  "symbols": {
+    "InteractPacket::getId": {
+      "rva": "0x43abb20",
+      "signature": "B8 21 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "entry_check": "B8 21 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "delta-port: next-neighbour RVA shift measured for 1.26.70.3->1.26.71.1; body similarity 1.000, size 48->48",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "delta",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 0,
+          "pattern": "B8 21 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC 48 89 D0 48 8D 0D ?? ?? ?? ?? 48 89 0A 48 C7 42 ?? 0E 00 00 00",
+          "bytes": 37,
+          "fixed_bytes": 32,
+          "kind": "entry",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "int __fastcall(Packet*)",
+      "abi_carried_from": "1.26.70.3"
+    },
+    "InteractPacket::write": {
+      "rva": "0x43abb50",
+      "signature": "",
+      "entry_check": "55 41 57 41 56 41 54 56 57 53",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 764->764",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "signature_anchors": [
+        {
+          "offset": 310,
+          "pattern": "48 C7 85 ?? ?? ?? ?? 00 00 00 00 C7 85 ?? ?? ?? ?? 5B 93 AE 2A C6 85 ?? ?? ?? ?? 04 48 89 BD ?? ?? ?? ??",
+          "bytes": 35,
+          "fixed_bytes": 19,
+          "kind": "body",
+          "uniqueness": "unique-in-source-text"
+        }
+      ],
+      "abi": "void __fastcall(Packet*, Writer*, Context*, version)",
+      "abi_carried_from": "1.26.70.3"
+    }
+  }
+}

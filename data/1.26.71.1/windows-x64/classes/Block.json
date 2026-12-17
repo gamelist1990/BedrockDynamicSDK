@@ -1,0 +1,36 @@
+{
+  "symbols": {
+    "Block::getMaterialInstancesCandidate": {
+      "rva": "0x4c953f0",
+      "signature": "",
+      "entry_check": "56 57 48 83 EC 28 48 89 CE 48 83 C1 08 8B 05 99 E2 DC 0E",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "delta-port: next-neighbour RVA shift measured for 1.26.70.3->1.26.71.1; body similarity 1.000, size 311->311",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "delta",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void* __fastcall(const void* block)",
+      "abi_carried_from": "1.26.70.3"
+    },
+    "Block::getBakedMaterialMapCandidate": {
+      "rva": "0x6293c30",
+      "signature": "48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 C7 44 24 ?? 00 00 00 00 48 8D 44 24 ?? 48 89 44 24 ?? 48 8D 44 24 ??",
+      "entry_check": "48 83 EC 58 48 8B 05 45 96 65 0D 48 31 E0 48 89 44 24 50",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "pattern-port: AOB anchor port; normalized body similarity 1.000, size 148->148",
+      "function_boundary": true,
+      "signature_length": 43,
+      "confidence": "port",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void* __fastcall(const void* block)",
+      "abi_carried_from": "1.26.70.3"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "analysis": {
+    "layouts_dropped": [
+      {
+        "path": "BackgroundContainers",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "BlockSource",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "Camera",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "CommandRegistry",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "CommandRequestPacket",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "GuiData",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "ItemStackRequest",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "LevelRenderer",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "OreUISettings",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "PacketRead",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "PacketSender",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      },
+      {
+        "path": "PacketWire",
+        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
+      }
+    ]
+  }
+}

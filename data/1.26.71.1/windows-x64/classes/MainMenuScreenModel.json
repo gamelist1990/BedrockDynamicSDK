@@ -1,0 +1,20 @@
+{
+  "symbols": {
+    "MainMenuScreenModel::navigateToApplyResourcePacksScreen": {
+      "rva": "0x2e146e0",
+      "signature": "",
+      "entry_check": "55 56 57 48 81 EC 80 00 00 00 48 8D AC 24 80 00 00 00",
+      "cross_version_signature_available": false,
+      "status": "candidate",
+      "source": "delta-port: prev-neighbour RVA shift measured for 1.26.70.3->1.26.71.1; body similarity 1.000, size 232->232",
+      "function_boundary": true,
+      "signature_length": 0,
+      "confidence": "delta",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "unknown",
+      "abi": "void __fastcall(MainMenuScreenModel*, void* callback)",
+      "abi_carried_from": "1.26.70.3"
+    }
+  }
+}

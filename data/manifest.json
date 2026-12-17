@@ -105,7 +105,28 @@
         "text_size": 269267968,
         "rtti_types": 0
       }
+    },
+    "1.26.71.1": {
+      "windows-x64": {
+        "path": "data/1.26.71.1/windows-x64/manifest.json",
+        "sha256": "3a4e69672372cd4b7ceecc0c98f7565326072d3ca6838b798cfcce7f9d45a159",
+        "module_sha256": "3c3ccf16e2b170511f01d88a4d06f69caed861619a7466f63a4f50bf15556b56",
+        "symbols": 101,
+        "protocol": {
+          "path": "data/protocols/1.26.60/protocol.json",
+          "version_path": "data/protocols/1.26.60/version.json",
+          "sha256": "9a044ddbeb0614521afe7a956cdf383007bb8f71682a76605e7a6cf2012ac0d3",
+          "source_commit": "9c97fe50a82feb2c0f2be1cff35ce19c891bfb35",
+          "wire_roster_available": true
+        },
+        "module_text_sha256": "48ae466e18e27403ee7992b212630aeffc1bc703ccc5c5999cd1a9b5eb690116",
+        "size_of_image": 345956352,
+        "text_rva": "0x1000",
+        "text_size": 269424128,
+        "rtti_types": 0,
+        "vanilla_data": "data/vanilla/1.26.60.json"
+      }
     }
   },
-  "default_version": "1.26.70.3"
+  "default_version": "1.26.71.1"
 }

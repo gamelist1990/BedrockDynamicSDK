@@ -17,9 +17,9 @@ The harness scripts (run-test.sh / verify-mods.sh / session.sh) stay the single
 implementation of game launch + injection; this tool orchestrates and judges.
 
 Usage:
-    python3 tools/auto_verify.py --version 1.26.70.3
-    python3 tools/auto_verify.py --version 1.26.70.3 --build --out /tmp/av
-    python3 tools/auto_verify.py --version 1.26.70.3 --mods CheckSig,Diet
+    python3 tools/auto_verify.py --version 1.26.71.1
+    python3 tools/auto_verify.py --version 1.26.71.1 --build --out /tmp/av
+    python3 tools/auto_verify.py --version 1.26.71.1 --mods CheckSig,Diet
 """
 from __future__ import annotations
 
