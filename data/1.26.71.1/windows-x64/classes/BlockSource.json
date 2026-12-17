@@ -74,5 +74,169 @@
       "abi": "LevelChunk* __fastcall(BlockSource*, ChunkPos const*)",
       "abi_carried_from": "1.26.70.3"
     }
+  },
+  "layouts": {
+    "BlockSource": {
+      "schema": 1,
+      "pointer_size": 8,
+      "revision": 3,
+      "runtime_verified": false,
+      "get_region": {
+        "symbol": "ClientInstance::getRegion"
+      },
+      "get_block": {
+        "symbol": "BlockSource::getBlock"
+      },
+      "get_chunk": {
+        "symbol": "BlockSource::getChunk"
+      },
+      "block_source_vtable_candidates": [
+        "0x10487740",
+        "0x105d9ae0",
+        "0x105fa550"
+      ],
+      "subchunk_scan": {
+        "enabled": false,
+        "runtime_verified": false,
+        "abi_verified": false,
+        "guard": {
+          "symbol": "BlockSource::getBlock"
+        },
+        "source_min_y": "0x3A",
+        "source_max_y": "0x38",
+        "chunk_sections_begin": "0x1C8",
+        "chunk_sections_end": "0x1D0",
+        "section_stride": "0x68",
+        "section_storage": "0x30",
+        "storage_get_slot": 3,
+        "storage_get_abi": "Block const* __fastcall(BlockStorage*, unsigned local_index)",
+        "local_index": "(x & 15) << 8 | (z & 15) << 4 | (y & 15)"
+      },
+      "candidate_layouts": {
+        "player_game_mode_offset": "0xAC8",
+        "player_level_offset": "0x200",
+        "block_type_offset": "0x68",
+        "block_type_full_name_string_offset": "0xF0",
+        "block_type_flags_offset": "0x142",
+        "block_type_solid_mask": 4,
+        "item_stack_block_offset": "0x18",
+        "item_stack_aux_offset": "0x20",
+        "block_source_get_block_slot": 2,
+        "block_source_get_chunk_slot": 42,
+        "block_type_placement_state_slot": 80,
+        "level_hit_result_slot": 335,
+        "hit_result_scalar_prefix_size": 56,
+        "hit_type_offset": 24,
+        "hit_face_offset": 28,
+        "hit_block_offset": 32,
+        "hit_position_offset": 44,
+        "block_state_data_offset": "0x120",
+        "block_type_collision_shape_slot": 4,
+        "collision_shape_abi": "AABB* __fastcall(BlockType*, AABB* hidden_return, Block const*, IConstBlockSource const*, BlockPos const*, GetCollisionShapeInterface const* optional=nullptr)",
+        "block_serialization_tag_offset": "0xF0",
+        "compound_tag_head_offset": 8,
+        "compound_tag_size_offset": 16,
+        "tree_left_offset": 0,
+        "tree_parent_offset": 8,
+        "tree_right_offset": 16,
+        "tree_nil_offset": 25,
+        "tree_key_offset": 32,
+        "tree_tag_variant_offset": 64,
+        "tag_variant_index_offset": 40,
+        "tag_scalar_or_string_offset": 8,
+        "tag_get_id_slot": 5,
+        "game_mode_build_block_slot": 6,
+        "game_mode_drag_active_offset": 64,
+        "game_mode_drag_previous_offset": 65
+      },
+      "height_limits": {
+        "min_height_offset": "0x3A",
+        "max_height_offset": "0x38"
+      },
+      "select_hotbar": {
+        "rva": "0x357fab0",
+        "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC 80 02 00 00 48 8D AC 24 80 00 00 00 48 C7 85 F8 01 00 00",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "4 eligible entry hits; unique top normalized comparison 1.000, shift 0x254c0",
+        "abi": "bool __fastcall(PlayerInventory*, int slot, signed char ContainerID=0)",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "get_hit_result": {
+        "status": "unresolved-for-1.26.71.1",
+        "blocker": "Slot 335 maps to 0x2b4ae60, but the decoded prologue does not establish the recorded HitResult ABI.",
+        "candidate_evidence": {
+          "old_getter": "0x2b25e30",
+          "tick_symbols": [
+            "MultiPlayerLevel::_subTick"
+          ],
+          "baseline_tables": [
+            "0x1045b050"
+          ],
+          "candidates": [
+            {
+              "anchor": "MultiPlayerLevel::_subTick",
+              "old_table": "0x1045b050",
+              "table_rva": "0x10483280",
+              "shift": "0x28230",
+              "getter_rva": "0x2b4ae60",
+              "entry_check": "56 57 53 48 83 EC 20 0F",
+              "matching_neighbor_slots": [
+                0,
+                331,
+                332,
+                333,
+                334,
+                336,
+                337,
+                338,
+                405,
+                406,
+                407,
+                408
+              ],
+              "compared_neighbor_slots": [
+                0,
+                331,
+                332,
+                333,
+                334,
+                336,
+                337,
+                338,
+                405,
+                406,
+                407,
+                408
+              ]
+            }
+          ],
+          "blocker": null
+        }
+      },
+      "build_block": {
+        "symbol": "GameMode::buildBlock"
+      },
+      "base_placement_state": {
+        "rva": "0x4fcb720",
+        "entry_check": "41 57 41 56 41 55 41 54 56 57 53 48 83 EC 40 44 89 CB 4C 89 C6 48 89 D7 49 89 CE 0F B7 94 24 A8",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "3 eligible entry hits; unique top normalized comparison 1.000, shift 0x254b0",
+        "abi": "Block const* __fastcall(BlockType*, Actor const*, BlockPos const*, unsigned char face, Vec3 const*, int)",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "game_mode_vtables": [
+        "0x1046fb70",
+        "0x1046fc10"
+      ],
+      "status": "candidate",
+      "abi_verified": false,
+      "layout_note": "1.26.70.3 offsets and ABI declarations are carried as candidates unless explicitly re-derived.",
+      "restoration_status": "static-candidate; evidence re-derived for 1.26.71.1, not runtime-verified; get_hit_result remains unresolved (see its blocker), so placement stays unavailable and loadWorld is the supported path",
+      "restored_from": "1.26.70.3 layout"
+    }
   }
 }

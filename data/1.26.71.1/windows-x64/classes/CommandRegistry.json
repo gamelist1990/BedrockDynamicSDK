@@ -79,6 +79,236 @@
           "uniqueness": "unique-in-source-text"
         }
       ]
+    },
+    "CommandRegistry::registerOptionalParameter": {
+      "rva": "0x2753690",
+      "entry_check": "55 41 57 41 56 41 54 56 57 53 48 81 EC A0 00 00 00 48 8D AC 24 80 00 00 00",
+      "status": "candidate",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "source": "754 eligible entry hits; unique top normalized comparison 1.000, shift 0x25020",
+      "signature": "",
+      "signature_length": 0,
+      "cross_version_signature_available": false,
+      "function_boundary": true,
+      "confidence": "static-candidate",
+      "category": "native"
+    }
+  },
+  "layouts": {
+    "CommandRegistry": {
+      "schema": 1,
+      "pointer_size": 8,
+      "runtime_verified": false,
+      "register_command": {
+        "symbol": "CommandRegistry::registerCommand"
+      },
+      "find_command": {
+        "symbol": "CommandRegistry::findCommand"
+      },
+      "client_commands_anchor": {
+        "symbol": "sub_65A8500"
+      },
+      "has_commands_anchor": {
+        "rva": "0x798c5b0",
+        "entry_check": "48 8B 81 E0 01 00 00 48 83 B8 D8 00 00 00 00 0F 95 C0 C3 CC CC CC CC CC CC CC CC CC CC CC CC CC",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "Unique aligned instruction-prefix match, shift 0x25a30",
+        "abi": "bool __fastcall(ClientInstance*)",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "register_optional_parameter": {
+        "symbol": "CommandRegistry::registerOptionalParameter"
+      },
+      "factory_vtable_rva": "0x10350ad0",
+      "factory_copy": {
+        "rva": "0x8d17a0",
+        "entry_check": "48 8B 41 08 48 89 42 08 C3 CC CC CC CC CC CC CC",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "Unique aligned instruction-prefix match, shift 0x24f40; corroborated by four-slot factory table",
+        "abi": "void __fastcall(void* source, void* destination); copies the callable free-function at +8",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "factory_destroy": {
+        "rva": "0x1290",
+        "entry_check": "C3 CC CC CC CC CC CC CC",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "Copy/invoke anchors; 4/4 matching prefixes; shift 0x28230; slot 1",
+        "abi": "void __fastcall(void*); no-op for free-function storage",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "factory_invoke": {
+        "rva": "0x133dbd0",
+        "entry_check": "48 8B 42 08 48 8B 15 65 21 9B 0F 48 FF E2 CC CC",
+        "status": "candidate",
+        "abi_verified": false,
+        "runtime_verified": false,
+        "source": "Unique aligned instruction-prefix match, shift 0x24f90; corroborated by four-slot factory table",
+        "abi": "unique_ptr<Command>* __fastcall(void* hidden_result, void const* callable); invokes the callable free function",
+        "abi_carried_from": "1.26.70.3"
+      },
+      "integer_type_rva": "0x139df632",
+      "integer_rule_rva": "0x139f7f40",
+      "layout": {
+        "client_minecraft_offset": "0x1E0",
+        "minecraft_commands_offset": "0xD8",
+        "commands_registry_offset": "0x10",
+        "argument_offset": "0x20",
+        "argument_set_offset": "0x24",
+        "parameter_size": "0x78",
+        "overload_size": "0x80",
+        "signature_overloads_offset": "0x40",
+        "output_success_offset": "0x28"
+      },
+      "message_forwarding": {
+        "revision": 4,
+        "module_sha256": "3c3ccf16e2b170511f01d88a4d06f69caed861619a7466f63a4f50bf15556b56",
+        "client_minecraft_offset": "0x1E0",
+        "minecraft_commands_offset": "0xD8",
+        "commands_registry_offset": "0x10",
+        "register_command": {
+          "symbol": "CommandRegistry::registerCommand"
+        },
+        "find_command": {
+          "symbol": "CommandRegistry::findCommand"
+        },
+        "register_overload": {
+          "symbol": "CommandRegistry::registerOptionalParameter"
+        },
+        "client_commands_anchor": {
+          "symbol": "sub_65A8500"
+        },
+        "factory_functions": [
+          {
+            "rva": "0x8d17a0",
+            "entry_check": "48 8B 41 08 48 89 42 08 C3 CC CC CC CC CC CC CC 55 41 57 41 56 41 54 56 57 53 48 81 EC 90 03 00",
+            "status": "candidate",
+            "abi_verified": false,
+            "runtime_verified": false,
+            "source": "factory vtable 0x10350ad0 slot 0 (copy)"
+          },
+          {
+            "rva": "0x1290",
+            "entry_check": "C3 CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC 48 89 C8 0F B6 4A 08 88 48 08 48 8B 0A 48 89 08",
+            "status": "candidate",
+            "abi_verified": false,
+            "runtime_verified": false,
+            "source": "factory vtable 0x10350ad0 slot 1 (destroy, ret)"
+          },
+          {
+            "rva": "0x133dbd0",
+            "entry_check": "48 8B 42 08 48 8B 15 65 21 9B 0F 48 FF E2 CC CC 56 57 48 83 EC 28 48 89 CE 48 8B 0D 08 E0 5C 12",
+            "status": "candidate",
+            "abi_verified": false,
+            "runtime_verified": false,
+            "source": "factory vtable 0x10350ad0 slot 2 (invoke)"
+          },
+          {
+            "rva": "0x8d17a0",
+            "entry_check": "48 8B 41 08 48 89 42 08 C3 CC CC CC CC CC CC CC 55 41 57 41 56 41 54 56 57 53 48 81 EC 90 03 00",
+            "status": "candidate",
+            "abi_verified": false,
+            "runtime_verified": false,
+            "source": "factory vtable 0x10350ad0 slot 3 (copy)"
+          }
+        ],
+        "message_type_rva": "0x139f8038",
+        "message_rule_rva": "0x139f8028",
+        "registration_flags": "0x10",
+        "registration_flags2": "0x80",
+        "command_message_offset": "0x28",
+        "runtime_verified": false,
+        "integer_type_rva": "0x139df632",
+        "integer_rule_rva": "0x139f7f40",
+        "float_type_rva": "0x139f7ff0",
+        "float_rule_rva": "0x139f7fe0",
+        "string_type_rva": "0x139f7de0",
+        "string_rule_rva": "0x139f7dd0",
+        "descriptor_array_offset": "0xE0",
+        "descriptor_array_end_offset": "0xE8",
+        "descriptor_stride": "0x48",
+        "descriptor_rule_offset": "0x28",
+        "enum_rule_rva": "0x139f7ef8",
+        "enum_type_rva": "0x139f7f08",
+        "descriptor_evidence": "Exact 1.26.71.1 registration sites: message type/rule from /me and /say message parameter construction; integer from /setmaxplayers and /help page; enum (type-1) from /help command; string (text) from /resourceuri and /wsserver; float from /gamerule value overloads (bool/int/float sequence matching 1.26.65.1). Type globals are the u16 type-id cells read by movzx at those sites; rule globals are the lea targets stored at parameter+8.",
+        "resolve_message": {
+          "rva": "0x2765580",
+          "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC C8 01 00 00 48 8D AC 24 80 00 00 00 0F 29 BD 30 01",
+          "status": "candidate",
+          "abi_verified": false,
+          "runtime_verified": false,
+          "source": "masked-body port from 1.26.65.1 0x55643e0, similarity 0.999; called by MeCommand execute with message at command+0x28, result, origin, limit"
+        },
+        "destroy_message": {
+          "rva": "0x277c6d0",
+          "entry_check": "41 56 56 57 53 48 83 EC 28 48 8B 39 48 85 FF 0F 84 D2 00 00 00 48 89 CE 4C 8B 71 08 4C 39 F7 75",
+          "status": "candidate",
+          "abi_verified": false,
+          "runtime_verified": false,
+          "source": "masked-body port from 1.26.65.1 0x55d8a50, similarity 0.996; called by MeCommand destructor on command+0x28"
+        },
+        "free_memory": {
+          "rva": "0x100e0ec0",
+          "entry_check": "E9 0B 3C AE F0 CC CC CC CC CC CC CC CC CC CC CC 40 53 48 83 EC 20 48 8D 05 3B 24 01 00 48 8B D9",
+          "status": "candidate",
+          "abi_verified": false,
+          "runtime_verified": false,
+          "source": "jmp thunk to the allocator free used for std::string buffers at registration sites; 1.26.65.1 counterpart 0xe9366f0 is the same thunk shape"
+        },
+        "native_request_data_constructor": {
+          "rva": "0x89b64d0",
+          "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC 38 48 8D 6C 24 30 48 C7 45 00 FE FF FF FF 44 89 C3",
+          "status": "candidate",
+          "abi_verified": false,
+          "runtime_verified": false,
+          "source": "masked-body port from 1.26.65.1 0x419cb70, similarity 1.000"
+        },
+        "command_factory_context": {
+          "rva": "0x26b2560",
+          "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC 58 48 8D 6C 24 50 48 C7 45 00 FE FF FF FF 4C 89 4D",
+          "status": "candidate",
+          "abi_verified": false,
+          "runtime_verified": false,
+          "source": "masked-body port from 1.26.65.1 0x5585ca0, similarity 1.000"
+        },
+        "finalize_overload": {
+          "rva": "0x26d8e00",
+          "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC A8 00 00 00 48 8D AC 24 80 00 00 00 0F 29 75 10 48",
+          "status": "candidate",
+          "abi_verified": false,
+          "runtime_verified": false,
+          "source": "masked-body port from 1.26.65.1 0x55ae7b0, similarity 0.993; called at the end of register_overload with registry, signature, overload"
+        },
+        "param_copy": {
+          "rva": "0x26a5a50",
+          "entry_check": "41 57 41 56 41 54 56 57 53 48 83 EC 28 48 89 D7 48 89 CE 0F B7 02 66 89 01 48 8B 42 08 48 89 41",
+          "status": "candidate",
+          "abi_verified": false,
+          "runtime_verified": false,
+          "source": "masked-body port from 1.26.65.1 0x55793e0, similarity 1.000; CommandParameterData copy (0x78 stride) inside register_overload"
+        },
+        "param_reserve": {
+          "rva": "0x13a5dd0",
+          "entry_check": "55 41 57 41 56 41 55 41 54 56 57 53 48 83 EC 68 48 8D 6C 24 60 48 C7 45 00 FE FF FF FF 48 89 CE",
+          "status": "candidate",
+          "abi_verified": false,
+          "runtime_verified": false,
+          "source": "masked-body port from 1.26.65.1 0x57b2a20, similarity 1.000; parameter vector reserve inside register_overload"
+        },
+        "factory_vtable_rva": "0x10350ad0",
+        "status": "candidate"
+      },
+      "status": "candidate",
+      "abi_verified": false,
+      "layout_note": "1.26.70.3 offsets and ABI declarations are carried as candidates unless explicitly re-derived.",
+      "restoration_status": "static-candidate; evidence re-derived for 1.26.71.1 (registration-site descriptors, masked-body helper ports from 1.26.65.1), not runtime-verified",
+      "restored_from": "1.26.70.3 layout"
     }
   }
 }

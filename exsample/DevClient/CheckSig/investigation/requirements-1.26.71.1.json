@@ -3899,19 +3899,19 @@
     },
     {
       "id": "/layouts/CommandRegistry/message_forwarding/register_command",
-      "group": "local_commands",
+      "group": "message_commands",
       "kind": "function",
       "path": "/layouts/CommandRegistry/message_forwarding/register_command",
       "symbol": "CommandRegistry::registerCommand",
-      "next_action": "共通識別名からsymbolsの版別定義を解決し、入口・ABI・実呼出しを確認。"
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
     },
     {
       "id": "/layouts/CommandRegistry/message_forwarding/find_command",
-      "group": "local_commands",
+      "group": "message_commands",
       "kind": "function",
       "path": "/layouts/CommandRegistry/message_forwarding/find_command",
       "symbol": "CommandRegistry::findCommand",
-      "next_action": "共通識別名からsymbolsの版別定義を解決し、入口・ABI・実呼出しを確認。"
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
     },
     {
       "id": "/layouts/CommandRegistry/message_forwarding/register_overload",
@@ -3922,11 +3922,11 @@
     },
     {
       "id": "/layouts/CommandRegistry/message_forwarding/client_commands_anchor",
-      "group": "local_commands",
+      "group": "message_commands",
       "kind": "function",
       "path": "/layouts/CommandRegistry/message_forwarding/client_commands_anchor",
       "symbol": "sub_65A8500",
-      "next_action": "共通識別名からsymbolsの版別定義を解決し、入口・ABI・実呼出しを確認。"
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
     },
     {
       "id": "/layouts/CommandRegistry/message_forwarding/factory_functions",
@@ -4123,25 +4123,17 @@
     },
     {
       "id": "/layouts/CommandRegistry/message_forwarding/integer_type_rva",
-      "group": "local_commands",
+      "group": "message_commands",
       "kind": "layout",
       "path": "/layouts/CommandRegistry/message_forwarding/integer_type_rva",
-      "reference_only": {
-        "version": "1.26.70.3",
-        "value": "0x129CA458"
-      },
-      "next_action": "現在のオブジェクトの型・オフセット・値・寿命を検証。旧版の値をそのまま新定義へ転記しない。"
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
     },
     {
       "id": "/layouts/CommandRegistry/message_forwarding/integer_rule_rva",
-      "group": "local_commands",
+      "group": "message_commands",
       "kind": "layout",
       "path": "/layouts/CommandRegistry/message_forwarding/integer_rule_rva",
-      "reference_only": {
-        "version": "1.26.70.3",
-        "value": "0x129CA448"
-      },
-      "next_action": "現在のオブジェクトの型・オフセット・値・寿命を検証。旧版の値をそのまま新定義へ転記しない。"
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
     },
     {
       "id": "/layouts/CommandRegistry/message_forwarding/float_type_rva",
@@ -4661,6 +4653,14 @@
       "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
     },
     {
+      "id": "/layouts/PacketSender/sender/command_request/get_id",
+      "group": "request_sender",
+      "kind": "function",
+      "path": "/layouts/PacketSender/sender/command_request/get_id",
+      "symbol": "CommandRequestPacket::getId",
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
+    },
+    {
       "id": "/layouts/CommandRequestPacket/request_vtable_rva",
       "group": "command_packets",
       "kind": "layout",
@@ -4680,6 +4680,14 @@
       "kind": "function",
       "path": "/layouts/CommandRequestPacket/request_constructor",
       "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRequestPacket/request_get_id",
+      "group": "command_packets",
+      "kind": "function",
+      "path": "/layouts/CommandRequestPacket/request_get_id",
+      "symbol": "CommandRequestPacket::getId",
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
     },
     {
       "id": "/layouts/CommandRequestPacket/output_get_id",
@@ -4705,12 +4713,338 @@
       "next_action": "レイアウトCameraは1.26.71.1プロファイルから削除済み。新EXEのEvidence（ガード・参照・近隣Rva）から再導出すること。"
     },
     {
-      "id": "layout:CommandRegistry",
+      "id": "/layouts/CommandRegistry/message_forwarding/has_commands_anchor",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/has_commands_anchor",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/register_optional_parameter",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/register_optional_parameter",
+      "symbol": "CommandRegistry::registerOptionalParameter",
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/factory_vtable_rva",
       "group": "message_commands",
       "kind": "layout",
-      "path": "/layouts/CommandRegistry/message_forwarding",
-      "status": "layout-dropped",
-      "next_action": "レイアウトCommandRegistryは1.26.71.1プロファイルから削除済み。新EXEのEvidence（ガード・参照・近隣Rva）から再導出すること。"
+      "path": "/layouts/CommandRegistry/message_forwarding/factory_vtable_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/factory_copy",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/factory_copy",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/factory_destroy",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/factory_destroy",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/factory_invoke",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/factory_invoke",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/layout/client_minecraft_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/layout/client_minecraft_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/layout/minecraft_commands_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/layout/minecraft_commands_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/layout/commands_registry_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/layout/commands_registry_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/layout/argument_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/layout/argument_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/layout/argument_set_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/layout/argument_set_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/layout/signature_overloads_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/layout/signature_overloads_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/layout/output_success_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/layout/output_success_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/client_minecraft_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/client_minecraft_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/minecraft_commands_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/minecraft_commands_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/commands_registry_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/commands_registry_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/register_command",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/register_command",
+      "symbol": "CommandRegistry::registerCommand",
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/find_command",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/find_command",
+      "symbol": "CommandRegistry::findCommand",
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/register_overload",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/register_overload",
+      "symbol": "CommandRegistry::registerOptionalParameter",
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/client_commands_anchor",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/client_commands_anchor",
+      "symbol": "sub_65A8500",
+      "next_action": "symbolsの共通識別名で関数を解決。版別RVA/ABIと実機観測を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_functions/0",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_functions/0",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_functions/1",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_functions/1",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_functions/2",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_functions/2",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_functions/3",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_functions/3",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/message_type_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/message_type_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/message_rule_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/message_rule_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/command_message_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/command_message_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/integer_type_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/integer_type_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/integer_rule_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/integer_rule_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/float_type_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/float_type_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/float_rule_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/float_rule_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/string_type_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/string_type_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/string_rule_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/string_rule_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/descriptor_array_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/descriptor_array_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/descriptor_array_end_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/descriptor_array_end_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/descriptor_rule_offset",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/descriptor_rule_offset",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/enum_rule_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/enum_rule_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/enum_type_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/enum_type_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/resolve_message",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/resolve_message",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/destroy_message",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/destroy_message",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/free_memory",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/free_memory",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/native_request_data_constructor",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/native_request_data_constructor",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/command_factory_context",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/command_factory_context",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/finalize_overload",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/finalize_overload",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/param_copy",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/param_copy",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/param_reserve",
+      "group": "message_commands",
+      "kind": "function",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/param_reserve",
+      "next_action": "入口照合と呼び出し観測。Fake.logで登録・Origin・要求IDと応答の対応・timeoutも確認。"
+    },
+    {
+      "id": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_vtable_rva",
+      "group": "message_commands",
+      "kind": "layout",
+      "path": "/layouts/CommandRegistry/message_forwarding/message_forwarding/factory_vtable_rva",
+      "next_action": "現在のオブジェクトやテーブルに対して値・型・寿命を確認。"
     }
   ]
 }

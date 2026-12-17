@@ -109,9 +109,9 @@
     "1.26.71.1": {
       "windows-x64": {
         "path": "data/1.26.71.1/windows-x64/manifest.json",
-        "sha256": "87d3c3879f30bed6dbe109f6f9dc2141e609fbb83570b5f962e7f9025b761cdd",
+        "sha256": "e474bbe6efb662d05758d9b2e358a405b51027ac2d23489ecefcb41170705e93",
         "module_sha256": "3c3ccf16e2b170511f01d88a4d06f69caed861619a7466f63a4f50bf15556b56",
-        "symbols": 101,
+        "symbols": 103,
         "protocol": {
           "path": "data/protocols/1.26.60/protocol.json",
           "version_path": "data/protocols/1.26.60/version.json",

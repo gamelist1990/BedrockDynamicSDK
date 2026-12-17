@@ -7,7 +7,11 @@ copy silently disables features that look unrelated:
   ``target.sha256`` (NativeMessageCommands compares them and otherwise throws
   "unsupported CommandRegistry message layout or executable identity");
 * the packet-wire bridge is a layout role with no Minecraft symbol, so it must
-  carry a concrete guarded RVA instead of an ``unresolved`` marker.
+  carry a concrete guarded RVA instead of an ``unresolved`` marker;
+* every ``{"symbol": "Class::function"}`` layout reference must resolve to a
+  definition under ``symbols`` (parseNativeProfile expands references at load
+  time and a missing definition aborts Mod startup with
+  "invalid capability metadata: key '<symbol>' not found").
 """
 import re
 from pathlib import Path
@@ -70,3 +74,25 @@ def test_command_registry_satisfies_the_client_command_adapter():
     assert not missing, "CommandRegistry layout cannot load the native adapter: " + ", ".join(missing)
     assert layout["layout"]["client_minecraft_offset"] == "0x1E0"
     assert layout["layout"]["minecraft_commands_offset"] == "0xD8"
+
+
+def iter_symbol_refs(node, path=""):
+    if isinstance(node, dict):
+        if set(node) == {"symbol"} and isinstance(node["symbol"], str):
+            yield path, node["symbol"]
+        for key, value in node.items():
+            yield from iter_symbol_refs(value, f"{path}/{key}")
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from iter_symbol_refs(value, f"{path}[{index}]")
+
+
+def test_layout_symbol_references_resolve():
+    profile = shipping_profile()
+    symbols = profile.get("symbols", {})
+    unresolved = [f"{path} -> {name}"
+                  for path, name in iter_symbol_refs(profile.get("layouts", {}))
+                  if name not in symbols]
+    assert not unresolved, (
+        "layout symbol references without a symbols definition abort Mod "
+        "startup:\n" + "\n".join(unresolved))

@@ -47,5 +47,23 @@
       "restoration_status": "static-candidate; evidence re-derived for 1.26.71.1, not runtime-verified",
       "restored_from": "1.26.70.3 layout"
     }
+  },
+  "symbols": {
+    "CommandRequestPacket::getId": {
+      "rva": "0x89b29d0",
+      "signature": "B8 4D 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "entry_check": "B8 4D 00 00 00 C3 CC CC CC CC CC CC CC CC CC CC",
+      "cross_version_signature_available": true,
+      "status": "candidate",
+      "source": "mov eax,4Dh; ret; request vtable 0x103cbb30 slot 1 in the 1.26.71.1 exe (sha256 3c3ccf16e2b170511f01d88a4d06f69caed861619a7466f63a4f50bf15556b56); packet ID 0x4d, shared read slot 8, 17/17 matching slot prefixes, shift 0x28240",
+      "function_boundary": false,
+      "signature_length": 16,
+      "confidence": "static-candidate",
+      "abi_verified": false,
+      "runtime_verified": false,
+      "category": "native",
+      "abi": "unsigned __fastcall(Packet const*)",
+      "abi_carried_from": "1.26.70.3"
+    }
   }
 }

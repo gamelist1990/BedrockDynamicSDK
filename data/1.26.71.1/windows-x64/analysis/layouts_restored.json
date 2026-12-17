@@ -7,6 +7,16 @@
         "runtime_verified": false
       },
       {
+        "path": "BlockSource",
+        "status": "static-candidate",
+        "runtime_verified": false
+      },
+      {
+        "path": "CommandRegistry",
+        "status": "static-candidate",
+        "runtime_verified": false
+      },
+      {
         "path": "CommandRequestPacket",
         "status": "static-candidate",
         "runtime_verified": false

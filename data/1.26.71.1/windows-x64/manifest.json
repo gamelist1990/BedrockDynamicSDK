@@ -33,11 +33,11 @@
     },
     {
       "path": "analysis/layouts_dropped.json",
-      "sha256": "f18c68784b27c3f8a42542f2c3fd5b55ad8f610b58dbf3e6fb4e886fea7c4975"
+      "sha256": "74b912928c50f31b4e2da79d573b28decf651c523bae21fd20b9b2ddf9dff73d"
     },
     {
       "path": "analysis/layouts_restored.json",
-      "sha256": "4997a45a3c27f36111b22838260cf5d616f1dc03af652db9f5f62bac8ef8001c"
+      "sha256": "900c68c027a76b6c9b0b3f889d5b1c0d864cfe9bee65377eb87a5c9bdc788593"
     },
     {
       "path": "analysis/status.json",
@@ -81,7 +81,7 @@
     },
     {
       "path": "classes/BlockSource.json",
-      "sha256": "158333bff02c29331d84b056c16a3d978aeb3b82ff55029c3e1c16441b9bd2ad"
+      "sha256": "37fad2db79370987963443b70f1a8460250db5aed17db7951a5a0e7104d42a60"
     },
     {
       "path": "classes/Camera.json",
@@ -93,11 +93,11 @@
     },
     {
       "path": "classes/CommandRegistry.json",
-      "sha256": "f9e0d1c50e9277f1fc61b6a5bec311a13c6c670722a086a47a8e80778a531314"
+      "sha256": "9f1cd67f8180f13ba9d340942a136465b600fe587c6fda8e486ea6ebb0e0002e"
     },
     {
       "path": "classes/CommandRequestPacket.json",
-      "sha256": "6f60a61b7f7973539bd2b9b16f21255d8aa8f9bdd53a89a643f3e2f9a3af9540"
+      "sha256": "1934ef56ce0aa437389626a366c024b61f102a35234fb755824dba8ade7b0604"
     },
     {
       "path": "classes/ContainerCloseDispatcher.json",

@@ -2,15 +2,7 @@
   "analysis": {
     "layouts_dropped": [
       {
-        "path": "BlockSource",
-        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
-      },
-      {
         "path": "Camera",
-        "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
-      },
-      {
-        "path": "CommandRegistry",
         "reason": "contains 1.26.70.3 RVA/vtable RVA/entry guard bytes; not re-derived for 1.26.71.1"
       },
       {
