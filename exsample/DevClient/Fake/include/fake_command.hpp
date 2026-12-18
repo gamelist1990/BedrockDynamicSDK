@@ -1,5 +1,6 @@
 #pragma once
-#include <bedrock/commands/command_requests.hpp>
+#include <fake_message.hpp>
+#include <cstdint>
 #include <charconv>
 #include <string>
 #include <string_view>
@@ -38,10 +39,9 @@ inline Invocation parse(std::string_view line) {
         out.origin=static_cast<std::uint8_t>(number);
     } else if (line=="--") { line={}; }
     else if (line.starts_with("-- ") || line.starts_with("--\t")) { token(line); }
-    if (line.empty()) out.error="Usage: /fake [--origin 0..255] message";
-    else if (line.size()>2044 || line.find_first_of(std::string_view{"\r\n\0",3})!=std::string_view::npos)
-        out.error="Message must be a single line (maximum 2044 UTF-8 bytes)";
-    else out.message=std::string(line);
+    const auto message = checkMessage(line);
+    if (!message) out.error = message.error().message;
+    else out.message = std::string(line);
     return out;
 }
 } // namespace fake_mod

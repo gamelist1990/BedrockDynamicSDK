@@ -36,13 +36,13 @@ public:
 
 private:
     friend class Mod;
+    void beginSession();
     Result<void> connect();
     Result<void> disconnect();
 
     struct State;
     std::shared_ptr<State> state_;
     SettingsPage page_;
-    bool connected_{};
 };
 
 } // namespace bedrock::sdk

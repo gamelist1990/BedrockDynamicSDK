@@ -5,7 +5,26 @@
 外部 Mod は `bedrock::sdk` をリンクし、`<bedrock/sdk.hpp>`
 （`sdk/include/bedrock/sdk.hpp`）を使用します。[Stage A の最小例](stage-a-sdk-design.md)を参照してください。
 
-## SDK と第一者 Mod の内部ヘッダー（`include/bedrock/`）
+### 目的別の入口
+
+| やりたいこと | 公開ヘッダー（`sdk/include/bedrock/sdk/`） | 例 |
+| --- | --- | --- |
+| Mod の開始、停止、初回 tick | `mod.hpp`、`system.hpp` | [DynamicClient](../exsample/DynamicClient/src/client.cpp) |
+| 設定の登録と復元 | `settings.hpp`、`mod.hpp` | [Diet](../exsample/Diet/src/diet.cpp) |
+| 機能単位で購読を解除 | `events.hpp`、`scope.hpp` | [AutoSprint](../exsample/DynamicClient/src/sprint/auto_sprint.cpp) |
+| 設定の変更だけを通知 | `events.hpp`、`scope.hpp` | [SpeedBuilder](../exsample/SpeedBuilder/include/speed_builder/config_updates.hpp) |
+| ワーカーを逆順で停止 | `scope.hpp` | [HitBox](../exsample/HitBox/src/hitbox.cpp) |
+| 引数付きコマンドを宣言 | `commands.hpp` | [AutoMine](../exsample/AutoMine/src/runtime.cpp) |
+
+## TypeScript 公開 API
+
+[ScriptClient](scriptclient.md) は Mod 内の import を解決する。
+`sdk/ts/tsconfig.base.json` から参照する型定義と、実行時の実装は別のもの。
+`@minecraft/server` はクライアントから扱える共通 API のみ、`@bedrock/client` は
+クライアント固有の機能を含む。内部のバインディングは公開 import ではない。
+型定義を追加するだけでは実行時 API は増えない。
+
+## SDK と第一者 Mod の内部ヘッダー（`internal/include/bedrock/`）
 
 | フォルダ | 内容 |
 | --- | --- |
@@ -19,7 +38,6 @@
 | `render/` | GUI、オーバーレイ、描画用アダプター |
 | `analysis/` | CheckSig auto-devの探索と実行管理 |
 | `logging/` | ログ・コンソール |
-| `detail/` | SDK 内部と第一者 Mod の共有処理 |
 
 旧公開パスの転送ヘッダーはありません。SDK と第一者 Mod の実装は上表の内部パスを使用します。
 クラス内部だけで使う状態Enumは、そのクラス内部に置きます。

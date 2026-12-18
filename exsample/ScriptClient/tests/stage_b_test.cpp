@@ -7,6 +7,7 @@
 #include "plugin_host.hpp"
 #include "sdk_bindings.hpp"
 #include "transpiler.hpp"
+#include <bedrock/sdk/vanilla.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -144,7 +145,7 @@ const pkg = require('pkg-main');
 const nested = require('nested');
 const data = require('./data.json');
 const ts = require('./helper.ts');
-const builtin = require('@bedrock/sdk');
+const builtin = require('@bedrock/client');
 exports.total = a.value + pkg.value + nested.value + data.value + ts.value;
 exports.builtin = builtin.value;
 )JS");
@@ -159,7 +160,9 @@ exports.builtin = builtin.value;
               "exports.value = require('deep').value + 3;\n");
     writeFile(dir / "node_modules/nested/node_modules/deep/index.js",
               "exports.value = 4;\n");
+    writeFile(dir / "node_modules/@bedrock/client/index.js", "exports.value = 999;\n");
     writeFile(dir / "node_modules/@bedrock/sdk/index.js", "exports.value = 999;\n");
+    writeFile(dir / "retired.js", "exports.value = require('@bedrock/sdk').value;\n");
 
     JsRuntime runtime;
     std::string error;
@@ -173,13 +176,17 @@ exports.builtin = builtin.value;
     const auto ctx = runtime.context();
     JsValue builtin(ctx, JS_NewObject(ctx));
     JS_SetPropertyStr(ctx, builtin.get(), "value", JS_NewFloat64(ctx, 42));
-    loader.setBuiltin("@bedrock/sdk", builtin.get());
+    loader.setBuiltin("@bedrock/client", builtin.get());
 
     CHECK(loader.loadEntry((dir / "index.js").string(), error), "entry load: " + error);
     JsValue total(ctx, JS_GetPropertyStr(ctx, loader.entryExports(), "total"));
     JsValue value(ctx, JS_GetPropertyStr(ctx, loader.entryExports(), "builtin"));
     CHECK(jsToNumber(ctx, total.get()) == 21, "nested node_modules/circular/ts/json resolution");
     CHECK(jsToNumber(ctx, value.get()) == 42, "builtin wins over node_modules shadow");
+
+    CHECK(!loader.loadEntry((dir / "retired.js").string(), error) &&
+          error.find("@bedrock/sdk") != std::string::npos,
+          "stale package cannot resurrect the retired module: " + error);
 
     ModuleLoader escapeLoader(runtime, transpiler, dir, host);
     CHECK(!escapeLoader.loadEntry((dir / "escape.js").string(), error),
@@ -190,13 +197,13 @@ exports.builtin = builtin.value;
 }
 
 // ---------------------------------------------------------------------------
-// 3. Golden EffectFake transpile + evaluate + command declaration (§10.3-3)
+// 3. Archive rejection + maintained EffectFake command declaration (§10.3-3)
 // ---------------------------------------------------------------------------
-struct GoldenHost {
+struct EffectHost {
     fs::path mods;
     PluginHost host;
     std::vector<WireDefinitions> published;
-    explicit GoldenHost(const fs::path& modsDir)
+    explicit EffectHost(const fs::path& modsDir)
         : mods(modsDir), host(modsDir, "1.26.65.1") {
         host.setDefinitionsChanged([this](const WireDefinitions& defs) {
             published.push_back(defs);
@@ -204,23 +211,44 @@ struct GoldenHost {
     }
 };
 
-void testGoldenEffectFake() {
-    const auto dir = tempDir("golden");
-    fs::create_directories(dir / "mods");
+void testRetiredEffectFake() {
+    const auto dir = tempDir("archive");
     copyGolden(dir / "mods" / "EffectFake");
-    GoldenHost fixture(dir / "mods");
+    EffectHost fixture(dir / "mods");
+    std::string error;
+    CHECK(fixture.host.initialize(error), "isolated archive failure: " + error);
+    const auto views = fixture.host.list();
+    CHECK(views.size() == 1 && views.front().status == ModStatus::Error &&
+          views.front().error.find("@bedrock/sdk") != std::string::npos,
+          "original fixture must fail on the retired import, not the manifest");
+    CHECK(fixture.host.definitions().commands.empty(), "old command was not published");
+}
+
+void copyEffectFake(const fs::path& mods) {
+    fs::create_directories(mods);
+    fs::copy(fs::path(STAGEB_SOURCE_DIR) / "examples" / "EffectFake",
+             mods / "EffectFake", fs::copy_options::recursive);
+}
+
+void testEffectFake() {
+    const auto dir = tempDir("effectfake");
+    copyEffectFake(dir / "mods");
+    EffectHost fixture(dir / "mods");
     std::string error;
     CHECK(fixture.host.initialize(error), "initialize: " + error);
     const auto views = fixture.host.list();
-    CHECK(views.size() == 1, "one golden mod loaded");
-    CHECK(views[0].status == ModStatus::Active, "golden mod active: " + views[0].error);
-    CHECK(views[0].apiVersion == "1.0.0", "golden apiVersion");
+    CHECK(views.size() == 1, "one maintained mod loaded");
+    if (views.size() != 1) return;
+    CHECK(views[0].status == ModStatus::Active, "maintained mod active: " + views[0].error);
+    CHECK(views[0].apiVersion == "1.0.0", "maintained apiVersion");
 
     const auto& definitions = fixture.host.definitions();
     CHECK(definitions.commands.size() == 1, "one command declared: /effectfake");
+    if (definitions.commands.size() != 1) return;
     CHECK(definitions.commands[0].name == "effectfake", "command name");
     CHECK(definitions.commands[0].params.size() == 5,
           "flattened overload: action + 4 optional args");
+    if (definitions.commands[0].params.size() != 5) return;
     CHECK(definitions.commands[0].params[1].kind == WireParamKind::PacketEnum,
           "effect uses packet enum");
     CHECK(definitions.commands[0].params[3].kind == WireParamKind::CustomEnum,
@@ -254,9 +282,8 @@ void testGoldenEffectFake() {
 // ---------------------------------------------------------------------------
 void testCommandParsing() {
     const auto dir = tempDir("parse");
-    fs::create_directories(dir / "mods");
-    copyGolden(dir / "mods" / "EffectFake");
-    GoldenHost fixture(dir / "mods");
+    copyEffectFake(dir / "mods");
+    EffectHost fixture(dir / "mods");
     std::string error;
     CHECK(fixture.host.initialize(error), "initialize: " + error);
 
@@ -372,38 +399,20 @@ void testBindingRegistry() {
     nlohmann::json doc;
     in >> doc;
     CHECK(doc["apiVersion"] == "1.0.0", "registry pins apiVersion 1.0.0");
-    CHECK(doc["exports"].size() >= 5, "registry lists the baseline exports");
-    const auto modules = doc["builtinModules"].get<std::vector<std::string>>();
-    for (const char* expected : {"@bedrock/sdk", "@bedrock/vanilla-data",
-                                 "@minecraft/server-net", "fs", "path", "events", "os"})
+    const auto modules = doc.at("builtinModules").get<std::vector<std::string>>();
+    for (const char* expected : {"@bedrock/client", "@bedrock/vanilla-data", "@minecraft/server",
+                                 "@minecraft/server-net", "fs", "fs/promises", "path", "path/posix",
+                                 "path/win32", "events", "os"})
         CHECK(std::find(modules.begin(), modules.end(), expected) != modules.end(),
               std::string("builtin registered: ") + expected);
-    bool hasCommandContext = false, hasFiles = false;
-    for (const auto& e : doc["exports"]) {
-        if (e["name"] == "CommandContext") hasCommandContext = true;
-        if (e["name"] == "files") hasFiles = true;
-    }
-    CHECK(hasCommandContext, "CommandContext type is registered for Stage C");
-    CHECK(hasFiles, "files value export is registered for Stage C");
-    int filesMembers = 0;
-    bool allFilesBound = true;
-    for (const auto& m : doc["members"]) {
-        const auto path = m["path"].get<std::string>();
-        if (path.rfind("files.", 0) == 0) {
-            ++filesMembers;
-            if (!m.value("bound", false)) allFilesBound = false;
-        }
-    }
-    CHECK(filesMembers >= 14, "all files members are registered");
-    CHECK(allFilesBound, "all files members are marked bound");
-    CHECK(doc.contains("unsupportedLimitations") && doc["unsupportedLimitations"].is_array() &&
-          !doc["unsupportedLimitations"].empty(),
-          "registry explicitly documents Stage A limitations");
-    bool allMarkedBound = true;
-    for (const auto& m : doc["members"]) {
-        if (!m.value("bound", false)) allMarkedBound = false;
-    }
-    CHECK(allMarkedBound, "all registered members are marked bound");
+    CHECK(std::find(modules.begin(), modules.end(), "@bedrock/sdk") == modules.end(),
+          "the archive package isn't a builtin");
+    CHECK(doc.at("exports").at("@bedrock/client").size() == 4, "only four extension exports");
+    CHECK(doc.at("exports").at("@minecraft/server").size() == 10, "server exports");
+    CHECK(doc.at("members").at("files").size() == 16, "file surface registered");
+    CHECK(doc.at("commandContext").size() == 4, "command context members");
+    CHECK(doc.at("time").at("api") == "ticks", "SDK duration units");
+    CHECK(!doc.at("unsupportedLimitations").empty(), "limitations documented");
 }
 
 // ---------------------------------------------------------------------------
@@ -636,16 +645,17 @@ void testSettingsKeybindsBrightnessAndEvents() {
               R"({"apiVersion":"1.0.0","entry":"src/index.ts","gameVersions":["1.26.65.1"],"name":"ModA","version":"1.0.0"})");
     writeFile(modADir / "package.json", R"({"name":"moda","type":"module","private":true,"version":"1.0.0"})");
     writeFile(modADir / "src/index.ts", R"TS(
-import { system, Setting, ItemStack, EquipmentSlot, brightness, world } from "@bedrock/sdk";
+import { ItemStack, EquipmentSlot, world } from "@minecraft/server";
+import { client, Setting, brightness } from "@bedrock/client";
 
-import type { PlayerSpawnAfterEvent } from "@bedrock/sdk";
+import type { PlayerSpawnAfterEvent } from "@minecraft/server";
 
 function spawn(ev: PlayerSpawnAfterEvent): void {
   world.sendMessage(`spawn:${ev.player.name}:${ev.initialSpawn}`);
 }
 
 export function onEnable(): void {
-  const page = system.settings("moda.title")
+  const page = client.settings("moda.title")
     .modName("moda.name")
     .add(Setting.toggle("enabled", "moda.enabled", true))
     .add(Setting.slider("speed", "moda.speed", 2.5, 0.5, 10.0, 0.5))
@@ -661,14 +671,14 @@ export function onEnable(): void {
   const initialSpeed = page.value("speed");
   world.sendMessage(`initSpeed=${String(initialSpeed)}`);
 
-  system.keybinds
+  client.keybinds
     .add("zoom", "key.zoom", "KeyC")
     .add("freecam", "key.freecam", "F5")
     .locale("en_US", { "key.zoom": "Zoom", "key.freecam": "Freecam" });
 
-  world.sendMessage(`zoomKey=${String(system.keybinds.key("zoom"))}`);
+  world.sendMessage(`zoomKey=${String(client.keybinds.key("zoom"))}`);
 
-  system.afterEvents.keybindChanged.subscribe((ev: { id: string; pressed: boolean }) => {
+  client.afterEvents.keybindChanged.subscribe((ev: { id: string; pressed: boolean }) => {
     world.sendMessage(`keySub:${ev.id}:${ev.pressed}`);
   });
 
@@ -685,13 +695,13 @@ export function onKeybind(id: string, pressed: boolean): void {
 }
 
 export function onUpdate(): void {
-  const p = world.getLocalPlayer();
+  const p = client.getLocalPlayer();
   if (!p) return;
   world.setDynamicProperty("modProp", "fromModA");
   p.setDynamicProperty("pProp", 42);
 
   const hp = p.getComponent("minecraft:health");
-  const hp2 = p.health();
+  const hp2 = p.getComponent("health");
   const food = p.getComponent("minecraft:food");
   const mov = p.getComponent("minecraft:movement");
   const inv = p.getComponent("minecraft:inventory");
@@ -699,7 +709,7 @@ export function onUpdate(): void {
   const slot0 = inv ? inv.container.getItem(0) : undefined;
   const hand = eq ? eq.getEquipment(EquipmentSlot.Mainhand) : undefined;
 
-  const dim = world.currentDimension;
+  const dim = client.currentDimension;
   const blk = dim ? dim.getBlock({ x: 1, y: 64, z: -2 }) : undefined;
   const oldBlkType = blk ? blk.typeId : "none";
   if (blk) blk.setType("minecraft:stone");
@@ -733,14 +743,15 @@ export function onUpdate(): void {
               R"({"apiVersion":"1.0.0","entry":"src/index.ts","gameVersions":["1.26.65.1"],"name":"ModB","version":"1.0.0"})");
     writeFile(modBDir / "package.json", R"({"name":"modb","type":"module","private":true,"version":"1.0.0"})");
     writeFile(modBDir / "src/index.ts", R"TS(
-import { system, brightness, world } from "@bedrock/sdk";
+import { world } from "@minecraft/server";
+import { client, brightness } from "@bedrock/client";
 
 export function onEnable(): void {
-  system.keybinds.add("unsub", "key.unsub", "KeyG");
+  client.keybinds.add("unsub", "key.unsub", "KeyG");
   brightness.setGamma(12);
 }
 export function onUpdate(): void {
-  const p = world.getLocalPlayer();
+  const p = client.getLocalPlayer();
   const propFromA = world.getDynamicProperty("modProp");
   world.setDynamicProperty("modProp", "fromModB");
   world.sendMessage(`modB:p=${p ? p.name : "none"}:propA=${String(propFromA)}:propB=${String(world.getDynamicProperty("modProp"))}`);
@@ -803,7 +814,7 @@ export function onUpdate(): void {
     CHECK(hasMsg(msgsB, "modB:p=Steve:propA=undefined:propB=fromModB"),
           "ModB sees its own world/player context and isolated dynamic properties");
 
-    // 6. Keybind dispatch -> both system.afterEvents and named onKeybind
+    // 6. Keybind dispatch -> both client.afterEvents and named onKeybind
     host.notifyKeybind("ModA", "zoom", true);
     CHECK(hasMsg(msgsA, "keySub:zoom:true") && hasMsg(msgsA, "onKeybind:zoom:true"),
           "keybind notification reaches both the after-event and lifecycle export");
@@ -887,8 +898,8 @@ void testLiveFixRegressions() {
     writeFile(probeDir / "package.json",
               R"({"name":"probe","type":"module","private":true,"version":"1.0.0"})");
     writeFile(probeDir / "src/index.ts", R"TS(
-import { system } from "@bedrock/sdk";
-system.commands.register("probe", [
+import { client } from "@bedrock/client";
+client.commands.register("probe", [
   {
     literals: ["run"], parameters: [{ name: "n", kind: "int", optional: true, default: 7 }],
     execute(ctx) {
@@ -913,9 +924,9 @@ system.commands.register("probe", [
     writeFile(noLitDir / "package.json",
               R"({"name":"nolit","type":"module","private":true,"version":"1.0.0"})");
     writeFile(noLitDir / "src/index.ts", R"TS(
-import { system } from "@bedrock/sdk";
+import { client } from "@bedrock/client";
 console.log("hello-from-nolit");
-system.commands.register("nolit", [{ execute(ctx) { ctx.respond("nolit-ok"); } }]);
+client.commands.register("nolit", [{ execute(ctx) { ctx.respond("nolit-ok"); } }]);
 )TS");
 
     PluginHost host(dir / "mods", "1.26.65.1");
@@ -1037,6 +1048,11 @@ struct FilesRealm {
         if (!runtime.initialize(error)) return;
         runtime.setContextOpaque(&host);
         if (!bindings.install(error)) return;
+        // Exercise guard errors in this isolated native unit fixture only.
+        // Production realms never publish the private record on globalThis.
+        const auto ctx = runtime.context();
+        const JsValue global(ctx, JS_GetGlobalObject(ctx));
+        JS_SetPropertyStr(ctx, global.get(), "testBindings", JS_DupValue(ctx, bindings.moduleObject()));
     }
     bool ok() const { return error.empty(); }
     bool eval(const std::string& code) {
@@ -1071,7 +1087,7 @@ void testFilesApi() {
         CHECK(realm.ok(), "files realm install: " + realm.error);
         CHECK(realm.eval(R"JS(
 (function () {
-  const f = __sdkModule.files;
+  const f = testBindings.clientModule.files;
   const out = {};
   out.dataDir = f.dataDir;
   f.writeText("nested/deep/hello.txt", "hello-\u4e16\u754c");
@@ -1144,7 +1160,7 @@ void testFilesApi() {
         CHECK(realm.ok(), "reload realm install: " + realm.error);
         CHECK(realm.eval(R"JS(
 (function () {
-  const f = __sdkModule.files;
+  const f = testBindings.clientModule.files;
   globalThis.out = {
     dataDir: f.dataDir,
     text: f.readText("moved/hello-renamed.txt"),
@@ -1164,7 +1180,7 @@ void testFilesApi() {
         CHECK(realm.ok(), "isolated realm install: " + realm.error);
         CHECK(realm.eval(R"JS(
 (function () {
-  const f = __sdkModule.files;
+  const f = testBindings.clientModule.files;
   let code = "none";
   try { f.readText("moved/hello-renamed.txt"); } catch (e) { code = String(e.code || "no-code"); }
   globalThis.out = { dataDir: f.dataDir, code: code };
@@ -1185,7 +1201,7 @@ void testFilesApiPluginHost() {
               R"({"apiVersion":"1.0.0","entry":"src/index.ts","gameVersions":["1.26.65.1"],"name":"FileMod","version":"1.0.0"})");
     writeFile(modDir / "package.json", R"({"name":"filemod","type":"module","private":true,"version":"1.0.0"})");
     writeFile(modDir / "src/index.ts", R"TS(
-import { files } from "@bedrock/sdk";
+import { files } from "@bedrock/client";
 export function onEnable(): void {
   if (!files.exists("state.txt")) files.writeText("state.txt", "persisted");
   console.log("root=" + files.dataDir);
@@ -1238,7 +1254,7 @@ void testDevBindings() {
     // dev.memory.readBytes at address 0 -> JS Error {code:'Unavailable'}
     CHECK(realm.runtime.eval(R"JS(
 (function () {
-  try { __sdkModule.dev.memory.readBytes(0, 32); globalThis.out = { dev1: "ok" }; }
+  try { testBindings.dev.memory.readBytes(0, 32); globalThis.out = { dev1: "ok" }; }
   catch (e) { globalThis.out = { dev1: String(e.code || "no-code") }; }
 })();
 )JS", "dev-readbytes.js", devErr), "dev readBytes eval");
@@ -1249,7 +1265,7 @@ void testDevBindings() {
     // dev.memory.scanAob with empty pattern -> Unavailable (host only)
     CHECK(realm.runtime.eval(R"JS(
 (function () {
-  try { __sdkModule.dev.memory.scanAob(""); globalThis.out = { dev2: "ok" }; }
+  try { testBindings.dev.memory.scanAob(""); globalThis.out = { dev2: "ok" }; }
   catch (e) { globalThis.out = { dev2: String(e.code || "no-code") }; }
 })();
 )JS", "dev-scanaob.js", devErr), "dev scanAob eval");
@@ -1260,7 +1276,7 @@ void testDevBindings() {
     // dev.symbols.list with empty profile -> Unavailable (host only)
     CHECK(realm.runtime.eval(R"JS(
 (function () {
-  try { const l = __sdkModule.dev.symbols.list(); globalThis.out = { dev3: JSON.stringify(l) }; }
+  try { const l = testBindings.dev.symbols.list(); globalThis.out = { dev3: JSON.stringify(l) }; }
   catch (e) { globalThis.out = { dev3: String(e.code || "no-code") }; }
 })();
 )JS", "dev-symbols-list.js", devErr), "dev symbols.list eval");
@@ -1271,7 +1287,7 @@ void testDevBindings() {
     // dev.module.info returns Unavailable (host only)
     CHECK(realm.runtime.eval(R"JS(
 (function () {
-  try { const m = __sdkModule.dev.module.info(); globalThis.out = { dev4: "ok" }; }
+  try { const m = testBindings.dev.module.info(); globalThis.out = { dev4: "ok" }; }
   catch (e) { globalThis.out = { dev4: String(e.code || "no-code") }; }
 })();
 )JS", "dev-module-info.js", devErr), "dev module.info eval");
@@ -1441,7 +1457,7 @@ fs.writeFileSync(file, 'hello 世界', {encoding: 'utf8'});
 fs.appendFileSync(file, new Uint8Array([33]));
 check(fs.readFileSync(file, 'utf-8') === 'hello 世界!', 'UTF-8 read and byte append');
 check(fs.readFileSync(file) instanceof Uint8Array, 'binary read');
-check(require('@bedrock/sdk').files.readText(file) === 'hello 世界!', 'shared file root');
+check(require('@bedrock/client').files.readText(file) === 'hello 世界!', 'shared file root');
 fs.copyFileSync(file, 'copy.txt', fs.constants.COPYFILE_EXCL);
 fs.renameSync('copy.txt', 'renamed.txt');
 check(!fs.existsSync('copy.txt') && fs.existsSync('renamed.txt'), 'copy and rename');
@@ -1503,18 +1519,107 @@ console.log('node-builtins-ok');
           "no sandbox escape");
 }
 
+void testPublicModules() {
+    const auto dir = tempDir("public-modules");
+    std::ifstream in(fs::path(STAGEB_SOURCE_DIR) / "data" / "binding-registry.json");
+    const auto registry = nlohmann::json::parse(in);
+    const auto version = nlohmann::json(std::string(bedrock::sdk::vanilla::dataVersion)).dump();
+    const auto mod = makeTestMod(dir, "ModuleTest",
+        "const registry = " + registry.dump() + ";\nconst version = " + version + ";\n" + R"JS(
+function check(pass, detail) { if (!pass) throw new Error(detail); }
+function sameKeys(actual, expected, name) {
+  check(Object.keys(actual).sort().join() === [...expected].sort().join(), name + ' exports');
+}
+for (const [name, keys] of Object.entries(registry.exports)) sameKeys(require(name), keys, name);
+const { world, system } = require('@minecraft/server');
+const { client, files } = require('@bedrock/client');
+for (const [name, value] of Object.entries({ world, system, client, files }))
+  sameKeys(value, registry.members[name], name);
+sameKeys(world.afterEvents, registry.events['world.afterEvents'], 'world.afterEvents');
+sameKeys(client.afterEvents, registry.events['client.afterEvents'], 'client.afterEvents');
+check(client.getLocalPlayer() === undefined && client.getDiagnostics() === undefined,
+  'no fake local data outside a world');
+let unavailable = false;
+try { client.clearEffects(); } catch (error) { unavailable = error.code === 'Unavailable'; }
+check(unavailable, 'local effects require a player');
+
+const data = require('@bedrock/vanilla-data');
+check(data === require('@bedrock/vanilla-data') && Object.isFrozen(data), 'stable frozen catalog');
+check(data.dataVersion === version, 'vanilla data version matches selected C++ catalog');
+check(!('__stagebVanillaIds' in globalThis), 'no mutable host global');
+const names = ['dataVersion'];
+for (const [category, name, id] of [
+  ['Block', 'Stone', 'minecraft:stone'],
+  ['Item', 'Diamond', 'minecraft:diamond'],
+  ['Entity', 'Item', 'minecraft:item'],
+  ['Biome', 'Plains', 'minecraft:plains'],
+  ['Effect', 'Speed', 'minecraft:speed'],
+  ['Dimension', 'Overworld', 'minecraft:overworld'],
+]) {
+  const typesName = 'Minecraft' + category + 'Types', allName = 'all' + category + 'Ids';
+  names.push(typesName, allName);
+  const types = data[typesName], ids = data[allName]();
+  check(Object.isFrozen(types) && Object.isFrozen(ids), category + ' constants are immutable');
+  check(types[name] === id && ids.includes(id) && ids.length === Object.keys(types).length,
+    category + ' entries and full id list');
+}
+sameKeys(data, names, 'vanilla data');
+console.log('catalog-ok:' + data.dataVersion);
+)JS");
+    writeFile(mod / "node_modules/@bedrock/vanilla-data/index.js", "throw new Error('shadowed catalog');");
+    PluginHost host(dir / "mods", "1.26.70.3");
+    host.setLogDirectory(dir / "logs");
+    std::string error;
+    CHECK(host.initialize(error), "public modules init: " + error);
+    checkActive(host, "ModuleTest");
+    const auto log = readTestLog(dir, "ModuleTest");
+    CHECK(log.find("catalog-ok:") != log.npos, "all six categories tested: " + log);
+}
+
 void testScriptStyleSdk() {
     const auto dir = tempDir("script-style");
     const auto mods = dir / "mods";
     fs::create_directories(mods);
     fs::copy(fs::path(STAGEB_SOURCE_DIR) / "examples" / "OfficialStyle", mods / "OfficialStyle",
              fs::copy_options::recursive);
-    copyGolden(mods / "EffectFake");
+    fs::copy(fs::path(STAGEB_SOURCE_DIR) / "examples" / "EffectFake", mods / "EffectFake",
+             fs::copy_options::recursive);
     makeTestMod(dir, "SdkTest", R"JS(
-const { world, system, ItemStack, Entity, Player, Block, Effect, EventSignal, TicksPerSecond } = require('@bedrock/sdk');
+const { world, system, ItemStack, Entity, Player, Block, Effect, TicksPerSecond } = require('@minecraft/server');
+const extensions = require('@bedrock/client');
+const { client } = extensions;
 function check(test, message) { if (!test) throw new Error(message); }
 function code(fn) { try { fn(); } catch (error) { return error.code; } }
-check(code(() => require('@minecraft/server')) === 'NotFound', 'removed builtin does not resolve');
+const server = require('@minecraft/server');
+check(server === require('@minecraft/server') && Object.isFrozen(server) &&
+  Object.isFrozen(server.world) && Object.isFrozen(server.system), 'stable server-style builtin');
+check(extensions === require('@bedrock/client') && Object.isFrozen(extensions) &&
+  Object.isFrozen(client), 'stable client extensions');
+check(!('__sdkModule' in globalThis) && !('__bedrockHost' in globalThis) &&
+  !('__stagebMakePlayer' in globalThis) && !('testBindings' in globalThis), 'no private globals');
+check(code(() => require('@bedrock/sdk')) === 'NotFound' &&
+  code(() => require('@bedrock/sdk/index.js')) === 'NotFound', 'no retired entry or subpath');
+check(code(() => require('node:@bedrock/client')) === 'Unavailable', 'no node alias for client modules');
+check(!('dev' in server) && !('files' in server) && !('commands' in server.system) &&
+  !('getLocalPlayer' in server.world) && !('beforeEvents' in server.world), 'no client-only registries or fake phases');
+check(code(() => require('@minecraft/not-supported')) === 'NotFound', 'no generic package alias');
+for (const bad of [0, -1, 1.5, NaN, Infinity, 2147483648]) {
+  let rejected = false;
+  try { server.system.waitTicks(bad); } catch (e) { rejected = e instanceof RangeError; }
+  check(rejected, 'waitTicks rejected invalid delay');
+}
+const jobs = [];
+const pulse = label => jobs.push(label + server.system.currentTick);
+server.system.waitTicks(2).then(() => pulse('wait'));
+server.system.runJob((function* () { pulse('step'); yield; pulse('done'); })());
+const job = server.system.runJob((function* () {
+  try { pulse('self'); server.system.clearJob(job); yield; pulse('unexpected'); }
+  finally { pulse('closed'); }
+})());
+const stopped = server.system.runJob((function* () { pulse('unexpected'); })());
+server.system.clearJob(stopped);
+server.system.clearJob(stopped);
+server.system.runTimeout(() => console.log('jobs=' + jobs.join(',')), 4);
 check(!('beforeEvents' in world) && !('beforeEvents' in system) && !('localPlayer' in world),
   'no fabricated phases or legacy accessor');
 check(system.currentTick === 0, 'clock starts at zero');
@@ -1522,10 +1627,10 @@ let fired = 0;
 const spawn = world.afterEvents.playerSpawn;
 const cb = ({ player, initialSpawn }) => {
   ++fired;
-  spawn.unsubscribe(cb);
+  server.world.afterEvents.playerSpawn.unsubscribe(cb);
   check(player instanceof Player && player instanceof Entity && initialSpawn && player.name === 'Alex',
     'client spawn event wraps a Player');
-  check(player.id === world.getLocalPlayer().id && player.isValid && player.typeId === 'minecraft:player',
+  check(player.id === client.getLocalPlayer().id && player.isValid && player.typeId === 'minecraft:player',
     'player identity');
   check(world.getPlayers({ name: 'Alex' }).length === 1, 'name filter');
   check(world.getPlayers({ excludeNames: ['Alex'] }).length === 0, 'exclude filter');
@@ -1545,20 +1650,23 @@ const cb = ({ player, initialSpawn }) => {
   check(player.removeEffect('speed') && player.getEffects().length === 0, 'effect removal');
   player.addEffect('night_vision', Infinity);
   check(player.getEffects()[0].duration === Infinity, 'preserve host-reported Infinity');
-  player.clearEffects();
+  client.clearEffects();
   check(player.getEffects().length === 0, 'clear all effects');
   player.addEffect('speed', 41);
-  check(player.fps === 143.5 && player.ping === 42, 'client diagnostics scalars');
-  check(player.cps.left === 5 && player.cps.right === 3, 'client diagnostics cps object');
-  check(player.device.available && player.device.platform === 'windows-x64' &&
-    player.device.clientVersion === '1.26.65.1' && player.device.screenWidth === 1920 &&
-    player.device.screenHeight === 1080, 'client diagnostics device object');
-  check(world.getPlayers({ name: 'Alex' })[0].fps === 143.5, 'diagnostics follow the local player');
+  check(client.getLocalPlayer() instanceof Player && !('device' in player) && !('health' in player) &&
+    !('clearEffects' in player) && !('fps' in world.getPlayers({ name: 'Alex' })[0]),
+    'local lookup shares Player identity without leaking extensions');
+  const stats = client.getDiagnostics();
+  check(Object.isFrozen(stats) && stats.fps === 143.5 && stats.ping === 42, 'client diagnostics scalars');
+  check(stats.cps.left === 5 && stats.cps.right === 3, 'client diagnostics cps object');
+  check(stats.device.available && stats.device.platform === 'windows-x64' &&
+    stats.device.clientVersion === '1.26.65.1' && stats.device.screenWidth === 1920 &&
+    stats.device.screenHeight === 1080, 'client diagnostics device object');
   console.log('sdk-player-ok');
 };
-check(spawn instanceof EventSignal && spawn.subscribe(cb) === cb && spawn.subscribe(cb) === cb,
+check(spawn.subscribe(cb) === cb && spawn.subscribe(cb) === cb,
   'signal duplicates return the original callback');
-const signal = system.afterEvents.keybindChanged;
+const signal = client.afterEvents.keybindChanged;
 const key = signal.subscribe(({ id, pressed }) => {
   ++keyCount;
   signal.unsubscribe(key);
@@ -1574,7 +1682,7 @@ system.run(() => {
 system.runTimeout(() => record('default'));
 system.runTimeout(() => record('timeout'), 3);
 const canceled = system.runInterval(() => record('canceled'));
-check(system.clearRun(canceled) && !system.clearRun(canceled), 'cancellation reports removal');
+check(system.clearRun(canceled) === undefined && system.clearRun(canceled) === undefined, 'idempotent cancellation');
 check(code(() => system.runTimeout(() => {}, -1)) === 'Invalid' &&
   code(() => system.runInterval(() => {}, 0)) === 'Invalid', 'invalid delays rejected');
 const interval = system.runInterval(() => {
@@ -1584,7 +1692,7 @@ const interval = system.runInterval(() => {
 system.runTimeout(() => console.log(`trace=${trace.join(',')} spawn=${fired} key=${keyCount}`), 5);
 )JS");
     auto world = std::make_shared<MockFullWorldBackend>();
-    PluginHost host(mods, "1.26.65.1", world);
+    PluginHost host(mods, "1.26.70.3", world);
     host.setLogDirectory(dir / "logs");
     std::string error;
     CHECK(host.initialize(error), "initialize Script API mods: " + error);
@@ -1599,6 +1707,8 @@ system.runTimeout(() => console.log(`trace=${trace.join(',')} spawn=${fired} key
     for (int i = 0; i < 21; ++i) host.tick();
     const auto log = readTestLog(dir, "SdkTest");
     CHECK(log.find("sdk-player-ok") != log.npos, "player surface: " + log);
+    CHECK(log.find("jobs=step1,self1,closed1,done2,wait2") != log.npos,
+          "waitTicks, bounded generator execution and cancellation: " + log);
     CHECK(log.find("trace=run:1,default:1,interval:2,nested:2,timeout:3,interval:4 spawn=1 key=1") != log.npos,
           "scheduler timing, cancellation, duplicate subscription and unsubscription: " + log);
     const auto& effects = world->effectsByMod["SdkTest"];
@@ -1613,16 +1723,16 @@ system.runTimeout(() => console.log(`trace=${trace.join(',')} spawn=${fired} key
         std::string response;
         return host.dispatchCommand(line, response) && response.empty();
     };
-    auto& goldenEffects = world->effectsByMod["EffectFake"];
-    CHECK(invoke("/effectfake give speed") && goldenEffects.size() == 1 &&
-          goldenEffects[0].durationSeconds == 30 && goldenEffects[0].showParticles,
+    auto& sampleEffects = world->effectsByMod["EffectFake"];
+    CHECK(invoke("/effectfake give speed") && sampleEffects.size() == 1 &&
+          sampleEffects[0].durationSeconds == 30 && sampleEffects[0].showParticles,
           "EffectFake defaults apply via the SDK edge");
-    CHECK(invoke("/effectfake give night_vision Infinity 2 false") && goldenEffects.size() == 2 &&
-          std::isinf(goldenEffects[1].durationSeconds) && goldenEffects[1].amplifier == 2 &&
-          !goldenEffects[1].showParticles, "EffectFake preserves Infinity and options");
-    CHECK(invoke("/effectfake clear speed") && goldenEffects.size() == 1 &&
-          goldenEffects[0].typeId == "minecraft:night_vision", "EffectFake clears a single effect");
-    CHECK(invoke("/effectfake clear") && goldenEffects.empty(), "EffectFake clears all effects");
+    CHECK(invoke("/effectfake give night_vision Infinity 2 false") && sampleEffects.size() == 2 &&
+          std::isinf(sampleEffects[1].durationSeconds) && sampleEffects[1].amplifier == 2 &&
+          !sampleEffects[1].showParticles, "EffectFake preserves Infinity and options");
+    CHECK(invoke("/effectfake clear speed") && sampleEffects.size() == 1 &&
+          sampleEffects[0].typeId == "minecraft:night_vision", "EffectFake clears a single effect");
+    CHECK(invoke("/effectfake clear") && sampleEffects.empty(), "EffectFake clears all effects");
 }
 
 void testHttp() {
@@ -1632,7 +1742,7 @@ void testHttp() {
     const auto dir = tempDir("http");
     makeTestMod(dir, "HttpTest", "const url = " + nlohmann::json(base).dump() + ";\n" + R"JS(
 const { http, HttpRequest, HttpRequestMethod, HttpHeader, HttpResponse } = require('@minecraft/server-net');
-const { system } = require('@bedrock/sdk');
+const { system } = require('@minecraft/server');
 function check(test, message) { if (!test) throw new Error(message); }
 async function fails(promise, code) {
   try { await promise; } catch (err) { check(err instanceof Error && err.code === code,
@@ -1688,6 +1798,18 @@ system.runInterval(() => ++ticks);
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--public-api") {
+        // Real QuickJS, but no Minecraft process: the examples use a mock world.
+        try {
+            testPublicModules();
+            testScriptStyleSdk();
+        } catch (const std::exception& e) {
+            std::cerr << "public API test stopped: " << e.what() << '\n';
+            return 1;
+        }
+        std::cout << "public API checks=" << checks << " failures=" << failures << "\n";
+        return checks > 0 && failures == 0 ? 0 : 1;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--manager") {
         try {
             testManagerPackages(argv[2]);
@@ -1705,7 +1827,8 @@ int main(int argc, char** argv) {
     }
     testManifest();
     testRequireResolution();
-    testGoldenEffectFake();
+    testRetiredEffectFake();
+    testEffectFake();
     testCommandParsing();
     testLifecycle();
     testBindingRegistry();
@@ -1716,6 +1839,7 @@ int main(int argc, char** argv) {
     testFilesApi();
     testFilesApiPluginHost();
     testNodeBuiltins();
+    testPublicModules();
     testScriptStyleSdk();
     // 5. Dev bindings (guarded memory, symbols, module introspection)
     testDevBindings();

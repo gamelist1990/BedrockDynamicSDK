@@ -1,8 +1,10 @@
 #include <bedrock/sdk/keybinds.hpp>
 #include <bedrock/detail/mod_key_code.hpp>
 
+#include <cstdint>
 #include <map>
 #include <mutex>
+#include <stdexcept>
 
 namespace bedrock::sdk {
 
@@ -12,19 +14,29 @@ struct KeyBindings::State {
         bool pressed{};
         bool changed{};
     };
+    using Bindings = std::map<std::string, Binding, std::less<>>;
+    struct Declarations {
+        Bindings bindings;
+        SettingsPage page;
+    };
     std::mutex mutex;
-    std::map<std::string, Binding, std::less<>> bindings;
+    Bindings bindings;
+    std::optional<Declarations> beforeEnable;
+    // Release this registration only, never a newer page reusing the same id.
+    // Retain the retryable handle until the backend confirms removal.
+    std::function<Result<void>()> releasePage;
+    std::uint64_t generation{};
 };
 
 KeyBindings::KeyBindings(std::string modId)
     : state_(std::make_shared<State>()), page_(modId + "-keybinds", modId) {}
 
 KeyBindings::~KeyBindings() {
-    if (connected_) (void)disconnect();
+    if (state_->releasePage) (void)disconnect();
 }
 
 Result<void> KeyBindings::add(std::string id, std::string labelKey, Key defaultKey) {
-    if (connected_) return Result<void>::error(ErrorCode::Invalid, "declare keybinds before enabling");
+    if (state_->releasePage) return Result<void>::error(ErrorCode::Invalid, "declare keybinds before enabling");
     if (!bedrock::detail::oreui_settings::impl::validModKey(static_cast<unsigned>(defaultKey)) ||
         id.empty() || labelKey.empty())
         return Result<void>::error(ErrorCode::Invalid, "invalid keybind definition");
@@ -38,7 +50,7 @@ Result<void> KeyBindings::add(std::string id, std::string labelKey, Key defaultK
 }
 
 void KeyBindings::locale(std::string id, std::vector<Translation> entries) {
-    if (!connected_) page_.locale(std::move(id), std::move(entries));
+    if (!state_->releasePage) page_.locale(std::move(id), std::move(entries));
 }
 
 std::optional<Key> KeyBindings::key(std::string_view id) const {
@@ -48,23 +60,35 @@ std::optional<Key> KeyBindings::key(std::string_view id) const {
     return binding->second.key;
 }
 
+void KeyBindings::beginSession() {
+    // Never duplicate an old page if the backend previously failed to detach.
+    if (state_->releasePage) {
+        if (auto result = disconnect(); !result)
+            throw std::runtime_error(result.error().message);
+    }
+    std::lock_guard lock(state_->mutex);
+    // Declarations made in a constructor persist. Those made by onEnable
+    // belong to this activation only, even if onEnable throws before connect.
+    state_->beforeEnable.emplace(State::Declarations{state_->bindings, page_});
+}
+
 Result<void> KeyBindings::connect() {
-    if (state_->bindings.empty() || connected_) return Result<void>::ok();
-    page_.onChange([weak = std::weak_ptr<State>(state_)](std::string_view id, const SettingValue& value) {
+    if (state_->bindings.empty() || state_->releasePage) return Result<void>::ok();
+    page_.onChange([weak = std::weak_ptr<State>(state_), generation = state_->generation](
+                       std::string_view id, const SettingValue& value) {
         if (const auto state = weak.lock()) {
             std::lock_guard lock(state->mutex);
+            if (state->generation != generation) return;
             const auto binding = state->bindings.find(id);
             if (binding == state->bindings.end()) return;
             binding->second = {static_cast<Key>(static_cast<unsigned>(std::get<double>(value))), false, true};
         }
     });
-    auto result = page_.registerPage();
+    auto result = page_.registerOwned(state_->releasePage);
     if (!result) return result;
-    connected_ = true;
     for (auto& [id, binding] : state_->bindings) {
         const auto value = page_.value(id);
         if (!value) {
-            (void)disconnect();
             return Result<void>::error(value.error().code, value.error().message);
         }
         std::lock_guard lock(state_->mutex);
@@ -75,15 +99,20 @@ Result<void> KeyBindings::connect() {
 }
 
 Result<void> KeyBindings::disconnect() {
-    if (!connected_) return Result<void>::ok();
-    auto result = page_.unregisterPage();
-    {
-        std::lock_guard lock(state_->mutex);
-        state_->bindings.clear();
+    if (state_->releasePage) {
+        auto result = state_->releasePage();
+        if (!result) return result;
+        state_->releasePage = {};
     }
-    if (result) connected_ = false;
-    clearInput();
-    return result;
+    std::lock_guard lock(state_->mutex);
+    if (auto& original = state_->beforeEnable) {
+        ++state_->generation;
+        page_ = std::move(original->page);
+        state_->bindings = std::move(original->bindings);
+        original.reset();
+    }
+    for (auto& [id, binding] : state_->bindings) binding.pressed = false;
+    return Result<void>::ok();
 }
 
 std::vector<std::string> KeyBindings::dispatch(Key physicalKey, bool pressed) {

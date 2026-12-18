@@ -60,7 +60,7 @@ TS_SHAPES = {
     ),
     "SettingDescriptor": (
         'const control = Setting.toggle("enabled", "demo.enabled", true);\n'
-        'system.settings("demo.title").add(control);',
+        'client.settings("demo.title").add(control);',
         (
             ("kind", "string", YES, "toggle / slider / choice / text のいずれか。"),
             ("id / labelKey", "string", YES, "設定 ID と表示名の翻訳キー。"),

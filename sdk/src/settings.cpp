@@ -1,16 +1,24 @@
 #include "bedrock/sdk/settings.hpp"
 #include "bedrock/sdk/profiles.hpp"
 #include <bedrock/detail/oreui_settings_backend.hpp>
+#include <atomic>
 #include <cstring>
 #include <deque>
 #include <mutex>
+#include <stdexcept>
 #include <unordered_map>
 
 namespace bedrock::sdk {
 namespace {
 namespace Backend = bedrock::detail::oreui_settings;
+constexpr std::size_t maxInputBytes = 2048;
+constexpr std::size_t maxPngBytes = 1024 * 1024;
 
 struct Registered {
+    // Reserved while a backend operation is in progress. Guarded by registryMutex.
+    bool busy{true};
+    // A failed transport removal must not reactivate a disabled owner's callback.
+    std::atomic<bool> acceptingChanges{true};
     // The OreUI descriptors borrow c_str() addresses while the page is built.
     std::deque<std::string> strings;
     std::vector<Backend::Choice> choices;
@@ -45,6 +53,36 @@ Error mapError(Backend::Result result) {
     }
 }
 
+// A backend call may wait for a UI callback to finish. Reserve the id under
+// the mutex, but never hold it over the transport or a callback's destruction.
+Result<void> removeRegistration(const std::string& id, const Registered* expected) {
+    std::shared_ptr<Registered> owner;
+    {
+        std::lock_guard lock(registryMutex);
+        const auto found = registry.find(id);
+        if (expected && (found == registry.end() || found->second.get() != expected))
+            return Result<void>::ok(); // Already removed, possibly replaced.
+        if (found == registry.end())
+            return Result<void>::error(ErrorCode::NotFound, "settings page is not owned by this SDK");
+        owner = found->second;
+        if (expected) owner->acceptingChanges.store(false, std::memory_order_release);
+        if (owner->busy)
+            return Result<void>::error(ErrorCode::Unavailable, "settings page operation in progress");
+        owner->busy = true;
+    }
+    const auto result = Backend::unregisterPage(id.c_str());
+    {
+        std::lock_guard lock(registryMutex);
+        if (result == Backend::Result::Ok || result == Backend::Result::NotFound)
+            registry.erase(id);
+        else
+            owner->busy = false;
+    }
+    if (result == Backend::Result::Ok) return Result<void>::ok();
+    auto error = mapError(result);
+    return Result<void>::error(error.code, std::move(error.message));
+}
+
 void onBackendChange(void* context, const char* id, const Backend::RawValue* value) noexcept {
     auto* registered = static_cast<Registered*>(context);
     try {
@@ -53,7 +91,8 @@ void onBackendChange(void* context, const char* id, const Backend::RawValue* val
             converted = value->boolean != 0;
         else if (value->kind == Backend::Kind::Number || value->kind == Backend::Kind::Key) converted = value->number;
         else converted = std::string(value->text ? value->text : "");
-        if (registered->callback) registered->callback(id ? id : "", converted);
+        if (registered->acceptingChanges.load(std::memory_order_acquire) && registered->callback)
+            registered->callback(id ? id : "", converted);
     } catch (...) { /* C callback boundary: never unwind into OreUI */ }
 }
 } // namespace
@@ -80,6 +119,17 @@ Setting Setting::choice(std::string id, std::string labelKey, std::string initia
 Setting Setting::text(std::string id, std::string labelKey, std::string descriptionKey) {
     return {std::move(id), std::move(labelKey), std::move(descriptionKey), Kind::Text, false};
 }
+Setting Setting::input(std::string id, std::string labelKey, std::string initial,
+                       std::string descriptionKey) {
+    return {std::move(id), std::move(labelKey), std::move(descriptionKey), Kind::Input,
+            std::move(initial)};
+}
+Setting Setting::image(std::string id, std::string labelKey, std::span<const unsigned char> png,
+                       std::string descriptionKey) {
+    Setting result{std::move(id), std::move(labelKey), std::move(descriptionKey), Kind::Image};
+    result.imagePng.assign(png.begin(), png.end());
+    return result;
+}
 Setting Setting::dropZone(std::string id, std::string labelKey) {
     return {std::move(id), std::move(labelKey), {}, Kind::DropZone, false};
 }
@@ -93,6 +143,13 @@ SettingsPage& SettingsPage::locale(std::string id, std::vector<Translation> entr
 SettingsPage& SettingsPage::onChange(SettingChanged callback) { callback_ = std::move(callback); return *this; }
 SettingsPage& SettingsPage::modName(std::string key) { modNameKey_ = std::move(key); return *this; }
 
+Result<Subscription> SettingsPage::registerScoped() const noexcept {
+    std::function<void()> cleanup;
+    const auto result = registerWith(nullptr, &cleanup);
+    if (!result) return Result<Subscription>::error(result.error().code, result.error().message);
+    return Result<Subscription>::ok(Subscription{std::move(cleanup)});
+}
+
 Result<void> SettingsPage::registerPage() const noexcept {
     return registerWith(nullptr);
 }
@@ -101,7 +158,16 @@ Result<void> SettingsPage::registerPage(const Profile& profile) const noexcept {
     return registerWith(&profile);
 }
 
-Result<void> SettingsPage::registerWith(const Profile* profile) const noexcept {
+Result<void> SettingsPage::registerOwned(std::function<Result<void>()>& release) const noexcept {
+    if (release) return Result<void>::error(ErrorCode::AlreadyRegistered, "page already owned");
+    std::function<Result<void>()> pending;
+    auto result = registerWith(nullptr, nullptr, &pending);
+    if (result) release = std::move(pending);
+    return result;
+}
+
+Result<void> SettingsPage::registerWith(const Profile* profile, std::function<void()>* cleanup,
+                                        std::function<Result<void>()>* release) const noexcept {
     try {
         auto state = std::make_shared<Registered>();
         state->controls.reserve(settings_.size());
@@ -127,6 +193,22 @@ Result<void> SettingsPage::registerWith(const Profile* profile) const noexcept {
                 for (const auto& [id, label] : setting.choices) state->choices.push_back({keep(*state, id), text(*state, label)});
                 control.choices = state->choices.data() + (state->choices.size() - setting.choices.size()); control.choice_count = static_cast<std::uint32_t>(setting.choices.size()); break;
             case Setting::Kind::Text: control.kind = Backend::Kind::Text; break;
+            case Setting::Kind::Input: {
+                const auto* initial = std::get_if<std::string>(&setting.initial);
+                if (!initial || initial->size() > maxInputBytes || initial->find('\0') != std::string::npos)
+                    return Result<void>::error(ErrorCode::Invalid, "invalid string setting value");
+                control.kind = Backend::Kind::String;
+                control.initial = {control.kind, 0, 0, keep(*state, *initial)};
+                break;
+            }
+            case Setting::Kind::Image:
+                if (setting.imagePng.empty() || setting.imagePng.size() > maxPngBytes)
+                    return Result<void>::error(ErrorCode::Invalid, "expected a PNG of up to 1 MiB");
+                // The backend copies the image synchronously during registration.
+                control.kind = Backend::Kind::Image;
+                control.image_png = setting.imagePng.data();
+                control.image_png_size = static_cast<std::uint32_t>(setting.imagePng.size());
+                break;
             case Setting::Kind::DropZone: control.kind = Backend::Kind::DropZone; break;
             case Setting::Kind::Key:
                 control.kind = Backend::Kind::Key;
@@ -151,30 +233,46 @@ Result<void> SettingsPage::registerWith(const Profile* profile) const noexcept {
         state->page.locale_count = static_cast<std::uint32_t>(state->locales.size());
         state->page.mod_name = modNameKey_.empty() ? Backend::Text{} : text(*state, modNameKey_);
         const auto snapshot = profile ? ProfileRuntimeAccess::runtime(*profile) : nullptr;
+        // Allocate the cleanup and registry entry first: once the backend
+        // publishes the callback, its context must remain alive.
+        if (cleanup || release) {
+            auto remove = [id = modId_, weak = std::weak_ptr<Registered>(state)] {
+                if (const auto owner = weak.lock()) return removeRegistration(id, owner.get());
+                return Result<void>::ok();
+            };
+            if (release) *release = std::move(remove);
+            else *cleanup = [remove = std::move(remove)] {
+                if (auto removed = remove(); !removed)
+                    throw std::runtime_error(removed.error().message);
+            };
+        }
+        {
+            std::lock_guard lock(registryMutex);
+            if (!registry.try_emplace(modId_, state).second)
+                return Result<void>::error(ErrorCode::AlreadyRegistered, "settings page already registered");
+        }
         const auto result = Backend::registerPage(state->page, snapshot.get());
+        {
+            std::lock_guard lock(registryMutex);
+            if (result == Backend::Result::Ok) state->busy = false;
+            else registry.erase(modId_);
+        }
         if (result != Backend::Result::Ok) {
             auto error = mapError(result);
             return Result<void>::error(error.code, std::move(error.message));
         }
-        std::lock_guard lock(registryMutex);
-        registry[modId_] = std::move(state);
         return Result<void>::ok();
     } catch (const std::exception& e) { return Result<void>::error(ErrorCode::Internal, e.what()); }
       catch (...) { return Result<void>::error(ErrorCode::Internal, "settings registration failed"); }
 }
 
 Result<void> SettingsPage::unregisterPage() const noexcept {
-    const auto result = Backend::unregisterPage(modId_.c_str());
-    if (result != Backend::Result::Ok) {
-        auto error = mapError(result);
-        return Result<void>::error(error.code, std::move(error.message));
-    }
-    std::lock_guard lock(registryMutex); registry.erase(modId_); return Result<void>::ok();
+    return removeRegistration(modId_, nullptr);
 }
 
 Result<SettingValue> SettingsPage::value(std::string_view settingId) const noexcept {
     try {
-        Backend::RawValue raw{}; char text[512]{};
+        Backend::RawValue raw{}; char text[maxInputBytes + 1]{};
         std::string id(settingId);
         const auto result = Backend::readValue(modId_.c_str(), id.c_str(), raw, text, sizeof text);
         if (result != Backend::Result::Ok) {

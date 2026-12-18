@@ -1,6 +1,6 @@
 # ScriptClient — TypeScript Mod ガイド
 
-ScriptClient は Minecraft Bedrock クライアント内で JavaScript / TypeScript Mod を動かす Windows DLL Mod です。このガイドでは EffectFake を例に、導入と `@bedrock/sdk` の使い方を説明します。各 Mod は専用の QuickJS 実行環境で動きます。
+ScriptClient は Minecraft Bedrock クライアント内で JavaScript / TypeScript Mod を動かす Windows DLL Mod です。このガイドでは EffectFake を例に、導入と `@minecraft/server`・`@bedrock/client` の使い方を説明します。各 Mod は専用の QuickJS 実行環境で動きます。
 
 ## 配置
 
@@ -55,7 +55,7 @@ ZIP の中に余分な親フォルダーを作らないでください。フォ�
 
 ## 最初の Mod: EffectFake
 
-[リポジトリ内の EffectFake](https://github.com/gamelist1990/BedrockDynamicSDK/tree/main/tests/golden/EffectFake) は、ローカルプレイヤーにだけポーション効果を適用するサンプルです。上の構成に `manifest.json` と `src/index.ts` をコピーすれば、サンプルの `.ts` をそのまま読み込めます。以下は同じ仕組みを使った最小版です。完全版には持続時間や強さの指定と `clear` 分岐もあります。
+[リポジトリ内の EffectFake](https://github.com/gamelist1990/BedrockDynamicSDK/tree/main/exsample/ScriptClient/examples/EffectFake) は、ローカルプレイヤーにだけポーション効果を適用するサンプルです。上の構成に `manifest.json` と `src/index.ts` をコピーすれば、サンプルの `.ts` をそのまま読み込めます。以下は同じ仕組みを使った最小版です。完全版には持続時間や強さの指定と `clear` 分岐もあります。
 
 ### manifest.json
 
@@ -64,13 +64,13 @@ ZIP の中に余分な親フォルダーを作らないでください。フォ�
   "name": "EffectFake",
   "version": "1.0.0",
   "apiVersion": "1.0.0",
-  "gameVersions": ["1.26.65.1"],
+  "gameVersions": ["1.26.65.1", "1.26.70.3"],
   "entry": "src/index.ts"
 }
 ```
 
 - `name`: フォルダ名と完全一致。先頭は英数字、以降は英数字・`.`・`_`・`-`、全体で最大 64 文字です。
-- `version`: Mod のバージョンを示す空でない文字列です。`apiVersion` はホストの manifest 形式（メジャー `1`）です。TypeScript パッケージのバージョン `2.0.0` とは別です。
+- `version`: Mod のバージョンを示す空でない文字列です。`apiVersion` はホストの manifest 形式（メジャー `1`）です。型パッケージのバージョンとは別で、古い import の互換性は保証しません。
 - `gameVersions`: 対応ゲームバージョンの空でない文字列配列です。実行中のバージョンに完全一致する値か `*` が必要です。`*` は manifest の照合を通すだけで、DLL のビルド互換性を保証しません。
 - `entry`: Mod フォルダ内にある `.ts`、`.js`、`.mjs` のファイルを指定します。
 - 省略可: `description`、`displayName`（既定は `name`）、`memoryMiB`（既定は 64）。
@@ -78,13 +78,14 @@ ZIP の中に余分な親フォルダーを作らないでください。フォ�
 ### src/index.ts
 
 ```ts
-import { system, TicksPerSecond, world } from "@bedrock/sdk";
+import { TicksPerSecond } from "@minecraft/server";
+import { client } from "@bedrock/client";
 
-system.commands.register("effectfake", [{
+client.commands.register("effectfake", [{
   literals: ["give"],
   parameters: [{ name: "effect", kind: "effect" }],
   execute(ctx) {
-    const player = world.getLocalPlayer();
+    const player = client.getLocalPlayer();
     if (!player) return;
     player.addEffect(ctx.get<string>("effect"), 30 * TicksPerSecond);
     player.sendMessage("[EffectFake] Effect applied for 30 seconds.");
@@ -94,7 +95,7 @@ system.commands.register("effectfake", [{
 
 ワールドに入って `/effectfake give night_vision` を実行します。効果はサーバーに送られません。完全版では `/effectfake give night_vision 30 0 true`、`/effectfake clear night_vision`、`/effectfake clear` も使えます。最小版と完全版は同じ Mod 名なので、どちらか一方を配置してください。
 
-エントリのトップレベルでコマンドやイベントを登録できます。必要なら名前付き関数 `onEnable` / `onDisable` を公開できます。`.ts` はロード時に変換されますが型検査は行われません。開発時は [TS SDK パッケージ](https://github.com/gamelist1990/BedrockDynamicSDK/tree/main/sdk/ts) を使って型検査できます。`@bedrock/sdk` の実行時モジュールはホストが提供します。
+エントリのトップレベルでコマンドやイベントを登録できます。必要なら名前付き関数 `onEnable` / `onDisable` を公開できます。`.ts` はロード時に変換されますが型検査は行われません。開発時は [TS SDK パッケージ](https://github.com/gamelist1990/BedrockDynamicSDK/tree/main/sdk/ts) を使って型検査できます。実行時のモジュールは ScriptClient が提供します。
 
 ## /mods コマンド
 
@@ -106,14 +107,32 @@ system.commands.register("effectfake", [{
 
 ## TypeScript API
 
-`@bedrock/sdk` は `world`・`system`・クラス・イベントを中心にした **クライアント用** API です。公開 API は [型宣言](https://github.com/gamelist1990/BedrockDynamicSDK/blob/main/sdk/ts/node_modules/%40bedrock/sdk/index.d.ts) と [OfficialStyle サンプル](https://github.com/gamelist1990/BedrockDynamicSDK/tree/main/exsample/ScriptClient/examples/OfficialStyle) を参照してください。サーバー版 Script API と同じ機能を提供するものではありません。
+### どちらを import する？
 
-旧 SDK から移行するときは、基底クラスを継承する代わりにエントリのトップレベルで登録し、コマンドとキー割り当ては `system`、Mod データは `files` から扱います。ローカルプレイヤーの取得には `world.getLocalPlayer()` を使い、効果時間を秒で管理していたコードでは `TicksPerSecond` を掛けてから渡してください。
+- **`@minecraft/server`** は ScriptClient が内蔵する、[Bedrock Script API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/system?view=minecraft-bedrock-stable) 風のサブセットです。通常のイベント購読、プレイヤー検索、メッセージ、タイマーにはこちらを使います。公式パッケージのインストールやサーバーへの接続は不要です。クライアントで観測できないイベントやサーバー権限が必要な処理を再現するものではありません。
+- **`@bedrock/client`** はクライアント専用機能です。実行時の公開名は `client`、`Setting`、`brightness`、`files` の 4 つに限定しています。`client.getLocalPlayer()` が返すプレイヤーは同じ Mod 内の `@minecraft/server` の `Player` です。
+
+例: [OfficialStyle](https://github.com/gamelist1990/BedrockDynamicSDK/tree/main/exsample/ScriptClient/examples/OfficialStyle) と [配布用の型宣言](https://github.com/gamelist1990/BedrockDynamicSDK/blob/main/sdk/ts/node_modules/%40minecraft/server/index.d.ts)。リポジトリのルートで `tsc --noEmit -p exsample/ScriptClient/examples/OfficialStyle` を実行すると、そのまま型検査できます。独自 Mod では `tsconfig.json` の `extends` を配布 SDK の `sdk/ts/tsconfig.base.json` への相対パスにしてください。
+
+### 旧 Mod の移行（破壊的変更）
+
+旧パッケージ `@bedrock/sdk` は廃止しました。互換エイリアスはなく、古い import はホストで `NotFound` になります。以前の型定義を混ぜずに配布 SDK を入れ替え、エントリのトップレベルでイベントやコマンドを登録してください。
+
+| やりたいこと | 新しい書き方 |
+| --- | --- |
+| 共通のゲーム操作・タイマー | `import { world, system } from "@minecraft/server"` |
+| 自分のプレイヤーと現在のディメンション | `client.getLocalPlayer()`、`client.currentDimension` |
+| 設定・キー・コマンド | `client.settings(...)`、`client.keybinds`、`client.commands` |
+| 体力を読む | `player.getComponent("minecraft:health")?.currentValue` |
+| ローカルの診断値・全効果解除 | `client.getDiagnostics()`、`client.clearEffects()` |
+| ファイル・明るさ | `import { files, brightness } from "@bedrock/client"` |
+
+`client` は `import { client } from "@bedrock/client"` で取得します。効果の秒数は `TicksPerSecond` を掛けてティックに変換してください。タイマー解除の `system.clearRun(id)` に戻り値はありません。旧 `dev` は公開していません。
 
 ### イベントとスケジューラー
 
 ```ts
-import { system, TicksPerSecond, world } from "@bedrock/sdk";
+import { system, TicksPerSecond, world } from "@minecraft/server";
 
 const spawn = world.afterEvents.playerSpawn;
 const greet = spawn.subscribe(({ player, initialSpawn }) => {
@@ -129,24 +148,33 @@ const runId = system.runInterval(() => {
 }, TicksPerSecond);
 ```
 
-- `subscribe(callback)` はコールバック自身を返し、`unsubscribe(callback)` が以後の配信を解除します。同じ関数の二重登録は行いません。`playerSpawn` はこのクライアントで検知したローカルのスポーンで、`initialSpawn` はその Mod の初回通知を示します。`system.afterEvents.keybindChanged` は `{ id, pressed }` を配信します。
+- `subscribe(callback)` はコールバック自身を返し、`unsubscribe(callback)` が以後の配信を解除します。同じ関数の二重登録は行いません。`playerSpawn` はこのクライアントで検知したローカルのスポーンで、`initialSpawn` はその Mod の初回通知を示します。クライアント拡張（`@bedrock/client`）の `client.afterEvents.keybindChanged` は `{ id, pressed }` を配信します。
 - `system.run()`、`runTimeout()`、`runInterval()`、`clearRun()` が使えます。遅延・間隔は整数ティックです。`run()` と遅延 `0` は同期実行ではなく次のスケジューラー処理が対象です。`currentTick` は Mod ごとのスケジューラーのカウントで、最初は `0`、リロードでリセットされます。ワールド全体のティックではありません。
+- `@minecraft/server` の `await system.waitTicks(n)` は 1 以上の整数ティック待ちます。非同期関数で使い、待機後は `player.isValid` を再確認してください。`system.runJob(generator)` は同期ジェネレーターを各ティックに 1 回だけ進め、`system.clearJob(id)` で取り消せます。公式サーバーの時間配分と同じではありません。リロードで未完了の処理も破棄されます。
 - `console.log()`、`info()`、`warn()`、`error()` は DLL 隣の `<ModName>.log` と、接続・表示設定に応じてゲームの Creator Content Log に出力されます。
 
 ### World、Player、Entity、Dimension
 
-- `world.getLocalPlayer()` はクライアント拡張です。プレイヤーがまだ使えなければ `undefined` を返します。`getPlayers({ name, excludeNames })` / `getAllPlayers()` はクライアントから見えるプレイヤーが対象です。`getDimension()` / `currentDimension` は現在のクライアントディメンションのみアクセスできます。
+- `client.getLocalPlayer()` はクライアント拡張です。プレイヤーがまだ使えなければ `undefined` を返します。`getPlayers({ name, excludeNames })` / `getAllPlayers()` はクライアントから見えるプレイヤーが対象です。`world.getDimension(id)` / `client.currentDimension` は現在のクライアントディメンションのみアクセスできます。
 - `Player` は `Entity` を継承します。`location` はブロック単位、`getRotation()` は度です。`getComponent()` で体力・空腹値・速度・インベントリ・装備・ドロップアイテムを読み取れます。`ItemStack` は `typeId` と `amount` のみ、`EquipmentSlot` は装備部位の定数です。`Dimension.getBlock()` は小数座標を切り下げます。`Block.setType()` はクライアントの地形操作が利用できる場合のみで、既存のスナップショットは更新されません。
-- `player.addEffect()` / `Effect.duration` は **ティック** 単位です。`TicksPerSecond` は `20` です。`Infinity` を指定できますが、ネイティブが有限の最大値として保存する場合は読み取りにもその値が返ります。効果の操作はローカルプレイヤーのティック内に限られます。`sendMessage()` は文字列または `text` / `rawtext` のローカル表示です。
-- クライアント診断（ローカルプレイヤーのみ）: `player.fps` は直前1秒のフレーム数、`player.ping` は `NetworkStackLatencyPacket` の往復中央値（ミリ秒、未接続は 0）、`player.cps` は `{ left, right }`（直前1秒の左/右クリック数）、`player.device` は `{ available, platform, clientVersion, screenWidth, screenHeight }` です。サンプラーはホスト起動時に導入され、利用できない値は 0 / 空になります（例外にはなりません）。
+- `player.addEffect()` / `Effect.duration` は **ティック** 単位です。`TicksPerSecond` は `20` です。`Infinity` を指定できますが、ネイティブが有限の最大値として保存する場合は読み取りにもその値が返ります。効果の操作はローカルプレイヤーのティック内に限られます。`sendMessage()` は文字列、`text` / `rawtext`、それらの配列をローカル表示します。翻訳やスコア展開には対応しません。
+- `client.getDiagnostics()` はローカルプレイヤーの診断値を返します。ワールド外では `undefined` です。`fps` は直近 1 秒のフレーム数、`ping` は往復時間の中央値（ミリ秒）、`cps` は `{ left, right }`、`device` は `{ available, platform, clientVersion, screenWidth, screenHeight }` です。ローカル情報をほかのプレイヤーのプロパティとして扱うことはできません。
 - 動的プロパティは Mod ごと・ワールドセッション内のメモリにのみ保存されます。永続データには `files` を使います。サーバー操作、`beforeEvents`、スポーン以外のワールドイベント、汎用のテレポート・タグ付け・エンティティ生成、アイテムメタデータ、インベントリ/装備の書き換え、翻訳/スコアメッセージは公開していません。
-- `system.keybinds` は `add()`、`locale()`、`key()`。`system.settings(titleKey)` と `Setting` はクライアント設定ページの宣言用です。実際の表示はネイティブ設定バックエンドの利用可否に依存します。`brightness.setGamma()` は 0〜25 の上書きで、引数なしで解除。`dev` はプラットフォーム依存の診断用で、隔離機構ではありません。
+- `client.keybinds` は `add()`、`locale()`、`key()`。`client.settings(titleKey)` と `Setting` はクライアント設定ページの宣言用です。実際の表示はネイティブ設定バックエンドの利用可否に依存します。`brightness.setGamma()` は 0〜25 の上書きで、引数なしで解除します。
 
-内蔵の `@bedrock/vanilla-data` が提供するのは `dataVersion`、`MinecraftEffectTypes`、`allEffectIds()` です。生成済みパッケージの型宣言には他のカタログも載っていますが、ホスト内蔵版にはありません。
+### バニラの識別子
+
+`@bedrock/vanilla-data` は対象ゲーム向けに生成したパッケージを使います。Block、Item、Entity、Biome、Effect、Dimension の 6 種類について、`Minecraft…Types` と `all…Ids()` を公開します。`dataVersion` はカタログの版で、ゲームのビルド番号とは異なる場合があります。
+
+```ts
+import { MinecraftItemTypes, MinecraftEffectTypes, allBlockIds } from "@bedrock/vanilla-data";
+
+console.log(MinecraftItemTypes.Diamond, MinecraftEffectTypes.Speed, allBlockIds().length);
+```
 
 ### クライアントコマンド
 
-エントリの読み込み時に `system.commands.register(name, branches)` を使います。`name` に `/` を付けず、各分岐に `literals`、順番付きの `parameters`、`execute(ctx)` を指定します。解除は `system.commands.unregister(name)` です。
+エントリの読み込み時に `client.commands.register(name, branches)` を使います。`name` に `/` を付けず、各分岐に `literals`、順番付きの `parameters`、`execute(ctx)` を指定します。解除は `client.commands.unregister(name)` です。
 
 - `kind` は `effect`、`duration`、`int`、`bool`、`string`、`message`、`float`。`duration` の **チャット入力・補完候補は秒** ですが、**コード内の `default` とコマンドハンドラー内の値はティック** です。`infinity: true` で `Infinity` を許可します。`int` のみ `min` / `max` を強制できます。`message` は現在のパーサーでは一つのトークンです。
 - `optional: true` で省略可能にします。`ctx.get<T>(name)` は既定値を含み、`ctx.getOptional<T>(name)` は入力がないと `undefined` です。`ctx.rawLine()` と `ctx.respond()` もハンドラーの呼び出し中だけ使います。
@@ -154,10 +182,10 @@ const runId = system.runInterval(() => {
 
 ## ファイル API とサンドボックス
 
-`import { files } from "@bedrock/sdk"` を使います。`files.dataDir` は遅延作成されるデータルートの絶対パスを返しますが、他のメソッドに渡すパスは、このルートからの相対パスです。空文字列、絶対パス、ドライブやルートの指定は不可です。`..` は使わないでください。実装は正規化後にルート外へ出るパスを拒否する方式で、ルート内に収まる `..` まで一律に拒否するわけではありません。
+`import { files } from "@bedrock/client"` を使います。`files.dataDir` は遅延作成されるデータルートの絶対パスを返しますが、他のメソッドに渡すパスは、このルートからの相対パスです。空文字列、絶対パス、ドライブやルートの指定は不可です。`..` は使わないでください。実装は正規化後にルート外へ出るパスを拒否する方式で、ルート内に収まる `..` まで一律に拒否するわけではありません。
 
 ```ts
-import { files } from "@bedrock/sdk";
+import { files } from "@bedrock/client";
 
 files.writeJson("config/options.json", { enabled: true });
 const options = files.readJson("config/options.json");

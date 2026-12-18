@@ -132,21 +132,18 @@ void AutoMineMod::initialize() {
     // the enum + definition, then load them with the selected profile.
     commandEnums_.push_back(bedrock::sdk::CommandEnum{
         "MineBlock", {"status", "stop", "path", "mobs", "food"}, "Block", true});
-    bedrock::sdk::CommandDefinition mineDef;
-    mineDef.name = "mine";
-    mineDef.description = "AutoMine: find and mine nearby blocks";
-    mineDef.overloads = {
-        {bedrock::sdk::CommandParameter{"what", bedrock::sdk::CommandParameterType::CustomEnum,
-                                        "MineBlock", false},
-         bedrock::sdk::CommandParameter{"count", bedrock::sdk::CommandParameterType::Integer,
-                                        "", true}},
-        {}};
-    mineDef.handler = [this](const std::string &line) {
-        std::lock_guard lock(nativeMutex_);
-        if (nativeLines_.size() < 16)
-            nativeLines_.push_back(line);
-    };
-    commandDefs_.push_back(std::move(mineDef));
+    using bedrock::sdk::CommandBuilder;
+    using bedrock::sdk::CommandParam;
+    commandDefs_.push_back(
+        CommandBuilder("mine", "AutoMine: find and mine nearby blocks")
+            .overload({CommandParam::choice("what", "MineBlock"),
+                       CommandParam::integer("count", true)})
+            .overload({})
+            .executes([this](const std::string &line) {
+                std::lock_guard lock(nativeMutex_);
+                if (nativeLines_.size() < 16)
+                    nativeLines_.push_back(line);
+            }));
     craft_.onDiagnostic([this](const std::string &text) { note("craft: " + text); });
 
     bool accessReady = false;

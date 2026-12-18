@@ -1,0 +1,8 @@
+{
+  "name": "EffectFake",
+  "version": "2.0.0",
+  "apiVersion": "1.0.0",
+  "description": "Client-local effects. Durations are entered in seconds.",
+  "entry": "src/index.ts",
+  "gameVersions": ["1.26.65.1", "1.26.70.3"]
+}

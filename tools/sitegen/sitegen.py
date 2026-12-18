@@ -2,6 +2,7 @@
 """Build the public quick reference with the standard library only."""
 
 import argparse
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 import re
@@ -13,12 +14,16 @@ from signature_shapes import CPP_SHAPES, TS_SHAPES
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "docs/site"
-TYPES = ROOT / "sdk/ts/node_modules/@bedrock/sdk/index.d.ts"
+TYPES = {name: ROOT / "sdk/ts/node_modules" / name / "index.d.ts"
+         for name in ("@minecraft/server", "@bedrock/client")}
 GITHUB = "https://github.com/gamelist1990/BedrockDynamicSDK"
 GROUPS = (("TypeScript", "ts", TS), ("C++", "api", CPP))
 SECTION_SUMMARIES = {
-    "ts": "ScriptClient で動く TypeScript Mod の API です。目的に合うページから、使い方と最小例を確認できます。",
-    "api": "C++20 の DLL Mod 向けリファレンスです。SDK とホストの使い方から、用途別の API まで確認できます。",
+    "ts": "ScriptClient では、ワールドと時間の操作を <code>@minecraft/server</code>、"
+          "ローカルプレイヤー・設定・ファイルを <code>@bedrock/client</code> から読み込みます。"
+          "ここに載せているのはクライアントで使える範囲で、サーバー版の全機能ではありません。",
+    "api": "<code>bedrock::sdk</code> にリンクし、<code>Mod</code> を継承して必要なイベントだけを実装します。"
+           "最初はホストと Mod の起動順を、その後はイベントの登録と解除を確認します。",
 }
 FONTS = (
     "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800"
@@ -36,8 +41,6 @@ TOKEN = re.compile(
 
 def code(text, language, label="コード"):
     text = text.strip()
-    longest = max((len(line) for line in text.split("\n")), default=0)
-    fit = (' class="fit-long"' if longest <= 64 else ' class="fit-wrap"') if longest > 52 else ""
     parts, pos = [], 0
     for match in TOKEN.finditer(text):
         token = match[0]
@@ -45,25 +48,42 @@ def code(text, language, label="コード"):
         parts.extend((escape(text[pos:match.start()]), f'<span class="{style}">{escape(token)}</span>'))
         pos = match.end()
     parts.append(escape(text[pos:]))
-    return (f'<pre{fit} tabindex="0" role="region" aria-label="{escape(label)}">'
-            f'<code class="language-{language}">{"".join(parts)}</code></pre>')
+    name = escape(label)
+    return (f'<div class="snippet"><div class="snippet-bar"><span>{name}</span>'
+            f'<button class="copy" type="button" hidden aria-label="{name} をコピー">'
+            f'<span aria-live="polite">コピー</span></button></div>'
+            f'<pre tabindex="0" role="region" aria-label="{name}">'
+            f'<code class="language-{language}">{"".join(parts)}</code></pre></div>')
 
 
-def ts_signatures(selectors, source=TYPES):
-    """Copy named declarations; Name:member,member limits an interface/class."""
-    text = re.sub(r"(?m)^ *(/\*\*[\s\S]*?\*/\n)", "", source.read_text(encoding="utf-8"))
+@lru_cache(maxsize=None)
+def declarations(module):
+    """Index each real .d.ts separately; never splice two modules into one declaration."""
+    text = re.sub(r"(?m)^ */\*\*[\s\S]*?\*/\n", "", TYPES[module].read_text(encoding="utf-8"))
     starts = list(re.finditer(
         r"(?m)^(?:export )?(?:declare )?(?:interface|type|class|const) (\w+)\b",
         text,
     ))
-    declarations = {}
+    result = {}
     for i, match in enumerate(starts):
         end = starts[i + 1].start() if i + 1 < len(starts) else len(text)
-        declarations.setdefault(match[1], []).append(text[match.start():end].strip())
+        result.setdefault(match[1], []).append(text[match.start():end].strip())
+    return result
+
+
+def module_for(name):
+    owners = [module for module in TYPES if name in declarations(module)]
+    if len(owners) != 1:
+        raise ValueError(f"{name}: expected one declaring module, got {owners}")
+    return owners[0]
+
+
+def ts_signatures(selectors):
+    """Copy named declarations; Name:member,member limits an interface/class."""
     snippets = []
     for selector in selectors.split():
         name, _, members = selector.partition(":")
-        value = "\n".join(declarations[name])
+        value = "\n".join(declarations(module_for(name))[name])
         if members:
             lines = value.splitlines()
             wanted = set(members.split(","))
@@ -96,7 +116,8 @@ def signature_table(name, rows):
 def signature_group(name, text, language, rows=(), note="", *, heading="h3"):
     shape = code(text, language, name) if text else ""
     hint = f'<p class="signature-note">{escape(note)}</p>' if note else ""
-    return (f'<div class="signature-group"><{heading}><code>{escape(name)}</code></{heading}>'
+    package = f'<small>{module_for(name)}</small>' if language == "ts" else ""
+    return (f'<div class="signature-group"><{heading}><code>{escape(name)}</code>{package}</{heading}>'
             f'{shape}{hint}{signature_table(name, rows)}</div>')
 
 
@@ -145,18 +166,16 @@ def cpp_reference(slug, signatures):
 def section_cards(folder, pages):
     cards = []
     for slug, (title, summary, *_) in pages.items():
-        # Card descriptions are already inside a link; strip any embedded links.
         summary = re.sub(r"</?a\b[^>]*>", "", summary)
-        href = "#sdk-host" if folder == "api" and slug == "index" else f"{slug}.html"
-        cards.append(f'<a class="card" href="{href}"><h3>{escape(title)}</h3>'
-                     f'<p>{summary}</p><span>詳細を見る →</span></a>')
+        href = "#sdk-host" if slug == "index" else f"{slug}.html"
+        cards.append(f'<a class="topic" href="{href}"><span>{escape(title)} <b>→</b></span>'
+                     f'<small>{summary}</small></a>')
     return ('<section aria-labelledby="pages"><h2 id="pages">ページ一覧</h2>'
-            f'<div class="card-grid">{"".join(cards)}</div></section>')
+            f'<div class="topic-grid">{"".join(cards)}</div></section>')
 
 
-def breadcrumbs(label, slug=None, title=None):
-    section = (f'<a href="index.html">{label}</a>' if slug and slug != "index"
-               else f'<span>{label}</span>')
+def breadcrumbs(label, title=None):
+    section = f'<a href="index.html">{label}</a>' if title else f'<span>{label}</span>'
     current = f'<li><span aria-current="location">{escape(title)}</span></li>' if title else ""
     return (f'<nav class="breadcrumbs" aria-label="パンくずリスト"><ol>'
             f'<li><a href="../index.html">トップ</a></li><li>{section}</li>{current}</ol></nav>')
@@ -169,10 +188,10 @@ def section_nav(label, pages, current):
         f'{escape(page[0])}</a></li>' for slug, page in pages.items()
     )
     nav = f'<nav class="section-pages" aria-label="{label} のページ"><ul>{items}</ul></nav>'
-    return (f'<aside class="sidebar"><div class="desktop-only panel">'
-            f'<a class="section-link" href="index.html#pages">{label} のページ一覧</a>{nav}</div>'
-            f'<details class="mobile-only panel"><summary>{label} のページ一覧</summary>'
-            f'<a class="section-link" href="index.html#pages">セクションのトップ</a>{nav}</details></aside>')
+    return (f'<aside class="sidebar"><div class="desktop-only">'
+            f'<a class="section-link" href="index.html#pages">{label} の目次</a>{nav}</div>'
+            f'<details class="mobile-only"><summary>{label} の目次</summary>'
+            f'<a class="section-link" href="index.html#pages">すべての項目</a>{nav}</details></aside>')
 
 
 def pager(pages, current):
@@ -188,14 +207,36 @@ def pager(pages, current):
     return f'<nav class="pager" aria-label="前後のページ">{"".join(links)}</nav>'
 
 
+@lru_cache(maxsize=2)
+def search_dialog(prefix):
+    # Build once per relative root. A search never sends text to a server.
+    results = []
+    for label, folder, pages in GROUPS:
+        for slug, (title, _, signatures, example, _) in pages.items():
+            words = re.findall(r"[A-Za-z_][\w.]*", signatures + "\n" + example)
+            keywords = escape(" ".join(sorted(set(words))))
+            anchor = "#sdk-host" if slug == "index" else ""
+            results.append(f'<a href="{prefix}{folder}/{slug}.html{anchor}" data-terms="{keywords}">'
+                           f'<small>{label}</small><span>{escape(title)}</span></a>')
+    return f"""<dialog id="search" aria-label="API を検索">
+    <form method="dialog">
+      <input id="query" type="search" aria-label="検索語" placeholder="例：playerSpawn、設定、C++" autofocus>
+      <button type="submit" aria-label="検索を閉じる">閉じる</button>
+    </form>
+    <p role="status"></p>
+    <div class="results">{"".join(results)}</div>
+  </dialog>"""
+
+
 def document(title, prefix, main, active, *, bread="", side=""):
     nav_items = (
-        ("トップ", f"{prefix}index.html", "home"),
-        ("TypeScript", f"{prefix}ts/index.html", "ts"),
-        ("C++", f"{prefix}api/index.html", "api"),
-        ("GitHub", GITHUB, ""),
+        ("はじめに", f"{prefix}index.html#quickstart", "home"),
+        ("ScriptClient", f"{prefix}ts/index.html", "ts"),
+        ("C++ SDK", f"{prefix}api/index.html", "api"),
+        ("移行ガイド", f"{prefix}migration.html", "migration"),
+        ("GitHub ↗", GITHUB, ""),
     )
-    selected = ' class="active"'
+    selected = ' class="active" aria-current="location"'
     nav_links = "".join(
         f'<a href="{href}"{selected if section == active else ""}>{label}</a>'
         for label, href, section in nav_items
@@ -206,20 +247,33 @@ def document(title, prefix, main, active, *, bread="", side=""):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3efe7">
+  <meta name="theme-color" content="#f6f3ea">
   <title>{escape(title)} · BedrockDynamicSDK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="{escape(FONTS)}">
   <link rel="stylesheet" href="{prefix}assets/style.css">
+  <script defer src="{prefix}assets/docs.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
   <header class="site-header"><div class="header-inner">
-    <a class="brand" href="{prefix}index.html">BedrockDynamicSDK</a>
+    <a class="brand" href="{prefix}index.html">
+      <svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true">
+        <path fill="var(--accent)" d="M1 8 16 0l15 8-15 8Z"/>
+        <path fill="var(--link)" d="M1 10l14 7.5V34L1 26Z"/>
+        <path fill="var(--link-hover)" d="M31 10 17 17.5V34l14-8Z"/>
+      </svg>BedrockDynamicSDK
+    </a>
     <div class="desktop-only">{nav}</div>
-    <details class="site-menu mobile-only"><summary>メニュー</summary>{nav}</details>
+    <button type="button" class="search-open" hidden aria-label="API を検索" aria-haspopup="dialog">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+      </svg><span class="desktop-only">API を検索 <kbd>/</kbd></span>
+    </button>
+    <details class="site-menu mobile-only"><summary aria-label="メニュー"><i></i></summary>{nav}</details>
   </div></header>
+  {search_dialog(prefix)}
   <div class="layout">
     {bread}
     <div class="{'with-sidebar' if side else 'standalone'}">
@@ -227,60 +281,83 @@ def document(title, prefix, main, active, *, bread="", side=""):
       <main id="main" tabindex="-1">{main}</main>
     </div>
   </div>
-  <footer class="site-footer"><strong>BedrockDynamicSDK</strong>
+  <footer class="site-footer"><a href="https://pexserver.com/"><strong>PEXserver</strong></a>
     <nav aria-label="フッター"><a href="{prefix}index.html#quickstart">クイックスタート</a>
-      <a href="{GITHUB}">GitHub</a><a href="https://pexserver.com/">PEXserver</a></nav>
+      <a href="{prefix}migration.html">移行ガイド</a><a href="{GITHUB}">GitHub ↗</a></nav>
   </footer>
 </body>
 </html>
 """
 
 
+def guide(filename, snippets):
+    template = (SITE / filename).read_text(encoding="utf-8")
+    for key, (text, language, label) in snippets.items():
+        marker = f"<!-- {key} -->"
+        if template.count(marker) != 1:
+            raise ValueError(f"{filename}: missing or duplicate snippet: {key}")
+        template = template.replace(marker, code(text, language, label))
+    if "<!--" in template:
+        raise ValueError(f"{filename}: unfilled template marker")
+    return template
+
+
+def article(folder, slug, page):
+    title, summary, signatures, example, note = page
+    language = "ts" if folder == "ts" else "cpp"
+    signatures = ts_reference(signatures) if language == "ts" else cpp_reference(slug, signatures)
+    heading = (f'<h2 id="sdk-host">{escape(title)}</h2>' if slug == "index"
+               else f'<p class="eyebrow">{"ScriptClient / TypeScript" if folder == "ts" else "C++ SDK"}</p>'
+                    f'<h1>{escape(title)}</h1>')
+    sub = "h3" if slug == "index" else "h2"
+    return f"""<article class="article">
+{heading}<p class="lead">{summary}</p>
+<nav class="jump" aria-label="この項目の内容"><a href="#example">最小例</a>
+<a href="#check">確認ポイント</a><a href="#signatures">型とメソッド</a></nav>
+<section><{sub} id="example">最小例</{sub}>{code(example, language, "最小例")}</section>
+<section class="notice"><{sub} id="check">確認ポイント</{sub}><p>{note}</p></section>
+<section class="signatures"><{sub} id="signatures">型とメソッド</{sub}>{signatures}</section>
+</article>"""
+
+
 def build(out):
     (out / "assets").mkdir(parents=True, exist_ok=True)
-    copyfile(SITE / "style.css", out / "assets/style.css")
-    home = (SITE / "home.html").read_text(encoding="utf-8")
-    for marker, text, language, label in (
-        ("cpp", CPP["index"][3], "cpp", "hello.cpp"),
-        ("ts", TS_FIRST, "ts", "index.ts"),
-        ("cmake", (SITE / "quickstart/CMakeLists.txt").read_text(encoding="utf-8"), "cmake", "CMakeLists.txt"),
-        ("build", "./build-linux.sh", "sh", "ビルド"),
-        ("configure", "cmake -S . -B build -A x64 -DSDK_DIR=C:/path/to/BedrockDynamicSDK\n"
-         "cmake --build build --config Release --target Hello", "sh", "CMake コマンド"),
-        ("manifest", '{\n  "name": "Hello",\n  "version": "1.0.0",\n  "apiVersion": "1.0.0",\n'
-         '  "gameVersions": ["1.26.65.1"],\n  "entry": "index.ts"\n}', "json", "manifest.json"),
-    ):
-        home = home.replace(f"<!-- {marker} -->", code(text, language, label))
+    for asset in ("style.css", "docs.js", "blocks.svg"):
+        copyfile(SITE / asset, out / "assets" / asset)
+    home = guide("home.html", {
+        "manifest": ('{\n  "name": "Hello",\n  "version": "1.0.0",\n  "apiVersion": "1.0.0",\n'
+                     '  "gameVersions": ["1.26.70.3"],\n  "entry": "index.ts"\n}', "json", "manifest.json"),
+        "ts": (TS_FIRST, "ts", "index.ts"),
+        "package": ('{"format":"scriptclient-mod","version":1}', "json", "scriptclient-package.json"),
+        "cpp": (CPP["index"][3], "cpp", "hello.cpp"),
+        "cmake": ((SITE / "quickstart/CMakeLists.txt").read_text(encoding="utf-8"), "cmake", "CMakeLists.txt"),
+        "configure": ('cmake -S . -B build -A x64 "-DSDK_DIR=C:/path/to/BedrockDynamicSDK"\n'
+                      'cmake --build build --config Release --target Hello', "sh", "PowerShell"),
+    })
+    migration = guide("migration.html", {
+        "migrated": (TS["world"][3], "ts", "index.ts"),
+        "welcome": (CPP["entity"][3], "cpp", "welcome.cpp"),
+    })
     (out / "index.html").write_text(document("ドキュメント", "", home, "home"), encoding="utf-8")
+    (out / "migration.html").write_text(document("移行ガイド", "", migration, "migration"), encoding="utf-8")
 
     for label, folder, pages in GROUPS:
         (out / folder).mkdir(exist_ok=True)
-        start = '<a class="action" href="#sdk-host">C++ SDK とホスト →</a>' if folder == "api" else ""
-        overview = (f'<section class="hero panel"><p class="eyebrow">API リファレンス</p>'
-                    f'<h1>{label}</h1><p class="lead">{SECTION_SUMMARIES[folder]}</p>{start}</section>')
+        start = '<a class="text-link" href="#sdk-host">C++ SDK とホスト →</a>' if folder == "api" else (
+            '<a class="text-link" href="../index.html#ts-build">最初の Mod を作る →</a>')
+        name = "ScriptClient" if folder == "ts" else "C++ SDK"
+        overview = (f'<section class="overview"><p class="eyebrow">{label} / Reference</p>'
+                    f'<h1>{name}</h1><p class="lead">{SECTION_SUMMARIES[folder]}</p>{start}</section>')
         cards = section_cards(folder, pages)
         if folder == "ts":
             (out / folder / "index.html").write_text(
-                document(label, "../", overview + cards, folder, bread=breadcrumbs(label)), encoding="utf-8")
-        for slug, (title, summary, signatures, example, note) in pages.items():
-            language = "ts" if folder == "ts" else "cpp"
-            signatures = ts_reference(signatures) if language == "ts" else cpp_reference(slug, signatures)
-            heading = (f'<h2 id="sdk-host">{escape(title)}</h2>' if slug == "index"
-                       else f'<p class="eyebrow">{label} リファレンス</p><h1>{escape(title)}</h1>')
-            sub = "h3" if slug == "index" else "h2"
-            body = f"""<article class="panel article">
-{heading}
-<section><{sub}>概要</{sub}><p>{summary}</p></section>
-<section class="signatures"><{sub}>シグネチャ</{sub}>
-<p class="scroll-hint">↔ 長いコードや表は横にスクロールできます</p>{signatures}</section>
-<section><{sub}>最小例</{sub}>{code(example, language, "最小例")}</section>"""
-            if note:
-                body += f'\n<section class="notice"><{sub}>注意</{sub}><p>{note}</p></section>'
-            body += "</article>" + pager(pages, slug)
+                document(name, "../", overview + cards, folder, bread=breadcrumbs(label)), encoding="utf-8")
+        for slug, page in pages.items():
+            body = article(folder, slug, page) + pager(pages, slug)
             if slug == "index":
                 body = overview + cards + body
             (out / folder / f"{slug}.html").write_text(
-                document(title, "../", body, folder, bread=breadcrumbs(label, slug, title),
+                document(page[0], "../", body, folder, bread=breadcrumbs(label, None if slug == "index" else page[0]),
                          side=section_nav(label, pages, slug)), encoding="utf-8")
 
 

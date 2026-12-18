@@ -1,13 +1,9 @@
 #include "auto_sprint_feature.hpp"
 
-AutoSprintFeature::AutoSprintFeature(bedrock::sdk::Events<InputFrameEvent>& events, SendSprint send)
-    : events_{events}, send_{std::move(send)} {
-    subscription_ = events_.subscribe([this](const InputFrameEvent& frame) { onInputFrame(frame); });
-}
-
-AutoSprintFeature::~AutoSprintFeature() {
-    subscription_.reset();
-    release();
+AutoSprintFeature::AutoSprintFeature(AutoSprintEvents& events, SendSprint send)
+    : send_{std::move(send)} {
+    lifetime_.onCleanup([this] { release(); });
+    lifetime_.listen(events, [this](const InputFrameEvent& frame) { onInputFrame(frame); });
 }
 
 [[nodiscard]] bool AutoSprintFeature::ownsSprint() const noexcept { return ownSprint_; }

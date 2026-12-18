@@ -698,7 +698,8 @@ class DietMod final : public bedrock::sdk::Mod {
 public:
     DietMod() : Mod("diet") {}
 
-    bool registerSettings() {
+private:
+    void onEnable() override {
         using namespace bedrock::sdk;
         auto page = settings("diet")
                         .modName("diet.name")
@@ -723,11 +724,10 @@ public:
                         .onChange([](std::string_view id, const SettingValue& value) {
                             applySetting(id, value);
                         });
-        page_ = std::make_shared<SettingsPage>(page);
-        const auto registered = page_->registerPage();
+        const auto registered = registerSettings(page);
         if (!registered) {
             logger.error("settings registration failed: ", registered.error().message);
-            return false;
+            return;
         }
         static constexpr std::string_view ids[] = {
             "diet_enabled", "cull_enabled", "cull_players", "cull_leaves",
@@ -735,20 +735,11 @@ public:
             "cull_probe", "net_measure", "net_budget_ms", "net_defer", "net_defer_budget",
             "f3_enabled", "debug"};
         for (const auto id : ids) {
-            const auto value = page_->value(id);
+            const auto value = page.value(id);
             if (value) applySetting(id, value.value());
             else logger.warn("cannot restore ", id, ": ", value.error().message);
         }
-        return true;
     }
-
-private:
-    void onEnable() override { registerSettings(); }
-    void onDisable() override {
-        if (page_) (void)page_->unregisterPage();
-    }
-
-    std::shared_ptr<bedrock::sdk::SettingsPage> page_;
 };
 
 DietMod& dietMod() {
@@ -1048,6 +1039,11 @@ DWORD WINAPI startClient(void*) {
     }
     logger.info("exact profile ", profile.version(), " native world + actor facades ready");
 
+    bedrock::sdk::Scope lifetime;
+    lifetime.onCleanup([] {
+        if (const auto disabled = dietMod().disable(); !disabled)
+            logger.error("mod disable failed: ", disabled.error().message);
+    });
     if (const auto enabled = dietMod().enable(); !enabled) {
         logger.error("mod enable failed: ", enabled.error().message);
     }
@@ -1162,6 +1158,7 @@ DWORD WINAPI startClient(void*) {
     clip.hooks.reset();
     std::atomic_store_explicit(&publishedVerdicts, std::shared_ptr<const VerdictList>(),
                                std::memory_order_release);
+    lifetime.clear();
     gStatus.store(5);
     logger.info("stopped");
     return 0;

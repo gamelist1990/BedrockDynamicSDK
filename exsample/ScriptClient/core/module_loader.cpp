@@ -1,4 +1,5 @@
 #include "module_loader.hpp"
+#include "builtin_sources.hpp"
 #include "log_sink.hpp"
 
 #include <nlohmann/json.hpp>
@@ -17,6 +18,20 @@ const char* const kIndexFiles[] = {"index.js", "index.ts", "index.json", "index.
 bool hasExtension(const fs::path& path) {
     const auto ext = path.extension().generic_string();
     return ext == ".js" || ext == ".ts" || ext == ".json" || ext == ".mjs";
+}
+
+// The SDK generator validates each constant and ID. Reuse its exact catalog
+// instead of maintaining a second, effect-only table. The source is shared;
+// each mod receives its own frozen exports only when it asks for them.
+JSValue loadVanillaCatalog(JSContext* ctx) {
+    static const std::string source = [] {
+        std::string text = "(function (exports) {\n";
+        for (const char* chunk : builtin::vanilla) text += chunk;
+        text += "\nreturn Object.freeze(exports);\n})(Object.create(null))";
+        return text;
+    }();
+    // require() already runs under its caller's watchdog budget. Do not reset it.
+    return JS_Eval(ctx, source.data(), source.size(), "@bedrock/vanilla-data", JS_EVAL_TYPE_GLOBAL);
 }
 
 } // namespace
@@ -244,9 +259,22 @@ JSValue ModuleLoader::requireCallback(JSContext* ctx, JSValueConst, int argc,
     const auto requested = jsToString(ctx, argv[0]);
     const bool node = requested.starts_with("node:");
     const auto specifier = node ? requested.substr(5) : requested;
+    // A packaged copy from an older SDK must not silently bring back the old
+    // privileged facade or shadow a migration error with an unrelated failure.
+    if (specifier == "@bedrock/sdk" || specifier.starts_with("@bedrock/sdk/")) {
+        self->throwError(ctx, "NotFound",
+                         "@bedrock/sdk was removed; use @minecraft/server and @bedrock/client");
+        return JS_EXCEPTION;
+    }
     if (const auto it = self->builtins_.find(specifier);
         it != self->builtins_.end() && (!node || !specifier.starts_with("@")))
         return JS_DupValue(ctx, it->second);
+
+    if (!node && specifier == "@bedrock/vanilla-data") {
+        const JSValue catalog = loadVanillaCatalog(ctx);
+        if (!JS_IsException(catalog)) self->setBuiltin(specifier, catalog);
+        return catalog;
+    }
 
     static const char* const unsupported[] = {"net", "child_process", "worker_threads"};
     for (const char* name : unsupported)

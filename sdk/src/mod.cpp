@@ -2,6 +2,7 @@
 #include "game_frame.hpp"
 
 #include <exception>
+#include <stdexcept>
 
 namespace bedrock::sdk {
 namespace {
@@ -18,30 +19,61 @@ Result<void> invoke(Callback&& callback) {
 }
 }
 
+Scope& Mod::registrations() {
+    if (state_ != State::Enabling && !enabled())
+        throw std::logic_error("register Mod resources during enable or while enabled");
+    return scope_;
+}
+
+Result<void> Mod::registerSettings(const SettingsPage& page) {
+    if (state_ != State::Enabling && !enabled())
+        return Result<void>::error(ErrorCode::Invalid, "Mod is not enabling or enabled");
+    auto registration = page.registerScoped();
+    if (!registration)
+        return Result<void>::error(registration.error().code, registration.error().message);
+    own(std::move(registration).value());
+    return Result<void>::ok();
+}
+
 Result<void> Mod::enable() {
     if (state_ == State::Enabled) return Result<void>::ok();
     if (state_ != State::Disabled)
         return Result<void>::error(ErrorCode::Invalid, "cannot enable during a Mod callback");
     state_ = State::Enabling;
-    auto result = invoke([this] { onEnable(); });
-    if (result) result = keybinds_.connect();
-    state_ = result ? State::Enabled : State::Disabled;
-    if (!result) system_.clear();
-    return result;
+    auto connected = Result<void>::ok();
+    auto result = invoke([&] {
+        keybinds_.beginSession();
+        onEnable();
+        connected = keybinds_.connect();
+    });
+    if (!result) return finish(std::move(result));
+    if (!connected) return finish(std::move(connected));
+    state_ = State::Enabled;
+    return Result<void>::ok();
 }
 
 Result<void> Mod::disable() {
     if (state_ == State::Disabled) return Result<void>::ok();
     if (state_ != State::Enabled)
         return Result<void>::error(ErrorCode::Invalid, "cannot disable during a Mod callback");
+    return finish(Result<void>::ok());
+}
+
+Result<void> Mod::finish(Result<void> result) {
+    const bool wasEnabled = state_ == State::Enabled;
     state_ = State::Disabling;
-    auto result = invoke([this] { onDisable(); });
+    scope_.invalidateListeners();
+    if (wasEnabled) result = invoke([this] { onDisable(); });
     auto disconnected = keybinds_.disconnect();
+    auto failure = scope_.clear();
     system_.clear();
     lastSpawnSession_.reset();
     lastLocalPlayer_.reset();
     state_ = State::Disabled;
-    return result ? disconnected : result;
+    if (!result) return result;
+    if (!disconnected) return disconnected;
+    if (failure) return invoke([&] { std::rethrow_exception(failure); });
+    return Result<void>::ok();
 }
 
 Result<void> Mod::update() {
@@ -67,9 +99,12 @@ Result<void> Mod::update() {
 Result<void> Mod::dispatchKey(Key key, bool pressed) {
     if (state_ != State::Enabled)
         return Result<void>::error(ErrorCode::Unavailable, "Mod is not ready for input");
-    return invoke([&] {
+    state_ = State::Updating;
+    auto result = invoke([&] {
         for (const auto& id : keybinds_.dispatch(key, pressed)) onKeybind(id, pressed);
     });
+    state_ = State::Enabled;
+    return result;
 }
 
 } // namespace bedrock::sdk

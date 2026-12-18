@@ -9,8 +9,8 @@ on:
       version:
         description: Minecraft version to embed
         type: choice
-        options: ['1.26.60.5', '1.26.65.1']
-        default: '1.26.65.1'
+        options: ['1.26.60.5', '1.26.65.1', '1.26.70.3']
+        default: '1.26.70.3'
       mods:
         description: all, or comma separated Mod names (for example CheckSig,Fake)
         type: string
@@ -22,7 +22,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: build-${{ github.ref }}-${{ inputs.version || '1.26.65.1' }}-${{ inputs.mods || 'all' }}
+  group: build-${{ github.ref }}-${{ inputs.version || '1.26.70.3' }}-${{ inputs.mods || 'all' }}
   cancel-in-progress: false
 jobs:
   plan:
@@ -44,13 +44,17 @@ jobs:
           if not version and os.environ.get('REF_TYPE') == 'tag':
               ref = os.environ.get('REF_NAME', '')
               version = ref[len('minecraft-'):] if ref.startswith('minecraft-') else ''
-          version = version or '1.26.65.1'
-          if version not in ('1.26.60.5', '1.26.65.1'): raise SystemExit('Unsupported version')
+          version = version or '1.26.70.3'
+          if version not in ('1.26.60.5', '1.26.65.1', '1.26.70.3'): raise SystemExit('Unsupported version')
           clients = ['HitBox', 'SpeedBuilder']
           tools = ['CheckSig', 'Top']
-          if version == '1.26.65.1':
-              clients.extend(['DynamicClient', 'AutoMine', 'ScriptClient', 'Diet'])
-              tools.extend(['BlockProbe', 'CraftProbe', 'InputProbe', 'StackProbe', 'Fake', 'GlobalResourcePack', 'ModSettingsDemo'])
+          if version in ('1.26.65.1', '1.26.70.3'):
+              clients.extend(['AutoMine', 'Diet'])
+              tools.extend(['BlockProbe', 'CraftProbe', 'InputProbe', 'StackProbe', 'Fake'])
+          # These example CMake configurations explicitly require 1.26.70.3.
+          if version == '1.26.70.3':
+              clients.extend(['DynamicClient', 'ScriptClient'])
+              tools.extend(['GlobalResourcePack', 'ModSettingsDemo', 'ClientInfoProbe', 'ContentLogProbe'])
           available = clients + tools
           selected = available if os.environ['MODS'] == 'all' else list(dict.fromkeys(x.strip() for x in os.environ['MODS'].split(',')))
           if not selected or any(x not in available for x in selected): raise SystemExit('Unknown Mod or Mod unavailable for this version')
@@ -79,6 +83,11 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j2
           ctest --test-dir build --output-on-failure
+      - name: Verify developer Mod application lifecycles without Minecraft
+        run: |
+          cmake -S exsample/DevClient/ProbeSupport/tests -B build-probe-test -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-probe-test --parallel 2
+          ctest --test-dir build-probe-test --output-on-failure
 
   windows:
     runs-on: windows-latest
@@ -93,10 +102,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ctest --test-dir build -C Release --output-on-failure
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Build resource pack example for 1.26.65.1
+      - name: Build resource pack example for 1.26.70.3
         shell: pwsh
         run: |
-          cmake -S exsample/DevClient/GlobalResourcePack -B build-brpm -A x64 "-DFETCHCONTENT_SOURCE_DIR_BEDROCK_SDK=$env:GITHUB_WORKSPACE" "-DBEDROCK_GAME_VERSION=1.26.65.1" -DBEDROCK_BUILD_ID=${{ github.sha }}
+          cmake -S exsample/DevClient/GlobalResourcePack -B build-brpm -A x64 "-DFETCHCONTENT_SOURCE_DIR_BEDROCK_SDK=$env:GITHUB_WORKSPACE" "-DBEDROCK_GAME_VERSION=1.26.70.3" -DBEDROCK_BUILD_ID=${{ github.sha }}
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build-brpm --config Release --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -166,6 +175,9 @@ jobs:
       - name: Test ScriptClient package intake and enable state
         if: matrix.mod == 'ScriptClient'
         run: ctest --test-dir build-mod -C Release --output-on-failure -R '^scriptclient_mod_manager$'
+      - name: Test ScriptClient public modules and examples in QuickJS (mock world)
+        if: matrix.mod == 'ScriptClient'
+        run: ctest --test-dir build-mod -C Release --output-on-failure --no-tests=error -R '^scriptclient_public_api$'
       - name: CheckSig profile installer tests (Windows PowerShell 5.1)
         if: matrix.mod == 'CheckSig'
         env:
@@ -213,13 +225,23 @@ jobs:
         run: |
           Copy-Item exsample/DynamicClient/README.md build-mod/Release/
           Copy-Item exsample/DynamicClient/LICENSE.Zoom build-mod/Release/LICENSE.Zoom.txt
+      - name: Package client information and content-log guides
+        if: matrix.mod == 'ClientInfoProbe' || matrix.mod == 'ContentLogProbe'
+        env:
+          MOD: ${{ matrix.mod }}
+        shell: pwsh
+        run: Copy-Item "exsample/DevClient/$env:MOD/README.md" build-mod/Release/
       - name: Package ScriptClient usage and guide
         if: matrix.mod == 'ScriptClient'
         shell: pwsh
+        env:
+          GAME_VERSION: ${{ needs.plan.outputs.version }}
         run: |
           if (!(Test-Path "build-mod/Release/ScriptClient.dll")) { throw "ScriptClient.dll was not produced" }
           Copy-Item exsample/ScriptClient/README.md build-mod/Release/
           Copy-Item docs/scriptclient.md build-mod/Release/
+          python tools/stage_scriptclient.py build-mod/Release/ScriptClientSDK --version "$env:GAME_VERSION"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.mod }}-${{ needs.plan.outputs.version }}-windows-x64
@@ -229,6 +251,7 @@ jobs:
             build-mod/Release/*.md
             build-mod/Release/LICENSE.Zoom.txt
             build-mod/Release/Get-CheckSigProfile.ps1
+            build-mod/Release/ScriptClientSDK/
           if-no-files-found: error
       - name: Package release ZIP
         shell: pwsh
@@ -240,8 +263,16 @@ jobs:
           Copy-Item "data/$env:GAME_VERSION/windows-x64" build-mod/Release/profile -Recurse
           @{ mod = $env:MOD; game_version = $env:GAME_VERSION; source_sha = "${{ github.sha }}"; architecture = "windows-x64" } | ConvertTo-Json | Set-Content -Encoding utf8 build-mod/Release/build-info.json
           $files = Get-ChildItem build-mod/Release -File | Where-Object { $_.Extension -in '.dll', '.exe', '.md', '.ps1', '.json', '.txt' }
-          Compress-Archive -Path ($files.FullName + @((Join-Path $PWD "build-mod/Release/profile"))) -DestinationPath "release/$env:MOD-$env:GAME_VERSION-windows-x64.zip"
+          $inputs = @($files.FullName) + @((Join-Path $PWD "build-mod/Release/profile"))
+          if ($env:MOD -eq 'ScriptClient') {
+            $inputs += Join-Path $PWD 'build-mod/Release/ScriptClientSDK'
+          }
+          Compress-Archive -Path $inputs -DestinationPath "release/$env:MOD-$env:GAME_VERSION-windows-x64.zip"
           $zip = Get-Item "release/$env:MOD-$env:GAME_VERSION-windows-x64.zip"
+          if ($env:MOD -eq 'ScriptClient') {
+            python tools/stage_scriptclient.py build-mod/Release/ScriptClientSDK --verify $zip.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
           $hash = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower()
           "### $env:MOD" >> $env:GITHUB_STEP_SUMMARY
           "$($zip.Name) — $([math]::Round($zip.Length / 1MB, 2)) MB — sha256 $hash" >> $env:GITHUB_STEP_SUMMARY

@@ -744,7 +744,10 @@ bool startProcessingWorkers() noexcept {
         for (std::size_t i = 0; i < workerCount; ++i)
             processingWorkers[i].thread = std::thread(processingLoop, i);
         return true;
-    } catch (...) { stopProcessingWorkers(); return false; }
+    } catch (...) {
+        // The owning scope also joins a partially started pool.
+        return false;
+    }
 }
 void refreshGameTickSnapshot() {
     static void* snapshotWorld = nullptr;
@@ -1001,9 +1004,17 @@ DWORD WINAPI startClient(void*) {
     std::error_code ec;
     std::filesystem::create_directories(directory, ec);
     if (ec) { status.store(Status::Failed, std::memory_order_release); return 1; }
-    try { startLogWorker(directory / L"HitBox.log"); }
-    catch (...) { status.store(Status::Failed); return 1; }
-    struct LogStop { ~LogStop() { stopLogWorker(); } } logStop;
+    // Install both guards before starting a thread. Stops are safe before
+    // startup, and reverse cleanup keeps logging available until workers exit.
+    bedrock::sdk::Scope workers;
+    try {
+        workers.onCleanup(stopLogWorker);
+        workers.onCleanup(stopProcessingWorkers);
+        startLogWorker(directory / L"HitBox.log");
+    } catch (...) {
+        status.store(Status::Failed);
+        return 1;
+    }
     log("start");
     log("build ", BEDROCK_HITBOX_BUILD_ID, " native ABI=Microsoft C++; compiler=", _MSC_VER,
         " iterator_debug=", _ITERATOR_DEBUG_LEVEL);
@@ -1037,7 +1048,6 @@ DWORD WINAPI startClient(void*) {
     log("native Actor registry source ready [all valid RuntimeID/AABB Actors including Players; ActorType + remembered RuntimeID player filter; no name filter; profile candidate]");
 
     if (!startProcessingWorkers()) { status.store(Status::Failed); return 1; }
-    struct WorkerStop { ~WorkerStop() { stopProcessingWorkers(); } } workerStop;
     log(workerCount," processing workers + 1 log writer ready [RuntimeID partitions; 20Hz coalesced snapshots; packed text quads; copied scalars only]");
     gameHooks = std::make_unique<bedrock::sdk::Hooks>();
     nameTagSubscription=std::make_unique<bedrock::sdk::HookSubscription>(

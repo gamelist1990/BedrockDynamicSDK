@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Inventory the public SDK surface and map it to example consumers.
 
-Reads ``sdk/include/bedrock/sdk/*.hpp`` (public C++ surface) and the generated
-``sdk/ts/node_modules/@bedrock/sdk/index.d.ts`` (TypeScript surface), then greps
+Reads ``sdk/include/bedrock/sdk/*.hpp`` (public C++ surface) and the two
+ScriptClient entry points (@minecraft/server and @bedrock/client), then greps
 the example Mod/Probe sources for each declaration.
 
 Output (JSON + Markdown) is consumed by ``tools/auto_verify.py`` to turn live
@@ -161,7 +161,9 @@ def annotate_usage(items: list[dict], sources: dict[str, str]) -> None:
 
 
 def ts_surface() -> tuple[list[dict], list[str]]:
-    paths = glob.glob(str(REPO / "sdk/ts/node_modules/@bedrock/sdk/**/*.d.ts"), recursive=True)
+    # Missing declarations must fail the inventory, not report a valid empty SDK.
+    paths = [str(REPO / "sdk/ts/node_modules" / module / "index.d.ts")
+             for module in ("@minecraft/server", "@bedrock/client")]
     text = "\n".join(Path(p).read_text(errors="replace") for p in paths)
     items = []
     for m in re.finditer(r"^export\s+(?:declare\s+)?(class|interface|type|enum|function|const|let)\s+([A-Za-z_]\w*)", text, re.M):

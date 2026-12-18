@@ -1,0 +1,41 @@
+<article class="migration" aria-labelledby="page-title">
+  <p class="eyebrow">Migration</p>
+  <h1 id="page-title">旧版からの移行</h1>
+  <p class="lead">まずテスト用に Mod をコピーし、ゲームと配布物のビルド番号を合わせます。ScriptClient ではインポート先、C++ では登録した処理をいつ解除するかが変わります。</p>
+  <nav class="jump" aria-label="このページの内容">
+    <a href="#scriptclient">ScriptClient</a><a href="#cpp">C++ SDK</a><a href="#verify">動作確認</a>
+  </nav>
+  <section id="scriptclient">
+    <h2>ScriptClient のインポートを分ける</h2>
+    <p>従来の一括モジュールは廃止されました。<code>world</code> と <code>system</code> は <code>@minecraft/server</code>、ローカルプレイヤーや設定画面の操作は <code>@bedrock/client</code> から読み込みます。</p>
+    <!-- migrated -->
+    <p class="notice"><strong>実行先はクライアントです。</strong> 名前が同じでも、公式のサーバー版 Script API 全体は実装していません。サーバー権限や別のディメンションへのアクセスは得られません。</p>
+    <dl class="changes">
+      <dt>自分のプレイヤー</dt><dd><code>world.getLocalPlayer()</code> → <a href="ts/world.html"><code>client.getLocalPlayer()</code></a>。スポーン通知の中なら <code>event.player</code> も使えます。</dd>
+      <dt>ワールド</dt><dd>現在のディメンションは <code>client.currentDimension</code>。読み取りの前に、値が取得できたかを確認します。</dd>
+      <dt>コマンドと設定</dt><dd><code>system.commands</code>、<code>system.keybinds</code>、<code>system.settings</code> の先頭を <code>client</code> に置き換えます。キーの通知は <a href="ts/keybinds.html"><code>client.afterEvents.keybindChanged</code></a> です。</dd>
+      <dt>体力と効果</dt><dd>体力は <a href="ts/entity.html"><code>player.getComponent("minecraft:health")</code></a>、効果オプションの型は <code>EntityEffectOptions</code>。自分の効果の一括解除は <code>client.clearEffects()</code> に移りました。</dd>
+      <dt>計測値</dt><dd>個々のプレイヤーからではなく <a href="ts/client-info.html"><code>client.getDiagnostics()</code></a> を一度呼び、スナップショットがあるときだけ FPS や ping を読みます。</dd>
+      <dt>タイマー</dt><dd><code>system.clearRun(id)</code> の戻り値は <code>void</code> です。成功・失敗の分岐を外します。ジェネレーターは <a href="ts/system.html"><code>system.clearJob(id)</code></a> で止めます。</dd>
+    </dl>
+  </section>
+  <section id="cpp">
+    <h2>C++ の登録を Mod にまとめる</h2>
+    <p><code>&lt;bedrock/sdk.hpp&gt;</code> を使い、<code>bedrock::sdk</code> をリンクします。初期化は <code>onEnable</code> に、プレイヤーが必要な処理は <code>onPlayerSpawn</code> に移します。</p>
+    <!-- welcome -->
+    <dl class="changes">
+      <dt>イベント</dt><dd><a href="api/events.html"><code>listen(signal, callback)</code></a> は無効化の前に配信を止めます。既存の <code>Subscription</code> を渡す場合は <code>own</code>、独自の後片付けは <code>onCleanup</code> を使います。</dd>
+      <dt>設定</dt><dd><a href="api/settings.html"><code>registerSettings(page)</code></a> で登録したページの手動解除は不要です。登録に失敗したら、エラーを確認して初期化を中断します。</dd>
+      <dt>コマンド</dt><dd>引数の型と省略可否は <a href="api/commands.html"><code>CommandBuilder</code> と <code>CommandParam</code></a> で指定します。コマンド名に <code>/</code> は含めません。</dd>
+      <dt>失敗処理</dt><dd>値がまだ得られない <code>std::optional</code> と、操作が失敗した <a href="api/result.html"><code>Result</code></a> を分けて扱います。</dd>
+    </dl>
+  </section>
+  <section id="verify">
+    <h2>移行後の動作確認</h2>
+    <ol class="steps">
+      <li><h3>読み込まれない</h3><p><code>manifest.json</code> の <code>name</code> とフォルダー名、<code>entry</code> とファイル名、<code>gameVersions</code> とゲームのビルド番号を照合します。パッケージの場合は ZIP の直下も確認します。</p></li>
+      <li><h3>型は合うのに動かない</h3><p>配布物と同じ版の型定義を使っていることを確認します。まず <a href="index.html#ts-build">最小の ScriptClient 例</a> または <a href="index.html#cpp-build">C++ 例</a> で表示を確認してから、機能を 1 つずつ戻します。</p></li>
+      <li><h3>通知が重複する</h3><p>有効化 → 無効化 → 再有効化の順に切り替え、同じ操作で通知が 1 回だけ届くかを確認します。タイマーやイベントが複数登録されていないかも調べます。</p></li>
+    </ol>
+  </section>
+</article>

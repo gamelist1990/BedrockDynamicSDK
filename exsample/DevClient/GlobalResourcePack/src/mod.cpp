@@ -1,4 +1,5 @@
 #include <bedrock/native/resource_packs.hpp>
+#include <resource_pack/status_monitor.hpp>
 #include <bedrock/generated/symbols.hpp>
 #include <windows.h>
 #include <shlobj.h>
@@ -7,6 +8,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <thread>
 
 namespace {
@@ -74,15 +76,17 @@ LONG CALLBACK observeException(EXCEPTION_POINTERS *pointers) noexcept {
     SetLastError(savedError);
     return EXCEPTION_CONTINUE_SEARCH;
 }
+std::filesystem::path logDirectory() {
+    PWSTR documents{};
+    const auto result = SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &documents);
+    const std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> release{documents, &CoTaskMemFree};
+    if (FAILED(result) || !documents) throw std::runtime_error("Documents directory unavailable");
+    return std::filesystem::path(documents) / L"PEXData" / L"GlobalResourcePack";
+}
 DWORD WINAPI start(void *) noexcept {
     startupStatus = 1;
     try {
-        PWSTR documents{};
-        if (FAILED(SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &documents)))
-            throw std::runtime_error("Documents directory unavailable");
-        const auto directory =
-            std::filesystem::path(documents) / L"PEXData" / L"GlobalResourcePack";
-        CoTaskMemFree(documents);
+        const auto directory = logDirectory();
         std::filesystem::create_directories(directory);
         std::ofstream log(directory / L"GlobalResourcePack.log", std::ios::trunc);
         if (!log)
@@ -124,71 +128,13 @@ DWORD WINAPI start(void *) noexcept {
         log << "Hooks installed. Exact-build native live reload adapter v21 pending-apply repair; v21 baseline hooks user-verified; "
                "pending native apply/retry runtime validation pending.\n";
         log.flush();
+        resource_pack::StatusMonitor<bedrock::NativeResourcePacks::Status> monitor;
+        bedrock::sdk::Scope reporting;
+        monitor.logChanges(reporting, log);
         startupStatus = 2;
-        bedrock::NativeResourcePacks::Status previous{};
         for (;;) {
             std::this_thread::sleep_for(std::chrono::seconds{2});
-            const auto current = packs->status();
-            if (current.settingsOpened != previous.settingsOpened ||
-                current.failures != previous.failures ||
-                current.settingsExited != previous.settingsExited ||
-                current.applyEvents != previous.applyEvents ||
-                current.stackCompositions != previous.stackCompositions ||
-                current.globalStackIncluded != previous.globalStackIncluded ||
-                current.applyNavigations != previous.applyNavigations ||
-                current.liveApplications != previous.liveApplications ||
-                current.inWorldApplyEvents != previous.inWorldApplyEvents ||
-                current.gameGateOverrides != previous.gameGateOverrides ||
-                current.terrainAtlasCompleted != previous.terrainAtlasCompleted ||
-                current.refreshCancelled != previous.refreshCancelled ||
-                current.resourceWaitFrames != previous.resourceWaitFrames ||
-                current.blockGraphicsRebuilt != previous.blockGraphicsRebuilt ||
-                current.graphicsCacheResets != previous.graphicsCacheResets ||
-                current.camerasRefreshed != previous.camerasRefreshed ||
-                current.remoteReloads != previous.remoteReloads ||
-                current.customMaterialsRemapped != previous.customMaterialsRemapped ||
-                current.customUvSetsUpdated != previous.customUvSetsUpdated ||
-                current.customUvMismatched != previous.customUvMismatched ||
-                current.customUvUnmatched != previous.customUvUnmatched ||
-                current.customUvUnchanged != previous.customUvUnchanged ||
-                current.completionWaitFrames != previous.completionWaitFrames ||
-                current.previousReloadWaitFrames != previous.previousReloadWaitFrames ||
-                current.immediateSelections != previous.immediateSelections ||
-                current.modelBindingsRefreshed != previous.modelBindingsRefreshed ||
-                current.readinessRetries != previous.readinessRetries ||
-                current.nativeApplyRetries != previous.nativeApplyRetries) {
-                log << "settings=" << current.settingsOpened
-                    << " pre_game_overrides=" << current.preGameOverrides
-                    << " exits=" << current.settingsExited
-                    << " apply_events=" << current.applyEvents
-                    << " stack_compositions=" << current.stackCompositions
-                    << " global_stack_included=" << current.globalStackIncluded
-                    << " apply_navigations=" << current.applyNavigations
-                    << " live_applications=" << current.liveApplications
-                    << " in_world_apply_events=" << current.inWorldApplyEvents
-                    << " game_gate_overrides=" << current.gameGateOverrides
-                    << " terrain_atlas_completed=" << current.terrainAtlasCompleted
-                    << " refresh_cancelled=" << current.refreshCancelled
-                    << " resource_wait_frames=" << current.resourceWaitFrames
-                    << " block_graphics_rebuilt=" << current.blockGraphicsRebuilt
-                    << " graphics_cache_resets=" << current.graphicsCacheResets
-                    << " remote_reloads=" << current.remoteReloads
-                    << " cameras_refreshed=" << current.camerasRefreshed
-                    << " immediate_selections=" << current.immediateSelections
-                    << " model_bindings_refreshed=" << current.modelBindingsRefreshed
-                    << " previous_reload_wait_frames=" << current.previousReloadWaitFrames
-                    << " native_apply_retries=" << current.nativeApplyRetries
-                    << " readiness_retries=" << current.readinessRetries
-                    << " completion_wait_frames=" << current.completionWaitFrames
-                    << " custom_materials_remapped=" << current.customMaterialsRemapped
-                    << " custom_uv_sets_updated=" << current.customUvSetsUpdated
-                    << " custom_uv_mismatched=" << current.customUvMismatched
-                    << " custom_uv_unmatched=" << current.customUvUnmatched
-                    << " custom_uv_unchanged=" << current.customUvUnchanged
-                    << " failures=" << current.failures << '\n';
-                log.flush();
-                previous = current;
-            }
+            monitor.observe(packs->status());
         }
     } catch (const std::exception &error) {
         OutputDebugStringA(

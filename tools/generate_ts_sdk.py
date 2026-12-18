@@ -42,7 +42,7 @@ def load_vanilla_catalog(root: Path, game_version: str) -> tuple[str, str, dict[
 
 def build_cpp_bootstrap_header(runtime_js: str) -> str:
     return (
-        "// Embedded from sdk/ts/node_modules/@bedrock/sdk/index.js by tools/generate_ts_sdk.py.\n"
+        "// Embedded from exsample/ScriptClient/core/bindings.js by tools/generate_ts_sdk.py.\n"
         "// Do not edit by hand.\n"
         "#pragma once\n\n"
         "namespace stageb {\n\n"
@@ -114,12 +114,14 @@ def generate_all(
     cpp_bootstrap_out: Path | None,
     game_version: str = "",
 ) -> dict[str, Path]:
-    source = root / "sdk/ts/node_modules/@bedrock/sdk"
-    sdk_dir = out_dir / "node_modules/@bedrock/sdk"
-    runtime_js = (source / "index.js").read_text(encoding="utf-8")
-    if sdk_dir.resolve() != source.resolve():
-        for name in ("index.js", "index.d.ts", "package.json"):
-            write_if_changed(sdk_dir / name, (source / name).read_text(encoding="utf-8"))
+    # Runtime implementations are private to the host. Only declarations for
+    # the three host modules are distributed; no Node fallback or legacy alias.
+    ts_root = root / "sdk/ts"
+    write_if_changed(out_dir / "tsconfig.base.json", (ts_root / "tsconfig.base.json").read_text(encoding="utf-8"))
+    for package in ("@minecraft/server", "@minecraft/server-net", "@bedrock/client"):
+        for name in ("index.d.ts", "package.json"):
+            target = Path("node_modules") / package / name
+            write_if_changed(out_dir / target, (ts_root / target).read_text(encoding="utf-8"))
 
     resolved_game_ver, source_ver, catalog = load_vanilla_catalog(root, game_version)
     vanilla_dts, vanilla_js, vanilla_pkg = build_vanilla_package_files(
@@ -131,10 +133,12 @@ def generate_all(
     write_if_changed(vanilla_dir / "package.json", vanilla_pkg)
 
     if cpp_bootstrap_out is not None:
+        runtime_js = (root / "exsample/ScriptClient/core/bindings.js").read_text(encoding="utf-8")
         write_if_changed(cpp_bootstrap_out, build_cpp_bootstrap_header(runtime_js))
 
     return {
-        "sdk_dir": sdk_dir,
+        "client_dir": out_dir / "node_modules/@bedrock/client",
+        "server_dir": out_dir / "node_modules/@minecraft/server",
         "vanilla_dir": vanilla_dir,
     }
 
@@ -151,7 +155,7 @@ def main() -> None:
         "--out-dir",
         type=Path,
         default=None,
-        help="Output root containing node_modules/@bedrock/{sdk,vanilla-data} (defaults to <root>/sdk/ts)",
+        help="Output root containing the @bedrock and @minecraft SDK packages (defaults to <root>/sdk/ts)",
     )
     parser.add_argument(
         "--cpp-bootstrap",

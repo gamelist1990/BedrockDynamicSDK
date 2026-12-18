@@ -2,13 +2,24 @@
 #include <bedrock/native/command_requests.hpp>
 #include <bedrock/native/message_commands.hpp>
 #include <fake_command.hpp>
+#include <diagnostics.hpp>
 #include <knownfolders.h>
 #include <shlobj.h>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <thread>
 
 namespace {
+std::filesystem::path logPath() {
+    PWSTR path{};
+    const auto result = SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &path);
+    const std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> release{path, &CoTaskMemFree};
+    if (FAILED(result) || !path) throw std::runtime_error("Documents directory unavailable");
+    return std::filesystem::path(path) / L"PEXData" / L"Fake" / L"Fake.log";
+}
+
 class FakeMod {
   public:
     std::atomic<unsigned> status{};
@@ -17,40 +28,38 @@ class FakeMod {
     }
     void run() noexcept {
         status = 1;
+        std::filesystem::path path;
         try {
-            PWSTR path{};
-            if (FAILED(SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_CREATE, nullptr, &path)))
-                throw std::runtime_error("Documents directory unavailable");
-            const auto directory = std::filesystem::path(path) / L"PEXData" / L"Fake";
-            CoTaskMemFree(path);
-            std::filesystem::create_directories(directory);
-            std::ofstream log(directory / L"Fake.log", std::ios::trunc);
-            if (!log)
-                throw std::runtime_error("could not open Fake.log");
+            path = logPath();
+            std::filesystem::create_directories(path.parent_path());
+            std::ofstream log(path, std::ios::trunc);
+            if (!log) throw std::runtime_error("could not open Fake.log");
+            bedrock::sdk::Scope session;
+            diagnostics_.flushOnExit(session, log);
             initialize();
             while (!stopped_) {
-                flush(log);
+                diagnostics_.flush(log);
                 std::this_thread::sleep_for(std::chrono::milliseconds{100});
             }
             hooks_.reset();
             transport_.stop();
-            flush(log);
+            session.clear();
             status = 3;
         } catch (const std::exception &error) {
             note(std::string("startup failed: ") + error.what());
             status = 4;
             hooks_.reset();
             transport_.stop();
-            try {
-                const auto *home = _wgetenv(L"USERPROFILE");
-                if (home) {
-                    auto directory =
-                        std::filesystem::path(home) / L"Documents" / L"PEXData" / L"Fake";
-                    std::filesystem::create_directories(directory);
-                    std::ofstream log(directory / L"Fake.log", std::ios::app);
-                    flush(log);
+            if (path.empty() || !appendFailure(path)) {
+                wchar_t *buffer{};
+                std::size_t length{};
+                const auto result = _wdupenv_s(&buffer, &length, L"USERPROFILE");
+                const std::unique_ptr<wchar_t, decltype(&std::free)> home{buffer, &std::free};
+                if (!result && home && length > 1) {
+                    try {
+                        appendFailure(std::filesystem::path(home.get()) / L"Documents" / L"PEXData" / L"Fake" / L"Fake.log");
+                    } catch (...) {}
                 }
-            } catch (...) {
             }
         } catch (...) {
             status = 4;
@@ -58,22 +67,18 @@ class FakeMod {
     }
 
   private:
+    bool appendFailure(const std::filesystem::path &path) noexcept {
+        try {
+            std::filesystem::create_directories(path.parent_path());
+            std::ofstream log(path, std::ios::app);
+            if (!log) return false;
+            diagnostics_.flush(log);
+            return log.good();
+        } catch (...) { return false; }
+    }
     void note(std::string value) {
         OutputDebugStringA(("[Fake] " + value + "\n").c_str());
-        std::lock_guard lock(logMutex_);
-        if (logs_.size() < 256)
-            logs_.push_back(std::move(value));
-    }
-    void flush(std::ostream &log) {
-        std::deque<std::string> batch;
-        {
-            std::lock_guard lock(logMutex_);
-            batch.swap(logs_);
-        }
-        for (const auto &value : batch)
-            log << value << '\n';
-        if (!batch.empty())
-            log.flush();
+        diagnostics_.record(std::move(value));
     }
     void execute(std::string_view line, const bedrock::NativeMessageInvocation *context = nullptr) {
         const auto invocation = fake_mod::parse(line);
@@ -226,8 +231,7 @@ class FakeMod {
     std::atomic<bool> stopped_{};
     std::mutex commandMutex_;
     std::deque<bedrock::NativeMessageInvocation> pendingCommands_;
-    std::mutex logMutex_;
-    std::deque<std::string> logs_;
+    fake_mod::Diagnostics diagnostics_;
 };
 // Process lifetime; pinned worker prevents callbacks entering an unloaded DLL.
 std::atomic<FakeMod *> mod{};

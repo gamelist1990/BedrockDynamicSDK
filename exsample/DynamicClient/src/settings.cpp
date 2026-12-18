@@ -90,9 +90,17 @@ void apply(std::string_view id, const SettingValue& value) {
 }
 }
 
-void registerSettings(const bedrock::sdk::Mod& mod, bedrock::sdk::Logger& logger) {
+bedrock::sdk::SettingsPage makeSettings(const bedrock::sdk::Mod& mod) {
     using namespace bedrock::sdk;
-    auto page = mod.settings("title")
+    // Re-enable gets its own restore window. Changes from the UI always win
+    // over the values that we read from storage during this window.
+    {
+        std::lock_guard lock(settingsMutex);
+        changedDuringStartup.clear();
+        restoring = true;
+    }
+    auto page = mod.settings("title");
+    page
         .modName("mod.name")
         .add(Setting::text("zoom", "zoom", "zoom.help"))
         .add(Setting::toggle("zoom_enabled", "zoom.enabled", true))
@@ -124,8 +132,10 @@ void registerSettings(const bedrock::sdk::Mod& mod, bedrock::sdk::Logger& logger
             if (restoring) changedDuringStartup.emplace(id);
             apply(id, value);
         });
-    const auto result = page.registerPage();
-    if (!result) { logger.error("Stage A settings registration failed: ", result.error().message); return; }
+    return page;
+}
+
+void restoreSettings(const bedrock::sdk::SettingsPage& page, bedrock::sdk::Logger& logger) {
     // Read without the apply mutex: OreUI holds its store lock on callbacks.
     constexpr std::string_view persistedSettings[] = {
         "zoom_enabled", "zoom_mode", "zoom_multiplier", "zoom_smooth", "zoom_scroll",

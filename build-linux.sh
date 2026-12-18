@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build all BedrockDynamicSDK Windows x64 Mod DLLs entirely on Linux, using
+# Build BedrockDynamicSDK Windows x64 Mod DLLs entirely on Linux, using
 # clang-cl + lld-link against an xwin-splatted MSVC CRT and Windows SDK.
 # This mirrors .github/workflows/build-mods.yml (MSVC x64 Release) without
 # needing a Windows machine.
@@ -12,12 +12,18 @@
 # 10.0.26100 fails in it, hence the 10.0.22621 pin. See BUILD-LINUX notes.)
 #
 # Version policy: LATEST ONLY. The default (and normally only) target is the
-# newest supported game version; every Mod builds for it. Older game versions
+# newest supported game version. Older game versions
 # are not built by default -- pass --legacy to additionally build the previous
 # version's set for regression comparison.
 #
+# ContentLogProbe is a standalone developer example, not a default artifact:
+#   cmake -S exsample/DevClient/ContentLogProbe -B build-linux-ContentLogProbe \
+#     -G Ninja --toolchain "$PWD/linux-xwin-toolchain.cmake" \
+#     -DCMAKE_BUILD_TYPE=Release -DBEDROCK_GAME_VERSION=1.26.70.3
+#   cmake --build build-linux-ContentLogProbe --target ContentLogProbe
+#
 # Usage:
-#   ./build-linux.sh           build all Mods for the latest version into dist/
+#   ./build-linux.sh           build the default Mod set into dist/
 #   ./build-linux.sh --legacy  also build the previous version's Mod set
 #   ./build-linux.sh --clean   wipe build-linux* and dist/ first (combinable)
 #   ./build-linux.sh --oreui-settings   build the standalone OreUI demo Mod
@@ -120,16 +126,56 @@ if [ "$STAGE_B" = 1 ]; then
   echo "=== ScriptClient (Stage B plugin host) ==="
   build_one ScriptClient exsample/ScriptClient "$LATEST"
 
-  if [ -d "sdk/ts/node_modules" ]; then
-    # This is a generated package tree, not a mod/user data directory.
-    cmake -E rm -rf dist/sdk/ts
-    cp -R sdk/ts dist/sdk/
-    echo "staged TypeScript SDK packages: dist/sdk/ts/node_modules/@bedrock/{sdk,vanilla-data}"
+  # Ship only the supported public types, not stale modules from a local checkout.
+  ts_files=(tsconfig.base.json)
+  for package in @bedrock/client @bedrock/vanilla-data @minecraft/server @minecraft/server-net; do
+    ts_files+=("node_modules/$package/index.d.ts" "node_modules/$package/package.json")
+  done
+  ts_files+=("node_modules/@bedrock/vanilla-data/index.js")
+  for path in "${ts_files[@]}"; do
+    if [ ! -f "sdk/ts/$path" ]; then
+      echo "Missing generated TypeScript file: $path" >&2
+      exit 1
+    fi
+  done
+  # Keep local customizations intact, but don't publish them as the SDK sample.
+  staged="dist/$LATEST/mods/EffectFake"
+  if [[ -L $staged || ( -e $staged && ! -d $staged ) ]]; then
+    echo "Unexpected sample destination: $staged" >&2
+    exit 1
   fi
+  if [ -d "$staged" ]; then
+    while IFS= read -r -d '' path; do
+      case "${path#"$staged"/}" in
+        src) [[ -d $path && ! -L $path ]] && continue ;;
+        manifest.json|README.md|tsconfig.json|src/index.ts)
+          [[ -f $path && ! -L $path ]] && continue ;;
+      esac
+      echo "Unexpected file in staged EffectFake example; move $staged aside before rebuilding: $path" >&2
+      exit 1
+    done < <(find "$staged" -mindepth 1 -print0)
+  fi
+  cmake -E rm -rf dist/sdk/ts
+  for path in "${ts_files[@]}"; do
+    mkdir -p "dist/sdk/ts/$(dirname "$path")"
+    cp -- "sdk/ts/$path" "dist/sdk/ts/$path"
+  done
+  echo "staged TypeScript SDK packages: dist/sdk/ts/node_modules/{@bedrock,@minecraft}"
 
-  mkdir -p "dist/$LATEST/mods"
-  cp -R tests/golden/EffectFake/. "dist/$LATEST/mods/EffectFake/"
-  echo "staged golden mod: dist/$LATEST/mods/EffectFake"
+  # The golden fixture deliberately targets an old game version. Ship the
+  # maintained sample instead, without any local node_modules or build files.
+  sample=exsample/ScriptClient/examples/EffectFake
+  mkdir -p "$staged/src"
+  cp "$sample/manifest.json" "$sample/README.md" "$staged/"
+  cp "$sample/src/index.ts" "$staged/src/"
+  # The packaged sample is one level closer to sdk/ts than the source sample.
+  cat > "$staged/tsconfig.json" <<'JSON'
+{
+  "extends": "../../../sdk/ts/tsconfig.base.json",
+  "include": ["src/**/*.ts"]
+}
+JSON
+  echo "staged ScriptClient example: $staged"
 
   file "dist/$LATEST/ScriptClient.dll" "dist/$LATEST/CheckSig.dll" \
        dist/sdk/BedrockHookRuntime.dll dist/sdk/BedrockSymbolProbe.dll dist/sdk/BedrockClientLocator.dll

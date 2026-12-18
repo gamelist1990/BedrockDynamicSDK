@@ -14,6 +14,8 @@ sdk/
   include/bedrock/sdk/
     result.hpp                   # Result<T>, Error, ErrorCode
     events.hpp                   # EventSignal<Args...>, Subscription
+    scope.hpp                    # 購読と後処理の寿命をまとめる Scope
+    commands.hpp                 # CommandBuilder, CommandParam, Commands
     system.hpp                   # tick scheduler
     keybinds.hpp                 # Mod key declarations and input transitions
     settings.hpp                 # 宣言的設定ページ
@@ -21,20 +23,21 @@ sdk/
   src/settings.cpp               # 旧 OreUI 実装への内部ブリッジ
   tests/core_test.cpp
 data/                            # 既存のバージョンプロファイル（再利用）
-src/, include/bedrock/detail/   # SDK 内部アダプター（公開 API ではない）
+src/, internal/include/bedrock/detail/   # SDK 内部アダプター（公開 API ではない）
 exsample/
   DynamicClient/                 # Stage A の参照 Mod
   DevClient/                     # 開発・診断用 Mod 群
 ```
 
 `sdk/` は責務ごとに分割し、単一の巨大ヘッダーや Mod ごとのネイティブ定数を作らない。
-`bedrock::stage_a` は既存の OreUI ストアへリンクするが、失敗は `Result` として返す。
+外部 Mod は `bedrock::sdk` にリンクする。設定の登録・読み取りは `Result` として成否を返す。
 コールバック境界で例外をゲームへ漏らさず、エラーを空値に変換して握り潰すこともしない。
 
 ## 最小 Mod
 
 ```cpp
 #include <bedrock/sdk.hpp>
+#include <stdexcept>
 
 class MyMod final : public bedrock::sdk::Mod {
 public:
@@ -42,17 +45,13 @@ public:
 
 private:
     void onEnable() override {
-        const auto result = settings("settings.title")
+        auto page = settings("settings.title");
+        page
             .add(bedrock::sdk::Setting::toggle("enabled", "settings.enabled", true))
             .locale("en_US", {{"settings.title", "My Mod"}, {"settings.enabled", "Enabled"}})
-            .locale("ja_JP", {{"settings.title", "自分の Mod"}, {"settings.enabled", "有効"}})
-            .registerPage();
-        if (!result) throw std::runtime_error(result.error().message);
-    }
-
-    void onDisable() override {
-        const auto result = settings("settings.title").unregisterPage();
-        if (!result) throw std::runtime_error(result.error().message);
+            .locale("ja_JP", {{"settings.title", "自分の Mod"}, {"settings.enabled", "有効"}});
+        if (auto registered = registerSettings(page); !registered)
+            throw std::runtime_error(registered.error().message);
     }
 
     void onUpdate() override { /* ゲーム tick ごとの処理 */ }
@@ -63,11 +62,27 @@ private:
 `ClientHost::start(mod)` と `stop()` はローダー側から（DLL ローダーロックの外で）呼ぶ。
 ホストは `onEnable` / `onDisable` を呼び、ネイティブのクライアント Level tick から
 `onUpdate` と `system().run` / `runTimeout` / `runInterval` を進める。
-1.26.65.1 では直接の spawn フックが未解決のため、`onPlayerSpawn` はローカルプレイヤーの
+`onPlayerSpawn` はローカルプレイヤーの
 Runtime ID が初めて読めた所有 tick、または新しい Runtime ID に切り替わった tick に通知する。
 リモートプレイヤーのスポーンや同一 Runtime ID の即時復活を保証するものではない。
-動的・対象限定イベントは `object.changed += handler` の戻り値 `Subscription` を保持する。
-破棄すると次回の通知から解除される。
+
+## 有効期間と失敗時の挙動
+
+- `enable()` で初期化し、`disable()` を呼んでから Mod を破棄する。
+  `ClientHost` を使う場合はこのペアをホストに任せ、ホストを Mod より先に停止する。
+  開始・停止・通知を直列化し、コールバックから再帰的に開始・停止しない。
+- `listen(signal, handler)`、`own(subscription)`、`onCleanup(fn)`、`registerSettings(page)` は
+  `onEnable()` と有効化後の処理から登録できる。`enabled()` は有効化が完了するまで `false`。
+  初期化中に必須項目の `Result` が失敗したら例外に変換する。単に `return` すると初期化は成功として扱われる。
+- 初期化に失敗したときは `onDisable()` を呼ばず、登録済みリソースと予約タスクを解放する。
+  通常の停止では `onDisable()` が例外を投げても後処理を行う。再度 `enable()` する場合は
+  `onEnable()` で必要な購読や予約を作り直す。
+- `listen` は `Scope` の寿命と連動する。解除前にコピーされた未実行のコールバックも、
+  同一スレッドで解除した後は開始しない。実行中の処理を中断する仕組みではない。
+  一方、手動の `signal.subscribe(handler)` では戻り値の `Subscription` を保持し、
+  `reset()` するか破棄すると次回の通知から解除される。
+
+[移行例とコマンドの組み立て方](client-api-quickstart.md) も参照。
 
 ## クライアント側ゲーム API の対応範囲
 
@@ -115,12 +130,12 @@ void onUpdate() override {
 }
 ```
 
-| C++（`bedrock::sdk::Player`） | TypeScript（`@bedrock/sdk`） | 値の出所 |
+| C++（`bedrock::sdk::Player`） | TypeScript（`@bedrock/client`） | 値の出所 |
 | --- | --- | --- |
-| `fps() -> double` | `player.fps: number` | `LevelRenderer::render_level` を共有 render-level フックで毎フレーム計数 |
-| `ping() -> PingSnapshot` | `player.ping: number`（中央値） | `NetworkStackLatencyPacket`（id 115）の送信timestampと応答の照合 |
-| `cps() -> CpsSnapshot` | `player.cps: { left, right }` | `MouseDevice::feed` の非合成 左(action 1)/右(action 2) 押下 |
-| `device() -> DeviceInfo` | `player.device: DeviceInfo` | 選択プロファイルの版、プラットフォーム、ゲームウィンドウのクライアント領域 |
+| `fps() -> double` | `client.getDiagnostics()?.fps` | `LevelRenderer::render_level` を共有 render-level フックで毎フレーム計数 |
+| `ping() -> PingSnapshot` | `client.getDiagnostics()?.ping`（中央値） | `NetworkStackLatencyPacket`（id 115）の送信timestampと応答の照合 |
+| `cps() -> CpsSnapshot` | `client.getDiagnostics()?.cps` | `MouseDevice::feed` の非合成 左(action 1)/右(action 2) 押下 |
+| `device() -> DeviceInfo` | `client.getDiagnostics()?.device` | 選択プロファイルの版、プラットフォーム、ゲームウィンドウのクライアント領域 |
 
 `ClientInfo::snapshot()` は同じ値をまとめて返す。`ClientInfo::install()` / `stop()` は参照カウントで、
 `ClientHost` を使わないホストでも明示的に導入できる。
@@ -166,4 +181,4 @@ Fullbright は公開 `sdk::BrightnessOverride` を使い、ゲームの設定値
 
 Linux では `./build-linux.sh --stage-a` で SDK・DynamicClient・CheckSig をクロスビルドする。
 退避後は `sdk/include/bedrock/sdk.hpp` が唯一の `<bedrock/sdk.hpp>` です。
-内部ヘッダーは `include/bedrock/detail/` や `include/bedrock/native/` にあり、SDK と第一者 Mod 専用です。
+内部ヘッダーは `internal/include/bedrock/detail/` や `internal/include/bedrock/native/` にあり、SDK と第一者 Mod 専用です。

@@ -1,13 +1,89 @@
 #pragma once
 #include <functional>
 #include <memory>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 namespace bedrock::sdk { class Profile; }
 namespace bedrock::sdk {
 enum class CommandParameterType { Integer, Message, CustomEnum, PacketEnum, String };
-struct CommandParameter { std::string name; CommandParameterType type{CommandParameterType::Message}; std::string enumName; bool optional{}; };
-struct CommandDefinition { std::string name; std::string description; std::vector<std::vector<CommandParameter>> overloads; std::function<void(const std::string&)> handler; };
+struct CommandParameter {
+    std::string name;
+    CommandParameterType type{CommandParameterType::Message};
+    std::string enumName;
+    bool optional{};
+};
+
+struct CommandDefinition {
+    std::string name;
+    std::string description;
+    std::vector<std::vector<CommandParameter>> overloads;
+    std::function<void(const std::string&)> handler;
+};
+
+// Named factories avoid positional fields such as {name, Integer, {}, true}.
+// The resulting records work equally well with the existing aggregate API.
+struct CommandParam {
+    static CommandParameter integer(std::string name, bool optional = false) {
+        return {std::move(name), CommandParameterType::Integer, {}, optional};
+    }
+    static CommandParameter string(std::string name, bool optional = false) {
+        return {std::move(name), CommandParameterType::String, {}, optional};
+    }
+    static CommandParameter message(std::string name, bool optional = false) {
+        return {std::move(name), CommandParameterType::Message, {}, optional};
+    }
+    static CommandParameter choice(std::string name, std::string enumName, bool optional = false) {
+        return {std::move(name), CommandParameterType::CustomEnum, std::move(enumName), optional};
+    }
+    static CommandParameter packetEnum(std::string name, std::string enumName, bool optional = false) {
+        return {std::move(name), CommandParameterType::PacketEnum, std::move(enumName), optional};
+    }
+};
+
+// Validate each declaration before it reaches a registry. The handler still
+// receives the original line: this is not a second, divergent command parser.
+class CommandBuilder {
+public:
+    explicit CommandBuilder(std::string name, std::string description = {})
+        : command_{std::move(name), std::move(description), {}, {}} {
+        if (command_.name.empty() || command_.name.find_first_of(" /\t\n\r") != std::string::npos)
+            throw std::invalid_argument("expected a command name without slash or whitespace");
+    }
+
+    CommandBuilder& overload(std::vector<CommandParameter> parameters) {
+        for (std::size_t i = 0; i < parameters.size(); ++i) {
+            const auto& param = parameters[i];
+            if (param.name.empty()) throw std::invalid_argument("empty command parameter name");
+            for (std::size_t j = 0; j < i; ++j)
+                if (parameters[j].name == param.name)
+                    throw std::invalid_argument("duplicate command parameter name");
+            if (i && parameters[i - 1].optional && !param.optional)
+                throw std::invalid_argument("required parameter after optional parameter");
+            if (param.type == CommandParameterType::Message && i + 1 != parameters.size())
+                throw std::invalid_argument("a message must be the last parameter");
+            const bool isEnum = param.type == CommandParameterType::CustomEnum ||
+                                param.type == CommandParameterType::PacketEnum;
+            if (isEnum != !param.enumName.empty())
+                throw std::invalid_argument("expected an enum name only for enum parameters");
+        }
+        command_.overloads.push_back(std::move(parameters));
+        return *this;
+    }
+
+    [[nodiscard]] CommandDefinition executes(std::function<void(const std::string&)> handler) const {
+        if (!handler) throw std::invalid_argument("empty command handler");
+        auto result = command_;
+        if (result.overloads.empty()) result.overloads.emplace_back();
+        result.handler = std::move(handler);
+        return result;
+    }
+
+private:
+    CommandDefinition command_;
+};
+
 struct CommandEnum {
     std::string name;
     std::vector<std::string> values;

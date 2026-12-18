@@ -1,6 +1,6 @@
 # global resourcepack — Windows v21
 
-Minecraft Windows x64 **1.26.60.5** 専用。v21のHook・カスタムブロック表示・モデル参照更新・設定中の即時適用は、ユーザーの動作確認に基づき検証済みとして記録しています。
+ビルド対象は Minecraft Windows x64 **1.26.70.3** です。以前の v21 の動作確認と、このビルドの実ゲーム検証は別です。
 
 この配布はv21の読み込み完了待ちを補修した版です。設定を開いたまま有効化・無効化・並べ替えを行うと、ゲーム本来の選択変更と保存処理を利用し、リソースの読み込み完了後に反映します。固定秒数の待機はありません。今回変更した待機・再試行処理の実機確認は別途必要です。
 
@@ -9,6 +9,10 @@ Minecraft Windows x64 **1.26.60.5** 専用。v21のHook・カスタムブロッ�
 描画更新は、ブロック描画定義の更新、共有マテリアルを保持したカスタムブロックUV補正、エンティティの描画参照無効化、カメラ更新です。アプリ全体の停止・復帰通知、全形状定義のリロード、クライアント資源全体の再初期化は削除済みです。
 
 Minecraftを完全終了してDLLを交換してください。配布DLL名は `GlobalResourcePack.dll` です。ログは `Documents/PEXData/GlobalResourcePack/` に作成します。先頭は `adapter v21 pending-apply repair` です。`readiness_retries` は、追加読み込みの検出によって再試行した回数です。件数だけでは実際の表示成功を保証しません。
+
+通常ログは [StatusMonitor](include/resource_pack/status_monitor.hpp) が 2 秒ごとに 29 項目を比較します。同じ内容は繰り返さず、`pre_game_overrides` だけが変化した場合も 1 行を記録します。監視の購読は公開 SDK の `Scope` で管理します。この 2 秒はログの間隔で、パック適用の待ち時間ではありません。
+
+`resource_pack_status_test` では、ゲームを起動せず全 29 項目の単独変更、重複行の抑制、購読の解除を確認できます。
 
 SDK側の構成と次バージョンへの更新手順は [API保守ガイド](https://github.com/gamelist1990/BedrockDynamicSDK/blob/main/docs/resource-packs.md) を参照してください。
 
